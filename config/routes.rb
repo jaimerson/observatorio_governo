@@ -10,5 +10,5 @@ Rails.application.routes.draw do
     get :suggestions, path: "sugestoes", on: :collection
   end
 
-  root "deputies#index"
+  root "home#show"
 end

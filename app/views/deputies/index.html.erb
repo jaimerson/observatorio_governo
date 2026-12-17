@@ -9,22 +9,7 @@
           data: { controller: "autocomplete",
                   autocomplete_url_value: suggestions_deputies_path,
                   autocomplete_min_length_value: 2 } do |f| %>
-      <div class="relative">
-        <%= f.label :q, t(".search.label"), class: "sr-only" %>
-        <svg class="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-slate-400" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-          <circle cx="9" cy="9" r="6"/><path d="m14 14 4 4" stroke-linecap="round"/>
-        </svg>
-        <%= f.search_field :q, value: @search.query, autofocus: @search.query.blank?, autocomplete: "off",
-              placeholder: t(".search.placeholder"),
-              class: "block w-full rounded-xl border border-slate-300 bg-white py-4 pl-12 pr-32 text-lg shadow-sm placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-4 focus:ring-emerald-100",
-              role: "combobox", aria_autocomplete: "list", aria_expanded: "false", aria_controls: "suggestions-list",
-              data: { autocomplete_target: "input", action: "input->autocomplete#search keydown->autocomplete#keydown blur->autocomplete#closeSoon" } %>
-        <%= f.submit t(".search.button"), name: nil,
-              class: "absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer rounded-lg bg-emerald-700 px-5 py-2.5 font-medium text-white hover:bg-emerald-800 focus:outline-none focus:ring-4 focus:ring-emerald-200" %>
-        <div id="suggestions-list" role="listbox" aria-label="<%= t("deputies.suggestions.label") %>" hidden
-             data-autocomplete-target="list"
-             class="absolute left-0 right-0 top-full z-20 mt-2 max-h-96 overflow-y-auto rounded-xl border border-slate-200 bg-white py-1 shadow-lg"></div>
-      </div>
+      <%= render "deputies/search_box", f: f, query: @search.query, autofocus: @search.query.blank? %>
 
       <div class="mt-4 flex flex-wrap items-center gap-3">
         <%= f.label :uf, t(".filters.state"), class: "sr-only" %>

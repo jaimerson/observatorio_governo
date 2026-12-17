@@ -65,6 +65,10 @@ the purpose and the development environment.
 - UI: server-rendered ERB with Tailwind CSS (utility classes in views, no custom CSS
   unless unavoidable); small Stimulus controllers for interactivity; keep it accessible
   (labels, ARIA for the autocomplete combobox, keyboard support).
+- Browser logic worth testing goes in a pure module under `app/javascript/lib/` (no DOM
+  access; see `cloud_simulation.js`) with a Stimulus controller on top; test it with
+  Node's built-in runner in `spec/javascript` (no npm packages), which RSpec also runs.
+  Anything animated must respect `prefers-reduced-motion` and pause when off-screen.
 - Statistics we can't compute yet are shown as clearly-marked placeholders ("Em
   breve") with no numbers: never display fake data about real people.
 - Layout: `app/lib/clients/camara/` (API client + throttle; a nested autoload root, so the namespace is `Camara::`, not `Clients::Camara::`), `app/jobs/` (+ `concerns/camara_api.rb`, `concerns/paginated_fetch.rb`), `app/models/deputy_search.rb`.

@@ -24,6 +24,12 @@ en:
         one: Legislature
         other: Legislatures
 
+  home:
+    show:
+      title: Get to know your deputies
+      tagline: Search by name, party or state and follow what each representative is doing.
+      browse: Browse all deputies
+
   deputies:
     kinds:
       federal: Federal deputy
@@ -33,7 +39,7 @@ en:
       F: Female
     index:
       title: Deputies
-      heading: Get to know your deputies
+      heading: Deputies
       tagline: Search by name, party or state and follow what each representative is doing.
       search:
         label: Search deputies

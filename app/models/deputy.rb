@@ -55,7 +55,7 @@ class Deputy < ApplicationRecord
       kind: "federal",
       name: item.fetch("nome"),
       email: item["email"],
-      photo_url: item["urlFoto"],
+      photo_url: http_url(item["urlFoto"]),
       uri: item["uri"]
     }
   end
@@ -87,7 +87,7 @@ class Deputy < ApplicationRecord
       office_phone: office["telefone"],
       office_email: office["email"],
       email: deputy.email.presence || status["email"],
-      photo_url: deputy.photo_url.presence || status["urlFoto"],
+      photo_url: deputy.photo_url.presence || http_url(status["urlFoto"]),
       details_fetched_at: Time.current
     )
     deputy
@@ -109,7 +109,7 @@ class Deputy < ApplicationRecord
     find_by(external_id: external_id) || create!(
       external_id: external_id,
       name: lider.fetch("nome"),
-      photo_url: lider["urlFoto"],
+      photo_url: http_url(lider["urlFoto"]),
       uri: lider["uri"],
       party: party,
       state: State.find_by(abbreviation: lider["uf"]),

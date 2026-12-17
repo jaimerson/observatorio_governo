@@ -137,3 +137,17 @@ RSpec.describe Deputy, ".http_url" do
     expect(described_class.last).to have_attributes(website_url: nil, social_urls: [ "https://ok.example" ])
   end
 end
+
+RSpec.describe Deputy, "photo URLs" do
+  it "keeps only http(s) photo URLs from the list and detail endpoints" do
+    described_class.import_page("dados" => [
+      { "id" => 1, "nome" => "A", "urlFoto" => "javascript:alert(1)" },
+      { "id" => 2, "nome" => "B", "urlFoto" => "https://www.camara.leg.br/b.jpg" }
+    ])
+
+    expect(described_class.order(:external_id).pluck(:photo_url)).to eq([ nil, "https://www.camara.leg.br/b.jpg" ])
+
+    described_class.import_detail("dados" => { "id" => 1, "ultimoStatus" => { "urlFoto" => "data:image/svg+xml,x" } })
+    expect(described_class.find_by!(external_id: 1).photo_url).to be_nil
+  end
+end

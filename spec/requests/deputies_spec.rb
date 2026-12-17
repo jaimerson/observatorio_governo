@@ -79,8 +79,8 @@ RSpec.describe "Deputies", type: :request do
       create(:deputy, name: "José Souza", party: create(:party, identifier: "PL"), state: create(:state, abbreviation: "RJ"))
     end
 
-    it "falls back to a database search on the home page" do
-      get root_path(q: "silva")
+    it "falls back to a database search on the deputies page" do
+      get deputies_path(q: "silva")
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("Maria Silva", "1 deputado encontrado")

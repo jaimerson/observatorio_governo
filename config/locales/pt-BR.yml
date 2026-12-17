@@ -24,6 +24,12 @@ pt-BR:
         one: Legislatura
         other: Legislaturas
 
+  home:
+    show:
+      title: Conheça seus deputados
+      tagline: Busque por nome, partido ou estado e acompanhe o que cada parlamentar está fazendo.
+      browse: Ver todos os deputados
+
   deputies:
     kinds:
       federal: Deputado Federal
@@ -33,7 +39,7 @@ pt-BR:
       F: Feminino
     index:
       title: Deputados
-      heading: Conheça seus deputados
+      heading: Deputados
       tagline: Busque por nome, partido ou estado e acompanhe o que cada parlamentar está fazendo.
       search:
         label: Buscar deputados

@@ -39,11 +39,16 @@ Senate and other levels of government may follow.
   (UF) and **legislature**, with a `kind` (federal / state; the Câmara API only
   serves federal deputies, so everything imported is federal). Parties have a
   **leader** (a deputy).
-- **Search** on the home page: one full-width box with autocomplete, ranked by
-  relevance. Finds deputies by name, party identifier or state, and mixes them
-  (`maria PT`, `silva SP`); ignores accents; tolerates typos when nothing matches
-  exactly. Filters by state and party. Backed by Elasticsearch (Searchkick); if
-  Elasticsearch is down, the site falls back to a plain database search.
+- **Home page:** a hero with a giant title, the search box (with autocomplete, ranked
+  by relevance) and, behind them, an SVG cloud of deputies' photos, a different random
+  sample on every refresh. The photos are animated in the browser: a gentle gravity pulls them
+  toward the middle and they collide, then the motion fades until the cluster is almost still
+  (`app/javascript/lib/cloud_simulation.js`; static for people who prefer reduced motion).
+- **Deputies page** (`/deputados`): the search results and the full list, with state and
+  party filters and pagination. Search finds deputies by name, party identifier or
+  state, and mixes them (`maria PT`, `silva SP`); ignores accents; tolerates typos when
+  nothing matches exactly. Backed by Elasticsearch (Searchkick); if Elasticsearch is
+  down, the site falls back to a plain database search.
 - **Deputy page** with their data. Statistics (years in office, spending, bills,
   votes) are placeholders marked "Em breve" for now; they deliberately show no
   numbers until the real data is imported.
@@ -76,7 +81,7 @@ re-run, and the search index is updated asynchronously as records change.
 ## Stack and setup
 
 Rails 8.1 app (Ruby 4.0) with a server-rendered frontend: Hotwire (Turbo +
-Stimulus), importmap, Propshaft and Tailwind CSS (standalone binary), so no Node.js.
+Stimulus), importmap, Propshaft and Tailwind CSS (standalone binary), so the app itself needs no Node.js (Node is only used to run the JavaScript unit tests).
 
 **Stack:** PostgreSQL 17 · Redis · Elasticsearch 8 (Searchkick) · Sidekiq + sidekiq-cron (Active Job) · Tailwind CSS · RSpec · factory_bot · VCR + WebMock
 
@@ -104,7 +109,8 @@ you a fresh database (rerun `.devcontainer/setup.sh`).
 
 ```sh
 bin/dev                 # Rails server (port 3000) + Sidekiq worker, via Procfile.dev
-bundle exec rspec       # run the test suite
+bundle exec rspec       # run the test suite (includes the JavaScript tests, which need Node)
+node --test spec/javascript   # just the JavaScript tests
 bin/rubocop             # lint (rubocop-rails-omakase)
 bin/brakeman            # security scan
 bin/ci                  # setup + lint + tests + security audits (config/ci.rb)
