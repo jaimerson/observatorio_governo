@@ -5,6 +5,17 @@ RSpec.describe "Deputies", type: :request do
   let(:state) { create(:state, abbreviation: "SP", name: "São Paulo") }
 
   describe "GET /deputados/:id" do
+    it "never renders the CPF, in the page or the suggestions" do
+      deputy = create(:deputy, :with_details, name: "Maria Silva", cpf: "11122233344")
+
+      get deputy_path(deputy)
+      page = response.body
+      get suggestions_deputies_path(q: "Maria")
+
+      expect(response.body).to include("Maria Silva")
+      expect(page + response.body).not_to match(/11122233344|111\.222\.333-44/)
+    end
+
     it "shows the data we have, in Portuguese, with placeholders for upcoming stats" do
       legislature = create(:legislature, external_id: 57)
       deputy = create(:deputy, :with_details, name: "Maria Silva", party: party, state: state, legislature: legislature)

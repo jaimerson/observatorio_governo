@@ -32,8 +32,10 @@ the purpose and the development environment.
    checks the keys match; missing translations raise in dev and test). Never hard-code
    user-facing text in views, helpers or controllers. Text that comes from the API
    (names, a deputy's "situação") is data and is shown as received.
-7. **Don't store personal data we don't need.** The API returns deputies' CPF; we
-   ignore it. Third-party URLs are stored only if http(s) (`Deputy.http_url`) and
+7. **Don't store personal data we don't need.** The one deliberate exception is the
+   deputies' CPF, which the API publishes and we keep (`deputies.cpf`, 11 digits) for
+   future use: never render it, index it (`search_data`), log it (it is in
+   `filter_parameters`) or put it in URLs. Third-party URLs are stored only if http(s) (`Deputy.http_url`) and
    rendered through `external_link`.
 8. **Search runs on Elasticsearch (Searchkick), queried only through
    `DeputySearch`**, which falls back to Postgres if Elasticsearch is unreachable.

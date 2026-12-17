@@ -60,7 +60,8 @@ class Deputy < ApplicationRecord
     }
   end
 
-  # Applies GET /deputados/{id}. The CPF the API also returns is deliberately ignored.
+  # Applies GET /deputados/{id}, including the CPF the API publishes. The CPF is
+  # sensitive: it is never rendered, never part of `search_data`, and filtered from logs.
   def self.import_detail(body)
     data = body.fetch("dados")
     status = data["ultimoStatus"] || {}
@@ -71,6 +72,7 @@ class Deputy < ApplicationRecord
       name: deputy.name.presence || status["nome"] || data["nomeCivil"],
       electoral_name: status["nomeEleitoral"],
       civil_name: data["nomeCivil"],
+      cpf: normalize_cpf(data["cpf"]),
       situation: status["situacao"],
       electoral_condition: status["condicaoEleitoral"],
       sex: data["sexo"],
@@ -91,6 +93,12 @@ class Deputy < ApplicationRecord
       details_fetched_at: Time.current
     )
     deputy
+  end
+
+  # The CPF as 11 digits ("677.666.924-49" -> "67766692449"), or nil if it isn't one.
+  def self.normalize_cpf(value)
+    digits = value.to_s.gsub(/\D/, "")
+    digits if digits.length == 11
   end
 
   # Only plain http(s) URLs are kept: values come from a third party and end up in

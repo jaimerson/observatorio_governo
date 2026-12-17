@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_100300) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_110000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -44,7 +44,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_100300) do
     t.datetime "details_fetched_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "cpf", limit: 11
     t.index ["birth_state_id"], name: "index_deputies_on_birth_state_id"
+    t.index ["cpf"], name: "index_deputies_on_cpf"
     t.index ["external_id"], name: "index_deputies_on_external_id", unique: true
     t.index ["kind"], name: "index_deputies_on_kind"
     t.index ["legislature_id"], name: "index_deputies_on_legislature_id"

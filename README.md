@@ -55,7 +55,7 @@ Senate and other levels of government may follow.
 - The UI is in **Brazilian Portuguese** by default (`config/locales/pt-BR.yml`);
   `en.yml` mirrors it and `?locale=en` switches language.
 
-We don't store deputies' CPF, even though the API returns it.
+We store each deputy's CPF (as published by the API) for future use. It is never shown, indexed for search or logged.
 
 ## Fetching data
 

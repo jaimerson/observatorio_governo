@@ -54,7 +54,7 @@ RSpec.describe Deputy do
       } }
     end
 
-    it "stores the details, links the birth state and never keeps the CPF" do
+    it "stores the details (including the CPF) and links the birth state" do
       described_class.import_page("dados" => [ list_item ])
 
       described_class.import_detail(body)
@@ -67,7 +67,21 @@ RSpec.describe Deputy do
         name: "João Leão"
       )
       expect(deputy.details_fetched_at).to be_present
-      expect(deputy.attributes.values.map(&:to_s)).not_to include("11122233344")
+      expect(deputy.cpf).to eq("11122233344")
+    end
+
+    it "keeps only digits of the CPF, and nothing if it isn't 11 of them" do
+      expect(described_class.normalize_cpf("111.222.333-44")).to eq("11122233344")
+      expect(described_class.normalize_cpf("123")).to be_nil
+      expect(described_class.normalize_cpf(nil)).to be_nil
+    end
+
+    it "keeps the CPF out of the search index, the page and the model's inspect output" do
+      described_class.import_detail(body)
+      deputy = described_class.find_by!(external_id: 1)
+
+      expect(deputy.search_data.values.map(&:to_s)).not_to include("11122233344")
+      expect(deputy.inspect).not_to include("11122233344")
     end
 
     it "creates the deputy if the list hasn't been imported yet" do
