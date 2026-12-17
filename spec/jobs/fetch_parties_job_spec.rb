@@ -20,16 +20,16 @@ RSpec.describe FetchPartiesJob do
 
     2.times { described_class.perform_now }
 
-    expect(Party.pluck(:acronym)).to contain_exactly("AAA", "BBB")
+    expect(Party.pluck(:identifier)).to contain_exactly("AAA", "BBB")
   end
 
   it "updates existing parties" do
-    create(:party, camara_id: 1, acronym: "OLD", name: "Old")
+    create(:party, external_id: 1, identifier: "OLD", name: "Old")
     allow(client).to receive(:parties).and_return(page([ item(1, "NEW") ]))
 
     described_class.perform_now
 
-    expect(Party.find_by!(camara_id: 1).acronym).to eq("NEW")
+    expect(Party.find_by!(external_id: 1).identifier).to eq("NEW")
   end
 
   it "enqueues the next page when the API links to one" do

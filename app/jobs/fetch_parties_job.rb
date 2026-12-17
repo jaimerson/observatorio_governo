@@ -1,6 +1,7 @@
 # Fetches one page of GET /partidos and upserts it into parties. If the API says
 # there is a next page, enqueues a job for it, so each API call is its own
-# throttled, independently retryable unit of work.
+# throttled, independently retryable unit of work. Runs daily (see the Sidekiq
+# initializer) and on demand via `rails fetch:parties` (which does it inline).
 class FetchPartiesJob < ApplicationJob
   include CamaraApi
 
@@ -8,10 +9,7 @@ class FetchPartiesJob < ApplicationJob
 
   def perform(page = 1)
     body = camara.parties(page: page)
-    rows = body.fetch("dados").map { |item| Party.attributes_from_api(item) }
-    Party.upsert_all(rows, unique_by: :camara_id) if rows.any?
-
-    next_page = body.fetch("links", []).any? { |link| link["rel"] == "next" }
-    self.class.perform_later(page + 1) if next_page
+    Party.import_page(body)
+    self.class.perform_later(page + 1) if Camara::Client.next_page?(body)
   end
 end

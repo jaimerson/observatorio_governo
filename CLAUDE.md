@@ -18,7 +18,8 @@ the purpose and the development environment.
    `Camara::Throttle` before each call. Don't use Net::HTTP/other clients directly
    against their API. The client raises `Camara::Throttled` instead of sleeping,
    so only call it from jobs that `include CamaraApi` (handles throttling
-   reschedule with jitter, and retries `Camara::Error` with backoff).
+   reschedule with jitter, and retries `Camara::Error` with backoff). The one
+   exception is rake tasks, which are not requests: they wrap calls in `Camara::Patiently`.
 4. Jobs must be **idempotent** (upsert by the API's id, `upsert_all ... unique_by`),
    and one job should make **one API call**; enqueue a follow-up job for the next
    page (see `FetchPartiesJob`).
@@ -41,10 +42,13 @@ the purpose and the development environment.
 ## Conventions
 
 - Code, tables and columns are in **English**; map from the API's Portuguese keys
-  in one place (e.g. `Party.attributes_from_api`). Keep the API's id in `camara_id`.
+  in one place (e.g. `Party.attributes_from_api`). Name the column holding an id that comes from the API `external_id` (never `camara_id` or similar), and don't assume API fields mean what their names suggest (a party's `sigla` is stored as `identifier`; `AVANTE` is not an acronym).
 - Each endpoint gets: a `Camara::Client` method, a model, a `Fetch…Job`, and a
-  rake task under `fetch:` (`lib/tasks/fetch.rake`) that only enqueues the job.
-- Layout: `app/clients/camara/` (API client + throttle), `app/jobs/` (+ `concerns/camara_api.rb`).
+  rake task under `fetch:` (`lib/tasks/fetch.rake`) that runs the fetch **synchronously**
+  (rake is not a web request) by wrapping client calls in `Camara::Patiently`, which
+  sleeps through throttling. Add recurring fetches to the cron list in
+  `config/initializers/sidekiq.rb` (sidekiq-cron).
+- Layout: `app/lib/clients/camara/` (API client + throttle; a nested autoload root, so the namespace is `Camara::`, not `Clients::Camara::`), `app/jobs/` (+ `concerns/camara_api.rb`).
 
 ## Commands
 

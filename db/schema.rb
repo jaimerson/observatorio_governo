@@ -15,12 +15,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_162045) do
   enable_extension "pg_catalog.plpgsql"
 
   create_table "parties", force: :cascade do |t|
-    t.integer "camara_id", null: false
-    t.string "acronym", null: false
+    t.integer "external_id", null: false
+    t.string "identifier", null: false
     t.string "name", null: false
     t.string "uri"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["camara_id"], name: "index_parties_on_camara_id", unique: true
+    t.index ["external_id"], name: "index_parties_on_external_id", unique: true
   end
 end

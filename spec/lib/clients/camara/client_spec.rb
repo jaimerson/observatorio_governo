@@ -37,4 +37,12 @@ RSpec.describe Camara::Client do
     stub_request(:get, /api.test/).to_return(status: 200, body: "<html>")
     expect { client.parties }.to raise_error(Camara::Error, /Invalid JSON/)
   end
+
+  describe ".next_page?" do
+    it "detects a rel=next link" do
+      expect(described_class.next_page?("links" => [ { "rel" => "next" } ])).to be(true)
+      expect(described_class.next_page?("links" => [ { "rel" => "self" } ])).to be(false)
+      expect(described_class.next_page?({})).to be(false)
+    end
+  end
 end

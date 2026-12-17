@@ -34,6 +34,14 @@ module ObservatorioGoverno
     # in config/environments, which are processed later.
     #
     # config.time_zone = "Central Time (US & Canada)"
+    # app/lib/clients holds API clients namespaced by service (Camara::Client lives
+    # in app/lib/clients/camara/client.rb), so it is its own autoload root.
+    config.autoload_paths << Rails.root.join("app/lib/clients")
+    config.eager_load_paths << Rails.root.join("app/lib/clients")
+    # Nothing here uses Active Storage variants; image_processing 2.x no longer ships
+    # a vips/mini_magick backend, so disable the processor instead of warning on boot.
+    config.active_storage.variant_processor = :disabled
+
     # config.eager_load_paths << Rails.root.join("extras")
 
     # Don't generate system test files.

@@ -36,10 +36,13 @@ Senate and other levels of government may follow.
 ## Fetching data
 
 ```sh
-bundle exec rails fetch:parties    # enqueues FetchPartiesJob (needs a worker: bin/dev)
+bundle exec rails fetch:parties    # fetches and stores all parties right now (synchronous)
 ```
 
-Jobs are idempotent upserts keyed by the API's own id, so they are safe to re-run.
+Rake tasks run inline, waiting out the throttle. The same fetch also runs daily at
+03:00 (America/Sao_Paulo) as a Sidekiq job, scheduled with sidekiq-cron in
+`config/initializers/sidekiq.rb`. Both are idempotent upserts keyed by the API's own
+id (`external_id`), so they are safe to re-run.
 
 ## Stack and setup
 

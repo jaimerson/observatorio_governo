@@ -21,6 +21,11 @@ module Camara
       )
     end
 
+    # True if a paginated response links to a further page.
+    def self.next_page?(body)
+      body.fetch("links", []).any? { |link| link["rel"] == "next" }
+    end
+
     def initialize(throttle: self.class.default_throttle, base_url: BASE_URL)
       @throttle = throttle
       @base_url = base_url

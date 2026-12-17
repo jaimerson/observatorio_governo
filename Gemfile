@@ -65,3 +65,5 @@ group :development do
   # Runs Procfile.dev (web + sidekiq) via bin/dev
   gem "foreman", require: false
 end
+
+gem "sidekiq-cron", "~> 2.4"
