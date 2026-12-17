@@ -93,10 +93,25 @@ jobs:
           --health-timeout 5s
           --health-retries 5
 
+      elasticsearch:
+        image: docker.elastic.co/elasticsearch/elasticsearch:8.19.26
+        env:
+          discovery.type: single-node
+          xpack.security.enabled: "false"
+          ES_JAVA_OPTS: -Xms512m -Xmx512m
+        ports:
+          - 9200:9200
+        options: >-
+          --health-cmd "curl -fs http://localhost:9200/_cluster/health"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 12
+
     env:
       RAILS_ENV: test
       DATABASE_URL: postgres://postgres:postgres@localhost:5432
       REDIS_URL: redis://localhost:6379/0
+      ELASTICSEARCH_URL: http://localhost:9200
 
     steps:
       - name: Checkout code
@@ -109,6 +124,9 @@ jobs:
 
       - name: Set up database
         run: bin/rails db:test:prepare
+
+      - name: Build Tailwind CSS
+        run: bin/rails tailwindcss:build
 
       - name: Run tests
         run: bundle exec rspec
