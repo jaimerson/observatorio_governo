@@ -33,7 +33,13 @@ module ObservatorioGoverno
     # These settings can be overridden in specific environments using the files
     # in config/environments, which are processed later.
     #
-    # config.time_zone = "Central Time (US & Canada)"
+    config.time_zone = "Brasilia"
+
+    # The UI is in Brazilian Portuguese by default; every user-facing string lives
+    # in config/locales (pt-BR.yml and en.yml, kept in sync by a spec).
+    config.i18n.available_locales = %i[pt-BR en]
+    config.i18n.default_locale = :"pt-BR"
+    config.i18n.fallbacks = [ :"pt-BR" ]
     # app/lib/clients holds API clients namespaced by service (Camara::Client lives
     # in app/lib/clients/camara/client.rb), so it is its own autoload root.
     config.autoload_paths << Rails.root.join("app/lib/clients")

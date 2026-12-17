@@ -40,6 +40,9 @@ module Camara
       @redis = redis
     end
 
+    # Seconds between requests at the sustained rate.
+    def interval = @interval_ms / 1000.0
+
     def self.default_redis
       @default_redis ||= Redis.new(url: ENV.fetch("REDIS_URL", "redis://localhost:6379/0"))
     end

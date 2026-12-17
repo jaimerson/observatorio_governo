@@ -1,20 +1,32 @@
 redis_config = { url: ENV.fetch("REDIS_URL", "redis://localhost:6379/0") }
 
+# Recurring jobs (sidekiq-cron). Times are in the Rails time zone unless the cron
+# line names one. Validated by spec/initializers/sidekiq_schedule_spec.rb.
+Rails.application.config.x.sidekiq_schedule = {
+  # Daily, off-peak. Starts the chain states -> legislatures -> parties ->
+  # deputies -> details; each job enqueues the next when its last page is done.
+  "fetch_camara_data" => {
+    "cron" => "0 3 * * * America/Sao_Paulo",
+    "class" => "FetchStatesJob",
+    "queue" => "default",
+    "active_job" => true
+  }
+}.freeze
+
 Sidekiq.configure_client { |config| config.redis = redis_config }
 
 Sidekiq.configure_server do |config|
   config.redis = redis_config
 
-  # Recurring jobs (sidekiq-cron). Times are in the Rails time zone unless the
-  # cron line names one. Loaded on boot; entries removed here are removed from Redis.
+  # Scheduled and retried jobs are moved to their queue by a poller (default: every
+  # ~5s). Our API jobs are scheduled just under the throttle's rate; polling slowly
+  # releases them in bursts that collide on it and re-throttle, so poll every second.
+  config.average_scheduled_poll_interval = 1
+
+  # `source: "schedule"` makes the hash above the single source of truth: entries
+  # registered under it and no longer listed (renamed or removed) are deleted from
+  # Redis, so they can't keep firing. (The hash must be a positional argument.)
   config.on(:startup) do
-    Sidekiq::Cron::Job.load_from_hash!(
-      "fetch_parties" => {
-        "cron" => "0 3 * * * America/Sao_Paulo", # daily, off-peak
-        "class" => "FetchPartiesJob",
-        "queue" => "default",
-        "active_job" => true
-      }
-    )
+    Sidekiq::Cron::Job.load_from_hash!(Rails.application.config.x.sidekiq_schedule, source: "schedule")
   end
 end

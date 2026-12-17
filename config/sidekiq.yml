@@ -1,3 +1,4 @@
 :concurrency: <%= ENV.fetch("SIDEKIQ_CONCURRENCY", 5) %>
 :queues:
   - default
+  - searchkick # async index updates (Searchkick's own queue); must be listed or indexing silently stalls

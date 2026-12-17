@@ -1,0 +1,23 @@
+# GET /deputados, one page per job. When the list is complete, queues the detail
+# fetches (party leaders, and deputies whose details are missing or a week old).
+class FetchDeputiesJob < ApplicationJob
+  include PaginatedFetch
+
+  private
+
+  def fetch_page(page) = camara.deputies(page: page)
+  def import(body) = Deputy.import_page(body)
+
+  # Detail jobs are staggered at just under the throttle's rate, so they don't all
+  # fight for the same slot and bounce through Throttled retries.
+  def after_last_page
+    step = Camara::Client.default_throttle.interval * 1.2
+    ids = [
+      *Party.order(:id).pluck(:external_id).map { |id| [ FetchPartyDetailJob, id ] },
+      *Deputy.needing_details.order(:id).pluck(:external_id).map { |id| [ FetchDeputyDetailJob, id ] }
+    ]
+    ids.each_with_index do |(job, id), i|
+      job.set(wait: (i * step).seconds).perform_later(id)
+    end
+  end
+end
