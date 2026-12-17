@@ -64,7 +64,10 @@ test("starts animating on connect and moves every photo each frame", () => {
   const transforms = controller.element.bubbles.map(b => b.attributes.transform)
   assert.ok(transforms.every(t => /^translate\(-?[\d.]+ -?[\d.]+\)$/.test(t)), transforms.join(" | "))
   assert.equal(frames.length, 1, "and the next frame is scheduled")
-  assert.notEqual(transforms[0], "translate(100.0 100.0)", "the first photo moved from its starting spot")
+
+  const start = performance.now()
+  for (let i = 1; i <= 30; i++) runFrame(start + i * 16) // a handful of frames: a single one moves less than a unit
+  assert.notEqual(controller.element.bubbles[0].attributes.transform, "translate(100.0 100.0)", "the first photo moved from its starting spot")
 })
 
 test("photos fall toward the center over time", () => {

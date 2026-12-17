@@ -10,6 +10,7 @@ export class CloudSimulation {
   // bodies: [{ x, y, r }] (initial position and radius of each circle)
   constructor(bodies, {
     width, height,
+    speed = 0.5,        // playback speed: 1 is "real" simulated time, 0.5 plays everything at half speed
     gravity = 50,       // acceleration toward the center, units/s² (a gentle pull)
     softening = 60,     // distance over which gravity fades in, so the center doesn't jitter
     swirl = 8,          // tangential acceleration, units/s² (a faint churn, fades with time)
@@ -28,7 +29,7 @@ export class CloudSimulation {
     this.height = height
     this.centerX = width / 2
     this.centerY = height / 2
-    Object.assign(this, { gravity, softening, swirl, wander, wanderPeriods, calmTime, calmFloor, drag, restitution, gap, substeps, maxSpeed })
+    Object.assign(this, { speed, gravity, softening, swirl, wander, wanderPeriods, calmTime, calmFloor, drag, restitution, gap, substeps, maxSpeed })
     this.time = 0
     this.bodies = bodies.map(({ x, y, r }) => ({
       x, y, r,
@@ -38,10 +39,12 @@ export class CloudSimulation {
     }))
   }
 
-  // Advances the world by `dt` seconds (clamped, so a stalled tab can't explode it).
+  // Advances the world by `dt` real seconds, played at `speed` (clamped, so a stalled
+  // tab can't explode it). Slowing time slows everything alike: the fall, the collisions
+  // and the settling.
   step(dt) {
     if (!(dt > 0)) return // zero, negative or NaN: nothing to do (and never poison the state)
-    const h = Math.min(dt, 1 / 30) / this.substeps
+    const h = Math.min(dt * this.speed, 1 / 30) / this.substeps
     for (let i = 0; i < this.substeps; i++) {
       this.time += h
       this.#integrate(h)
@@ -54,8 +57,10 @@ export class CloudSimulation {
     return this.bodies.reduce((sum, b) => sum + 0.5 * b.m * (b.vx * b.vx + b.vy * b.vy), 0)
   }
 
+  // Average on-screen speed in units per real second (simulation velocity times `speed`).
   meanSpeed() {
-    return this.bodies.length === 0 ? 0 : this.bodies.reduce((s, b) => s + Math.hypot(b.vx, b.vy), 0) / this.bodies.length
+    if (this.bodies.length === 0) return 0
+    return (this.bodies.reduce((s, b) => s + Math.hypot(b.vx, b.vy), 0) / this.bodies.length) * this.speed
   }
 
   meanDistanceFromCenter() {
