@@ -1,0 +1,17 @@
+<%# Fragment injected into the autocomplete listbox. Options need unique ids for aria-activedescendant. %>
+<% @deputies.each_with_index do |deputy, i| %>
+  <%= link_to deputy_path(deputy), id: "suggestion-#{i}", role: "option", tabindex: "-1",
+        class: "flex items-center gap-3 px-4 py-2.5 text-left aria-selected:bg-emerald-50 hover:bg-slate-50",
+        data: { autocomplete_target: "option", action: "mousemove->autocomplete#highlight" } do %>
+    <%= render "deputies/photo", deputy: deputy, size: "size-9" %>
+    <span class="min-w-0">
+      <span class="block truncate text-sm font-medium text-slate-900"><%= deputy.name %></span>
+      <span class="block truncate text-xs text-slate-500">
+        <%= [ deputy.party&.identifier, deputy.state&.abbreviation ].compact.join(" · ") %>
+      </span>
+    </span>
+  <% end %>
+<% end %>
+<% if @deputies.empty? %>
+  <p class="px-4 py-3 text-sm text-slate-500" role="presentation"><%= t("deputies.suggestions.none") %></p>
+<% end %>

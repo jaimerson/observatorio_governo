@@ -1,29 +1,49 @@
 <!DOCTYPE html>
-<html>
+<html lang="<%= I18n.locale %>" class="h-full bg-slate-50">
   <head>
-    <title><%= content_for(:title) || "Observatorio Governo" %></title>
+    <title><%= [ content_for(:title), t("app.name") ].compact_blank.join(" · ") %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="description" content="<%= t("app.tagline") %>">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="application-name" content="Observatorio Governo">
+    <meta name="application-name" content="<%= t("app.name") %>">
     <meta name="mobile-web-app-capable" content="yes">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
     <%= yield :head %>
 
-    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
-    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
-
     <link rel="icon" href="/icon.png" type="image/png">
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icon.png">
 
-    <%# Includes all stylesheet files in app/assets/stylesheets %>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
 
-  <body>
-    <%= yield %>
+  <body class="min-h-full flex flex-col text-slate-900 antialiased">
+    <header class="border-b border-slate-200 bg-white">
+      <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
+        <%= link_to root_path, class: "flex items-center gap-2 font-semibold tracking-tight text-slate-900" do %>
+          <span class="inline-block size-3 rounded-full bg-emerald-600" aria-hidden="true"></span>
+          <%= t("app.name") %>
+        <% end %>
+        <nav aria-label="<%= t("app.name") %>">
+          <%= link_to t("app.nav.deputies"), deputies_path, class: "text-sm font-medium text-slate-600 hover:text-slate-900" %>
+        </nav>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <%= yield %>
+    </main>
+
+    <footer class="border-t border-slate-200 bg-white">
+      <div class="mx-auto max-w-6xl px-4 py-6 text-sm text-slate-500">
+        <p>
+          <%= t("app.footer.source_html", link: link_to(t("app.footer.source_link"), "https://dadosabertos.camara.leg.br", class: "underline hover:text-slate-700", rel: "noopener")) %>
+          <%= t("app.footer.disclaimer") %>
+        </p>
+      </div>
+    </footer>
   </body>
 </html>

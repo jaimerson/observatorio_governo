@@ -1,0 +1,13 @@
+<%# One deputy in the results grid. Locals: deputy %>
+<%= link_to deputy_path(deputy), class: "group flex items-center gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-emerald-300 hover:shadow" do %>
+  <%= render "deputies/photo", deputy: deputy, size: "size-14" %>
+  <div class="min-w-0">
+    <p class="truncate font-medium text-slate-900 group-hover:text-emerald-800"><%= deputy.name %></p>
+    <p class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-600">
+      <% if deputy.party %>
+        <span class="rounded-md bg-slate-100 px-1.5 py-0.5 text-xs font-semibold text-slate-700"><%= deputy.party.identifier %></span>
+      <% end %>
+      <% if deputy.state %><span><%= deputy.state.abbreviation %></span><% end %>
+    </p>
+  </div>
+<% end %>

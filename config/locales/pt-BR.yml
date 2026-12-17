@@ -1,0 +1,114 @@
+pt-BR:
+  app:
+    name: Observatório do Governo
+    tagline: Acompanhe quem foi eleito para representar você.
+    nav:
+      deputies: Deputados
+    footer:
+      source_html: Dados abertos da %{link}.
+      source_link: Câmara dos Deputados
+      disclaimer: Projeto independente, sem vínculo com o governo.
+
+  activerecord:
+    models:
+      deputy:
+        one: Deputado
+        other: Deputados
+      party:
+        one: Partido
+        other: Partidos
+      state:
+        one: Estado
+        other: Estados
+      legislature:
+        one: Legislatura
+        other: Legislaturas
+
+  deputies:
+    kinds:
+      federal: Deputado Federal
+      state: Deputado Estadual
+    sex:
+      M: Masculino
+      F: Feminino
+    index:
+      title: Deputados
+      heading: Conheça seus deputados
+      tagline: Busque por nome, partido ou estado e acompanhe o que cada parlamentar está fazendo.
+      search:
+        label: Buscar deputados
+        placeholder: "Busque por nome, partido ou estado (ex.: Maria PT, Silva SP)"
+        button: Buscar
+      filters:
+        state: Estado
+        party: Partido
+        all_states: Todos os estados
+        all_parties: Todos os partidos
+        clear: Limpar filtros
+      results:
+        one: "%{count} deputado encontrado"
+        other: "%{count} deputados encontrados"
+        for_query: para “%{query}”
+      empty:
+        title: Nenhum deputado encontrado
+        hint: Tente outro nome, ou remova os filtros.
+      pagination:
+        label: Paginação
+        previous: Anterior
+        next: Próxima
+        page_of: Página %{page} de %{total}
+    suggestions:
+      label: Sugestões de deputados
+      none: Nenhuma sugestão
+    card:
+      leader: Líder
+    show:
+      back: Todos os deputados
+      leader_of: Líder do %{party}
+      legislature: "%{number}ª legislatura (%{starts} a %{ends})"
+      details_pending: Os dados completos deste deputado ainda estão sendo carregados.
+      updated_at: "Dados atualizados em %{date}"
+      source: Fonte
+      about:
+        title: Sobre
+        civil_name: Nome civil
+        electoral_name: Nome eleitoral
+        birth: Nascimento
+        birth_value: "%{date}, em %{place}"
+        deceased: Falecimento
+        sex: Sexo
+        education: Escolaridade
+        situation: Situação
+        electoral_condition: Condição eleitoral
+        party: Partido
+        state: Estado
+      contact:
+        title: Contato
+        email: E-mail
+        office: Gabinete
+        office_value: "Anexo %{building}, %{floor}º andar, sala %{room}"
+        phone: Telefone
+        website: Site
+        social: Redes sociais
+        none: Nenhum contato disponível.
+      soon: Em breve
+      stats:
+        title: Atuação
+        years:
+          title: Anos de mandato
+          hint: Será calculado a partir das legislaturas em que exerceu o mandato.
+        spending:
+          title: Gastos
+          hint: Total gasto com a cota parlamentar.
+        proposed:
+          title: Projetos propostos
+          hint: Proposições de sua autoria.
+        approved:
+          title: Projetos aprovados
+          hint: Proposições de sua autoria que foram aprovadas.
+      votes:
+        title: Votações
+        hint: Linha do tempo de votos, como “votou Sim em ‘título do projeto’”.
+
+  errors_page:
+    not_found: Página não encontrada

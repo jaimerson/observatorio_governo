@@ -17,8 +17,8 @@ Senate and other levels of government may follow.
 ## How data flows
 
 ```
- Câmara API ──▶ Camara::Client ──▶ Sidekiq jobs ──▶ PostgreSQL ──▶ our pages
-   (Swagger        (throttled)       (async)         (local copy)     (fast)
+ Câmara API ──▶ Camara::Client ──▶ Sidekiq jobs ──▶ PostgreSQL ──▶ Elasticsearch ──▶ our pages
+   (Swagger        (throttled)       (async)         (local copy)    (search index)     (fast)
   source of truth)
 ```
 
@@ -33,33 +33,66 @@ Senate and other levels of government may follow.
   the client raises `Camara::Throttled` rather than sleeping, and the job
   re-enqueues itself for when a slot is free.
 
+## What's in it so far
+
+- **Deputies** (`/deputados`): list + details, linked to their **party**, **state**
+  (UF) and **legislature**, with a `kind` (federal / state; the Câmara API only
+  serves federal deputies, so everything imported is federal). Parties have a
+  **leader** (a deputy).
+- **Search** on the home page: one full-width box with autocomplete, ranked by
+  relevance. Finds deputies by name, party identifier or state, and mixes them
+  (`maria PT`, `silva SP`); ignores accents; tolerates typos when nothing matches
+  exactly. Filters by state and party. Backed by Elasticsearch (Searchkick); if
+  Elasticsearch is down, the site falls back to a plain database search.
+- **Deputy page** with their data. Statistics (years in office, spending, bills,
+  votes) are placeholders marked "Em breve" for now; they deliberately show no
+  numbers until the real data is imported.
+- The UI is in **Brazilian Portuguese** by default (`config/locales/pt-BR.yml`);
+  `en.yml` mirrors it and `?locale=en` switches language.
+
+We don't store deputies' CPF, even though the API returns it.
+
 ## Fetching data
 
 ```sh
-bundle exec rails fetch:parties    # fetches and stores all parties right now (synchronous)
+bundle exec rails fetch:all            # everything below, in order (several minutes)
+bundle exec rails fetch:states         # UFs
+bundle exec rails fetch:legislatures
+bundle exec rails fetch:parties
+bundle exec rails fetch:deputies       # needs states, legislatures and parties first
+bundle exec rails fetch:party_details  # party leaders
+bundle exec rails fetch:deputy_details # FORCE=1 refetches everyone, not just stale ones
+bundle exec rails searchkick:reindex CLASS=Deputy   # rebuild the search index
 ```
 
-Rake tasks run inline, waiting out the throttle. The same fetch also runs daily at
-03:00 (America/Sao_Paulo) as a Sidekiq job, scheduled with sidekiq-cron in
-`config/initializers/sidekiq.rb`. Both are idempotent upserts keyed by the API's own
-id (`external_id`), so they are safe to re-run.
+Rake tasks run inline, waiting out the throttle. In production the data refreshes
+itself: a Sidekiq job scheduled daily at 03:00 (America/Sao_Paulo), via sidekiq-cron
+in `config/initializers/sidekiq.rb`, starts a chain where each job enqueues the
+next: states, legislatures, parties, deputies, then party leaders and the details of
+deputies not refreshed in a week (spread out to match the throttle). Everything is
+an idempotent upsert keyed by the API's own id (`external_id`), so it is safe to
+re-run, and the search index is updated asynchronously as records change.
 
 ## Stack and setup
 
-Rails 8.1 app (Ruby 4.0) with a minimal, server-rendered frontend built on
-Rails defaults: Hotwire (Turbo + Stimulus), importmap and Propshaft, so no Node.js.
+Rails 8.1 app (Ruby 4.0) with a server-rendered frontend: Hotwire (Turbo +
+Stimulus), importmap, Propshaft and Tailwind CSS (standalone binary), so no Node.js.
 
-**Stack:** PostgreSQL 17 · Redis · Sidekiq (Active Job) · RSpec · factory_bot · VCR + WebMock
+**Stack:** PostgreSQL 17 · Redis · Elasticsearch 8 (Searchkick) · Sidekiq + sidekiq-cron (Active Job) · Tailwind CSS · RSpec · factory_bot · VCR + WebMock
 
 ## Development environment
 
-The project is developed inside a devcontainer (`.devcontainer/`). PostgreSQL and
-Redis run as plain processes **inside the same container**, with no docker-compose.
+The project is developed inside a devcontainer (`.devcontainer/`). PostgreSQL,
+Redis and Elasticsearch run as plain processes **inside the same container**, with
+no docker-compose. Elasticsearch is a single node with security off, listening on
+localhost only (`ELASTICSEARCH_URL`, default `http://localhost:9200`), with a 512 MB
+heap; it is installed in `/opt/elasticsearch` by the Dockerfile.
 
 - `postCreateCommand` → `.devcontainer/setup.sh`: starts services, runs
   `bundle install`, prepares the development and test databases.
-- `postStartCommand` → `.devcontainer/start-services.sh`: starts PostgreSQL and
-  Redis on every container start (idempotent; rerun it anytime).
+- `postStartCommand` → `.devcontainer/start-services.sh`: starts PostgreSQL,
+  Redis and Elasticsearch on every container start (idempotent; rerun it anytime;
+  Elasticsearch takes up to a minute to come up).
 - Only port **3000** (Rails) is forwarded to the host.
 - Postgres uses peer auth over the local socket as the `vscode` superuser, with no password.
   Redis is at `redis://localhost:6379/0` (`REDIS_URL`).

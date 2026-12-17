@@ -1,0 +1,66 @@
+<% content_for :title, t(".title") %>
+
+<section class="border-b border-slate-200 bg-white">
+  <div class="mx-auto max-w-6xl px-4 py-10 sm:py-14">
+    <h1 class="text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl"><%= t(".heading") %></h1>
+    <p class="mt-3 max-w-2xl text-lg text-slate-600"><%= t(".tagline") %></p>
+
+    <%= form_with url: deputies_path, method: :get, id: "search-form", class: "mt-8",
+          data: { controller: "autocomplete",
+                  autocomplete_url_value: suggestions_deputies_path,
+                  autocomplete_min_length_value: 2 } do |f| %>
+      <div class="relative">
+        <%= f.label :q, t(".search.label"), class: "sr-only" %>
+        <svg class="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-slate-400" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <circle cx="9" cy="9" r="6"/><path d="m14 14 4 4" stroke-linecap="round"/>
+        </svg>
+        <%= f.search_field :q, value: @search.query, autofocus: @search.query.blank?, autocomplete: "off",
+              placeholder: t(".search.placeholder"),
+              class: "block w-full rounded-xl border border-slate-300 bg-white py-4 pl-12 pr-32 text-lg shadow-sm placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-4 focus:ring-emerald-100",
+              role: "combobox", aria_autocomplete: "list", aria_expanded: "false", aria_controls: "suggestions-list",
+              data: { autocomplete_target: "input", action: "input->autocomplete#search keydown->autocomplete#keydown blur->autocomplete#closeSoon" } %>
+        <%= f.submit t(".search.button"), name: nil,
+              class: "absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer rounded-lg bg-emerald-700 px-5 py-2.5 font-medium text-white hover:bg-emerald-800 focus:outline-none focus:ring-4 focus:ring-emerald-200" %>
+        <div id="suggestions-list" role="listbox" aria-label="<%= t("deputies.suggestions.label") %>" hidden
+             data-autocomplete-target="list"
+             class="absolute left-0 right-0 top-full z-20 mt-2 max-h-96 overflow-y-auto rounded-xl border border-slate-200 bg-white py-1 shadow-lg"></div>
+      </div>
+
+      <div class="mt-4 flex flex-wrap items-center gap-3">
+        <%= f.label :uf, t(".filters.state"), class: "sr-only" %>
+        <%= f.select :uf, options_for_select(@states.map { |s| [ s.name, s.abbreviation ] }, @search.state),
+              { include_blank: t(".filters.all_states") },
+              class: "rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:border-emerald-600 focus:outline-none focus:ring-4 focus:ring-emerald-100",
+              data: { action: "change->autocomplete#submit" } %>
+        <%= f.label :partido, t(".filters.party"), class: "sr-only" %>
+        <%= f.select :partido, options_for_select(@parties.map { |p| [ p.identifier, p.identifier ] }, @search.party),
+              { include_blank: t(".filters.all_parties") },
+              class: "rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:border-emerald-600 focus:outline-none focus:ring-4 focus:ring-emerald-100",
+              data: { action: "change->autocomplete#submit" } %>
+        <% if @search.to_params.any? %>
+          <%= link_to t(".filters.clear"), deputies_path, class: "text-sm font-medium text-emerald-700 hover:text-emerald-900" %>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+</section>
+
+<section class="mx-auto max-w-6xl px-4 py-8">
+  <% if @page.deputies.any? %>
+    <p class="mb-4 text-sm text-slate-600" aria-live="polite">
+      <%= t(".results", count: @page.total) %>
+      <% if @search.query.present? %><%= t(".results.for_query", query: @search.query) %><% end %>
+    </p>
+    <ul class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <% @page.deputies.each do |deputy| %>
+        <li><%= render "deputies/card", deputy: deputy %></li>
+      <% end %>
+    </ul>
+    <%= render "deputies/pagination", page: @page, search: @search %>
+  <% else %>
+    <div class="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
+      <p class="text-lg font-medium text-slate-900"><%= t(".empty.title") %></p>
+      <p class="mt-1 text-slate-600"><%= t(".empty.hint") %></p>
+    </div>
+  <% end %>
+</section>

@@ -1,31 +1,114 @@
-# Files in the config/locales directory are used for internationalization and
-# are automatically loaded by Rails. If you want to use locales other than
-# English, add the necessary files in this directory.
-#
-# To use the locales, use `I18n.t`:
-#
-#     I18n.t "hello"
-#
-# In views, this is aliased to just `t`:
-#
-#     <%= t("hello") %>
-#
-# To use a different locale, set it with `I18n.locale`:
-#
-#     I18n.locale = :es
-#
-# This would use the information in config/locales/es.yml.
-#
-# To learn more about the API, please read the Rails Internationalization guide
-# at https://guides.rubyonrails.org/i18n.html.
-#
-# Be aware that YAML interprets the following case-insensitive strings as
-# booleans: `true`, `false`, `on`, `off`, `yes`, `no`. Therefore, these strings
-# must be quoted to be interpreted as strings. For example:
-#
-#     en:
-#       "yes": yup
-#       enabled: "ON"
-
 en:
-  hello: "Hello world"
+  app:
+    name: Government Observatory
+    tagline: Follow the people elected to represent you.
+    nav:
+      deputies: Deputies
+    footer:
+      source_html: Open data from the %{link}.
+      source_link: Chamber of Deputies
+      disclaimer: Independent project, not affiliated with the government.
+
+  activerecord:
+    models:
+      deputy:
+        one: Deputy
+        other: Deputies
+      party:
+        one: Party
+        other: Parties
+      state:
+        one: State
+        other: States
+      legislature:
+        one: Legislature
+        other: Legislatures
+
+  deputies:
+    kinds:
+      federal: Federal deputy
+      state: State deputy
+    sex:
+      M: Male
+      F: Female
+    index:
+      title: Deputies
+      heading: Get to know your deputies
+      tagline: Search by name, party or state and follow what each representative is doing.
+      search:
+        label: Search deputies
+        placeholder: Search by name, party or state (e.g. Maria PT, Silva SP)
+        button: Search
+      filters:
+        state: State
+        party: Party
+        all_states: All states
+        all_parties: All parties
+        clear: Clear filters
+      results:
+        one: "%{count} deputy found"
+        other: "%{count} deputies found"
+        for_query: for “%{query}”
+      empty:
+        title: No deputies found
+        hint: Try another name, or remove the filters.
+      pagination:
+        label: Pagination
+        previous: Previous
+        next: Next
+        page_of: Page %{page} of %{total}
+    suggestions:
+      label: Deputy suggestions
+      none: No suggestions
+    card:
+      leader: Leader
+    show:
+      back: All deputies
+      leader_of: Leader of %{party}
+      legislature: "Legislature %{number} (%{starts} to %{ends})"
+      details_pending: This deputy's full details are still being loaded.
+      updated_at: "Data updated on %{date}"
+      source: Source
+      about:
+        title: About
+        civil_name: Civil name
+        electoral_name: Electoral name
+        birth: Born
+        birth_value: "%{date}, in %{place}"
+        deceased: Died
+        sex: Sex
+        education: Education
+        situation: Status
+        electoral_condition: Electoral condition
+        party: Party
+        state: State
+      contact:
+        title: Contact
+        email: Email
+        office: Office
+        office_value: "Annex %{building}, floor %{floor}, room %{room}"
+        phone: Phone
+        website: Website
+        social: Social media
+        none: No contact information available.
+      soon: Coming soon
+      stats:
+        title: Activity
+        years:
+          title: Years in office
+          hint: Will be calculated from the legislatures served.
+        spending:
+          title: Spending
+          hint: Total spent from the parliamentary allowance.
+        proposed:
+          title: Proposed bills
+          hint: Bills authored by this deputy.
+        approved:
+          title: Approved bills
+          hint: Authored bills that were approved.
+      votes:
+        title: Votes
+        hint: Timeline of votes, such as “voted Yes on ‘bill title’”.
+
+  errors_page:
+    not_found: Page not found
