@@ -67,7 +67,7 @@ the purpose and the development environment.
   (labels, ARIA for the autocomplete combobox, keyboard support).
 - Browser logic worth testing goes in a pure module under `app/javascript/lib/` (no DOM
   access; see `cloud_simulation.js`) with a Stimulus controller on top; test it with
-  Node's built-in runner in `spec/javascript` (no npm packages), which RSpec also runs.
+  Node's built-in runner (`node --test spec/javascript/*.test.mjs`, no npm packages), which RSpec also runs.
   Anything animated must respect `prefers-reduced-motion` and pause when off-screen.
 - Statistics we can't compute yet are shown as clearly-marked placeholders ("Em
   breve") with no numbers: never display fake data about real people.

@@ -1,4 +1,4 @@
-// Run with: node --test spec/javascript   (also run by spec/javascript_spec.rb)
+// Run with: node --test spec/javascript/*.test.mjs   (also run by spec/javascript_spec.rb)
 import { test } from "node:test"
 import assert from "node:assert/strict"
 import { CloudSimulation } from "../../app/javascript/lib/cloud_simulation.js"

@@ -110,7 +110,7 @@ you a fresh database (rerun `.devcontainer/setup.sh`).
 ```sh
 bin/dev                 # Rails server (port 3000) + Sidekiq worker, via Procfile.dev
 bundle exec rspec       # run the test suite (includes the JavaScript tests, which need Node)
-node --test spec/javascript   # just the JavaScript tests
+node --test spec/javascript/*.test.mjs   # just the JavaScript tests
 bin/rubocop             # lint (rubocop-rails-omakase)
 bin/brakeman            # security scan
 bin/ci                  # setup + lint + tests + security audits (config/ci.rb)
