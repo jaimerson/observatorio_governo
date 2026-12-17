@@ -1,0 +1,43 @@
+# See https://help.github.com/articles/ignoring-files for more about ignoring files.
+
+# Environment / secrets
+/.env*
+!/.env.example
+/config/*.key
+/config/credentials/*.key
+
+# Bundler
+/.bundle
+/vendor/bundle
+
+# Logs and temp files
+/log/*
+/tmp/*
+!/log/.keep
+!/tmp/.keep
+/tmp/pids/*
+!/tmp/pids/
+!/tmp/pids/.keep
+
+# Storage (uploaded files for development and any SQLite databases)
+/storage/*
+!/storage/.keep
+/tmp/storage/*
+!/tmp/storage/
+!/tmp/storage/.keep
+
+# Assets
+/public/assets
+/app/assets/builds/*
+!/app/assets/builds/.keep
+
+# Test artifacts
+/coverage
+/spec/examples.txt
+
+# Editors / OS
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+.DS_Store

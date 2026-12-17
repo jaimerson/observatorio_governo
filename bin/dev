@@ -1,0 +1,4 @@
+#!/usr/bin/env sh
+# Starts the Rails server and Sidekiq worker (see Procfile.dev).
+export PORT="${PORT:-3000}"
+exec bundle exec foreman start -f Procfile.dev "$@"
