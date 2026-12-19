@@ -1,0 +1,22 @@
+<%# Language picker: a <details> dropdown of plain links (works without JavaScript); the Stimulus controller remembers the choice in localStorage. %>
+<% current = locale_options.find { |option| option[:current] } %>
+<details class="relative" data-controller="locale-switcher"
+         data-locale-switcher-current-value="<%= current[:code] %>"
+         data-locale-switcher-supported-value="<%= locale_options.map { |option| option[:code] }.to_json %>"
+         data-action="keydown.esc->locale-switcher#close click@window->locale-switcher#closeOutside">
+  <summary class="flex cursor-pointer list-none items-center gap-1.5 rounded-md px-2 py-1.5 leading-none hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 [&::-webkit-details-marker]:hidden"
+           aria-label="<%= t("app.locale.label") %>: <%= current[:name] %>">
+    <%= locale_flag(current) %>
+    <span class="text-sm text-slate-500" aria-hidden="true">▾</span>
+  </summary>
+  <ul class="absolute right-0 z-30 mt-2 min-w-16 rounded-lg border border-slate-200 bg-white p-1 shadow-lg">
+    <% locale_options.each do |option| %>
+      <li>
+        <%= link_to locale_flag(option), locale_path(option[:code]),
+              lang: option[:code], title: option[:name], aria: { label: option[:name], current: (option[:current] ? "true" : nil) },
+              class: "flex justify-center rounded-md px-3 py-2 hover:bg-slate-100 #{'bg-slate-100' if option[:current]}",
+              data: { action: "locale-switcher#choose", locale: option[:code] } %>
+      </li>
+    <% end %>
+  </ul>
+</details>

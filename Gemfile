@@ -67,3 +67,9 @@ group :development do
 end
 
 gem "sidekiq-cron", "~> 2.4"
+
+gem "searchkick", "~> 6.2"
+gem "tailwindcss-rails", "~> 4.7"
+gem "rails-i18n", "~> 8.1"
+
+gem "elasticsearch", "~> 8.0"

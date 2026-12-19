@@ -1,0 +1,9 @@
+<%# Locals: deputy, size (a Tailwind size class). Falls back to initials. %>
+<% if deputy.photo_url.present? %>
+  <img src="<%= deputy.photo_url %>" alt="" loading="lazy" referrerpolicy="no-referrer"
+       class="<%= size %> shrink-0 rounded-full bg-slate-100 object-cover">
+<% else %>
+  <span class="<%= size %> flex shrink-0 items-center justify-center rounded-full bg-slate-200 text-sm font-semibold text-slate-600" aria-hidden="true">
+    <%= deputy.name.split.first(2).map { |w| w[0] }.join.upcase %>
+  </span>
+<% end %>

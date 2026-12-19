@@ -1,16 +1,39 @@
+# Synchronous fetches from the Câmara API (rake is not a web request): each call
+# waits out the throttle via Camara::SyncFetch. Production refreshes happen in the
+# daily Sidekiq chain starting at FetchStatesJob instead.
 namespace :fetch do
-  desc "Fetch all parties from the Câmara API into the parties table (synchronous)"
-  task parties: :environment do
-    client = Camara::Client.new
-    page = 1
-    loop do
-      body = Camara::Patiently.call { client.parties(page: page) }
-      count = Party.import_page(body)
-      puts "page #{page}: #{count} parties"
-      break unless Camara::Client.next_page?(body)
+  desc "Fetch states (UFs) from the Câmara API"
+  task states: :environment do
+    Camara::SyncFetch.new.fetch_states
+  end
 
-      page += 1
-    end
-    puts "Done: #{Party.count} parties stored."
+  desc "Fetch legislatures from the Câmara API"
+  task legislatures: :environment do
+    Camara::SyncFetch.new.fetch_legislatures
+  end
+
+  desc "Fetch all parties from the Câmara API into the parties table"
+  task parties: :environment do
+    Camara::SyncFetch.new.fetch_parties
+  end
+
+  desc "Fetch the deputies list (links parties, states and legislatures; needs those fetched first)"
+  task deputies: :environment do
+    Camara::SyncFetch.new.fetch_deputies
+  end
+
+  desc "Fetch party leaders (/partidos/{id})"
+  task party_details: :environment do
+    Camara::SyncFetch.new.fetch_party_details
+  end
+
+  desc "Fetch full deputy details (/deputados/{id}); FORCE=1 refetches deputies already fetched"
+  task deputy_details: :environment do
+    Camara::SyncFetch.new.fetch_deputy_details(force: ENV["FORCE"].present?)
+  end
+
+  desc "Fetch everything above, in dependency order (takes several minutes)"
+  task all: :environment do
+    Camara::SyncFetch.new.fetch_all
   end
 end

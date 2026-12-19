@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Starts PostgreSQL and Redis inside the container. Safe to run repeatedly.
+# Starts PostgreSQL, Redis and Elasticsearch inside the container. Safe to run repeatedly.
 set -euo pipefail
 
 if pg_isready -q; then
@@ -21,13 +21,21 @@ else
     --logfile /var/log/redis/redis-server.log
 fi
 
-# Wait until both accept connections.
-for _ in $(seq 1 30); do
-  if pg_isready -q && redis-cli ping >/dev/null 2>&1; then
+if curl -fs http://localhost:9200 >/dev/null 2>&1; then
+  echo "elasticsearch: already running"
+else
+  echo "elasticsearch: starting"
+  # Daemonized, runs as the current (non-root) user; logs in /opt/elasticsearch/logs.
+  /opt/elasticsearch/bin/elasticsearch -d -p /tmp/elasticsearch.pid >/tmp/elasticsearch-start.log 2>&1 || true
+fi
+
+# Wait until all three accept connections (Elasticsearch takes the longest).
+for _ in $(seq 1 90); do
+  if pg_isready -q && redis-cli ping >/dev/null 2>&1 && curl -fs http://localhost:9200 >/dev/null 2>&1; then
     echo "services: ready"
     exit 0
   fi
   sleep 1
 done
-echo "services: timed out waiting for postgres/redis" >&2
+echo "services: timed out waiting for postgres/redis/elasticsearch (see /tmp/elasticsearch-start.log)" >&2
 exit 1

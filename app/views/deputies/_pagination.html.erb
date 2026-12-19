@@ -1,0 +1,13 @@
+<%# Locals: page (DeputySearch::Page), search (DeputiesIndex) %>
+<% if page.total_pages > 1 %>
+  <nav class="mt-8 flex items-center justify-between" aria-label="<%= t("deputies.index.pagination.label") %>">
+    <% link_class = "rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50" %>
+    <% if page.prev_page %>
+      <%= link_to t("deputies.index.pagination.previous"), deputies_path(search.to_params.merge(pagina: page.prev_page)), class: link_class, rel: "prev" %>
+    <% else %><span></span><% end %>
+    <span class="text-sm text-slate-500"><%= t("deputies.index.pagination.page_of", page: page.page, total: page.total_pages) %></span>
+    <% if page.next_page %>
+      <%= link_to t("deputies.index.pagination.next"), deputies_path(search.to_params.merge(pagina: page.next_page)), class: link_class, rel: "next" %>
+    <% else %><span></span><% end %>
+  </nav>
+<% end %>

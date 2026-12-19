@@ -22,9 +22,25 @@ the purpose and the development environment.
    exception is rake tasks, which are not requests: they wrap calls in `Camara::Patiently`.
 4. Jobs must be **idempotent** (upsert by the API's id, `upsert_all ... unique_by`),
    and one job should make **one API call**; enqueue a follow-up job for the next
-   page (see `FetchPartiesJob`).
+   page (see `PaginatedFetch`). The daily refresh is a chain (states, legislatures,
+   parties, deputies, details), each job enqueueing the next; add new resources to
+   the chain in dependency order rather than adding unordered cron entries.
 5. Data we mirror is never deleted just because it vanished from the API unless a
    task is explicitly written for that.
+6. **Everything the user reads goes through I18n.** The UI is in pt-BR by default;
+   put every string in `config/locales/pt-BR.yml` and mirror it in `en.yml` (a spec
+   checks the keys match; missing translations raise in dev and test). Never hard-code
+   user-facing text in views, helpers or controllers. Text that comes from the API
+   (names, a deputy's "situação") is data and is shown as received.
+7. **Don't store personal data we don't need.** The one deliberate exception is the
+   deputies' CPF, which the API publishes and we keep (`deputies.cpf`, 11 digits) for
+   future use: never render it, index it (`search_data`), log it (it is in
+   `filter_parameters`) or put it in URLs. Third-party URLs are stored only if http(s) (`HttpUrl.sanitize`) and
+   rendered through `external_link`.
+8. **Search runs on Elasticsearch (Searchkick), queried only through
+   `DeputySearch`**, which falls back to Postgres if Elasticsearch is unreachable.
+   `upsert_all` skips callbacks, so imports must call the model's `reindex_records`
+   (see `DeputyImporter.page`). Indexing is async (`callbacks: :async`).
 
 ## Git workflow
 
@@ -42,26 +58,41 @@ the purpose and the development environment.
 ## Conventions
 
 - Code, tables and columns are in **English**; map from the API's Portuguese keys
-  in one place (e.g. `Party.attributes_from_api`). Name the column holding an id that comes from the API `external_id` (never `camara_id` or similar), and don't assume API fields mean what their names suggest (a party's `sigla` is stored as `identifier`; `AVANTE` is not an acronym).
+  in one place (e.g. `PartyImporter.attributes_from_api`). Name the column holding an id that comes from the API `external_id` (never `camara_id` or similar), and don't assume API fields mean what their names suggest (a party's `sigla` is stored as `identifier`; `AVANTE` is not an acronym).
 - Each endpoint gets: a `Camara::Client` method, a model, a `Fetch…Job`, and a
   rake task under `fetch:` (`lib/tasks/fetch.rake`) that runs the fetch **synchronously**
   (rake is not a web request) by wrapping client calls in `Camara::Patiently`, which
   sleeps through throttling. Add recurring fetches to the cron list in
   `config/initializers/sidekiq.rb` (sidekiq-cron).
-- Layout: `app/lib/clients/camara/` (API client + throttle; a nested autoload root, so the namespace is `Camara::`, not `Clients::Camara::`), `app/jobs/` (+ `concerns/camara_api.rb`).
+- UI: server-rendered ERB with Tailwind CSS (utility classes in views, no custom CSS
+  unless unavoidable); small Stimulus controllers for interactivity; keep it accessible
+  (labels, ARIA for the autocomplete combobox, keyboard support).
+- Browser logic worth testing goes in a pure module under `app/javascript/lib/` (no DOM
+  access; see `cloud_simulation.js`) with a Stimulus controller on top; test it with
+  Node's built-in runner (`node --test spec/javascript/*.test.mjs`, no npm packages), which RSpec also runs.
+  Anything animated must respect `prefers-reduced-motion` and pause when off-screen.
+- Statistics we can't compute yet are shown as clearly-marked placeholders ("Em
+  breve") with no numbers: never display fake data about real people.
+- Models hold persistence (associations, validations, scopes) and the search index only. Parsing and importing API responses lives in `app/importers/` (`DeputyImporter.page`, `.detail`...), view-shaped data in plain objects built from permitted params (`DeputiesIndex`). `Camara::SyncFetch` methods are `fetch_*`.
+- Static assets (flags, images) go in `app/assets/images/`, not inline in helpers or views. The layout of the home photo cloud is a frontend concern (`lib/cloud_layout.js`); the server only supplies photo URLs.
+- Layout: `app/lib/clients/camara/` (API client + throttle; a nested autoload root, so the namespace is `Camara::`, not `Clients::Camara::`), `app/jobs/` (+ `concerns/camara_api.rb`, `concerns/paginated_fetch.rb`), `app/models/deputy_search.rb`.
 
 ## Commands
 
 ```sh
-bin/dev                  # Rails (3000) + Sidekiq
-bundle exec rspec        # tests (HTTP blocked by WebMock; Redis and Postgres are real)
+bin/dev                  # Rails (3000) + Sidekiq + Tailwind watcher
+bundle exec rspec        # tests (HTTP blocked by WebMock; Postgres, Redis and Elasticsearch are real)
 bin/rubocop              # lint (omakase)
 bin/ci                   # everything CI runs
-bundle exec rails fetch:parties
+bundle exec rails fetch:all   # or fetch:states, :legislatures, :parties, :deputies, ...
 ```
 
 ## Testing
 
+- Examples tagged `:search` run against the real local Elasticsearch (index prefix
+  `observatorio_test`, deleted after each example); all others never touch it, and
+  pages that search take the Postgres fallback there. Use `refresh_search_index`
+  after creating records.
 - Never hit the real API in specs: stub with WebMock or record a VCR cassette (`:vcr`).
 - Inject a double for `Camara::Throttle` when testing the client; the throttle's own
   spec uses the real local Redis with a throwaway key.
