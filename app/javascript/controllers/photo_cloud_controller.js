@@ -1,24 +1,30 @@
 import { Controller } from "@hotwired/stimulus"
 import { CloudSimulation } from "lib/cloud_simulation"
+import { layoutCircles, isHttpUrl } from "lib/cloud_layout"
 
-// Brings the home page's photo cloud to life. The server renders the photos at random,
-// non-overlapping positions (what no-JS and reduced-motion users keep seeing); this
-// takes over from there: gravity pulls the photos toward the center, they collide and
-// the whole cluster slowly sloshes. All the physics is in lib/cloud_simulation.js.
+// The home page's photo cloud. The server only supplies photo URLs (the `photos`
+// value); everything visual happens here: lib/cloud_layout.js picks sizes and
+// non-overlapping spots, this builds the SVG, and lib/cloud_simulation.js animates it
+// (gravity pulls the photos together, they collide, then it settles). People who
+// prefer reduced motion get the static layout.
 //
-// Connect to the <svg>; each photo is a target <g> with data-x / data-y / data-r.
+// Connect to the <svg>; its viewBox is the canvas.
+const SVG_NS = "http://www.w3.org/2000/svg"
+
 export default class extends Controller {
-  static targets = ["bubble"]
+  static values = { photos: Array }
 
   connect() {
     this.reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)")
-    if (this.reducedMotion.matches || this.bubbleTargets.length === 0) return
-
     const box = this.element.viewBox.baseVal
-    this.simulation = new CloudSimulation(
-      this.bubbleTargets.map(el => ({ x: Number(el.dataset.x), y: Number(el.dataset.y), r: Number(el.dataset.r) })),
-      { width: box.width, height: box.height }
-    )
+    const photos = this.photosValue.filter(isHttpUrl)
+    const circles = layoutCircles(photos.length, { width: box.width, height: box.height })
+
+    this.bubbles = circles.map((circle, i) => this.buildBubble(photos[i], circle, i))
+    this.element.replaceChildren(...this.bubbles) // also clears what a Turbo cache restore left behind
+    if (this.reducedMotion.matches || this.bubbles.length === 0) return
+
+    this.simulation = new CloudSimulation(circles, { width: box.width, height: box.height })
 
     // Don't burn battery animating something nobody can see.
     this.observer = new IntersectionObserver(entries => (entries.at(-1).isIntersecting ? this.start() : this.stop()))
@@ -35,6 +41,29 @@ export default class extends Controller {
     this.observer?.disconnect()
     this.reducedMotion?.removeEventListener("change", this.onMotionPreferenceChange)
     this.simulation = null
+  }
+
+  // <g transform><clipPath/><image/><circle ring/></g> for one photo.
+  buildBubble(url, { x, y, r }, index) {
+    const clipId = `cloud-clip-${index}`
+    const group = this.node("g", { transform: `translate(${x} ${y})` })
+    const clip = this.node("clipPath", { id: clipId })
+    clip.append(this.node("circle", { r }))
+    group.append(
+      clip,
+      this.node("image", {
+        href: url, x: -r, y: -r, width: 2 * r, height: 2 * r, preserveAspectRatio: "xMidYMin slice",
+        "clip-path": `url(#${clipId})`, decoding: "async", referrerpolicy: "no-referrer"
+      }),
+      this.node("circle", { r, fill: "none", stroke: "white", "stroke-width": 4 })
+    )
+    return group
+  }
+
+  node(tag, attributes) {
+    const element = document.createElementNS(SVG_NS, tag)
+    for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value)
+    return element
   }
 
   start() {
@@ -57,7 +86,7 @@ export default class extends Controller {
 
   render() {
     this.simulation.bodies.forEach((body, i) => {
-      this.bubbleTargets[i].setAttribute("transform", `translate(${body.x.toFixed(1)} ${body.y.toFixed(1)})`)
+      this.bubbles[i].setAttribute("transform", `translate(${body.x.toFixed(1)} ${body.y.toFixed(1)})`)
     })
   }
 }

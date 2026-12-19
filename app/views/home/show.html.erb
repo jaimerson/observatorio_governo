@@ -1,21 +1,10 @@
 <section class="relative isolate flex flex-1 items-center bg-white">
   <%# Decorative backdrop: a fresh random cloud of deputies' photos on every visit. %>
   <div class="absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
-    <%# Starts as the static layout below; photo_cloud_controller.js then animates it (gravity + collisions). %>
-    <svg class="size-full opacity-70" viewBox="0 0 <%= PhotoCloud::WIDTH %> <%= PhotoCloud::HEIGHT %>"
+    <%# Only photo URLs come from the server; photo_cloud_controller.js lays them out, draws and animates them. %>
+    <svg class="size-full opacity-70" viewBox="0 0 1200 560"
          preserveAspectRatio="xMidYMid slice" role="presentation" focusable="false"
-         data-controller="photo-cloud">
-      <% @cloud.bubbles.each_with_index do |bubble, i| %>
-        <g transform="translate(<%= bubble.x %> <%= bubble.y %>)"
-           data-photo-cloud-target="bubble" data-x="<%= bubble.x %>" data-y="<%= bubble.y %>" data-r="<%= bubble.r %>">
-          <clipPath id="cloud-clip-<%= i %>"><circle r="<%= bubble.r %>"/></clipPath>
-          <image href="<%= bubble.deputy.photo_url %>" x="-<%= bubble.r %>" y="-<%= bubble.r %>"
-                 width="<%= bubble.r * 2 %>" height="<%= bubble.r * 2 %>" preserveAspectRatio="xMidYMin slice"
-                 clip-path="url(#cloud-clip-<%= i %>)" decoding="async" referrerpolicy="no-referrer"/>
-          <circle r="<%= bubble.r %>" fill="none" stroke="white" stroke-width="4"/>
-        </g>
-      <% end %>
-    </svg>
+         data-controller="photo-cloud" data-photo-cloud-photos-value="<%= @photo_urls.to_json %>"></svg>
     <%# Soft white glow in the middle keeps the title and search legible over the photos. %>
     <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.96)_0%,rgba(255,255,255,0.8)_35%,rgba(255,255,255,0)_75%)]"></div>
   </div>

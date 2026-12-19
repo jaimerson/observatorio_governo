@@ -1,8 +1,8 @@
 module DeputiesHelper
   # A link to a third-party site. Re-validates the scheme at render time (defense in
-  # depth on top of Deputy.http_url) and opens safely; returns nil for anything else.
+  # depth on top of HttpUrl.sanitize) and opens safely; returns nil for anything else.
   def external_link(url, label = nil, **options)
-    safe = Deputy.http_url(url)
+    safe = HttpUrl.sanitize(url)
     return if safe.nil?
 
     link_to(label || safe, safe, **options, rel: "noopener nofollow", target: "_blank")

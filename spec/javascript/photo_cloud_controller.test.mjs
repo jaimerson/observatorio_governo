@@ -8,9 +8,10 @@ import path from "node:path"
 
 const root = path.resolve(import.meta.dirname, "../..")
 const simulationUrl = pathToFileURL(path.join(root, "app/javascript/lib/cloud_simulation.js")).href
+const layoutUrl = pathToFileURL(path.join(root, "app/javascript/lib/cloud_layout.js")).href
 const stimulusStub = `
   export class Controller {
-    get bubbleTargets() { return this.element.bubbles }
+    get photosValue() { return this.element.photos }
   }`
 register("data:text/javascript," + encodeURIComponent(`
   export async function resolve(specifier, context, next) {
@@ -18,6 +19,7 @@ register("data:text/javascript," + encodeURIComponent(`
       return { url: "data:text/javascript," + encodeURIComponent(${JSON.stringify(stimulusStub)}), shortCircuit: true }
     }
     if (specifier === "lib/cloud_simulation") return { url: ${JSON.stringify(simulationUrl)}, shortCircuit: true }
+    if (specifier === "lib/cloud_layout") return { url: ${JSON.stringify(layoutUrl)}, shortCircuit: true }
     return next(specifier, context)
   }`))
 
@@ -30,6 +32,7 @@ beforeEach(() => {
   observers = []
   motion = { matches: false, listeners: new Set(), addEventListener(_, fn) { this.listeners.add(fn) }, removeEventListener(_, fn) { this.listeners.delete(fn) } }
   globalThis.window = { matchMedia: () => motion }
+  globalThis.document = { createElementNS: (_, tag) => fakeNode(tag) }
   globalThis.requestAnimationFrame = fn => { frames.push(fn); return frames.length }
   globalThis.cancelAnimationFrame = id => cancelled.push(id)
   globalThis.IntersectionObserver = class {
@@ -42,53 +45,91 @@ beforeEach(() => {
 
 const { default: PhotoCloudController } = await import(pathToFileURL(path.join(root, "app/javascript/controllers/photo_cloud_controller.js")).href)
 
-function bubble(x, y, r) {
-  return { dataset: { x: String(x), y: String(y), r: String(r) }, attributes: {}, setAttribute(name, value) { this.attributes[name] = value } }
+function fakeNode(tag) {
+  return {
+    tag, attributes: {}, children: [],
+    setAttribute(name, value) { this.attributes[name] = String(value) },
+    append(...nodes) { this.children.push(...nodes) }
+  }
 }
 
-function build(bubbles = [bubble(100, 100, 40), bubble(1100, 500, 60), bubble(600, 50, 30)]) {
+const PHOTOS = Array.from({ length: 12 }, (_, i) => `https://x.test/${i}.jpg`)
+
+function build(photos = PHOTOS) {
   const controller = new PhotoCloudController()
-  controller.element = { viewBox: { baseVal: { width: 1200, height: 560 } }, bubbles }
+  controller.element = {
+    viewBox: { baseVal: { width: 1200, height: 560 } }, photos, children: [],
+    replaceChildren(...nodes) { this.children = nodes }
+  }
   return controller
 }
 
+const transform = group => group.attributes.transform
+const position = group => transform(group).match(/-?[\d.]+/g).map(Number)
+
 const runFrame = (time) => { const fn = frames.shift(); fn(time) }
+
+test("builds a clipped, ringed image per photo from the photo URLs", () => {
+  const controller = build()
+  controller.connect()
+
+  const groups = controller.element.children
+  assert.ok(groups.length > 6 && groups.length <= PHOTOS.length, `${groups.length} photos laid out`)
+  groups.forEach((group, i) => {
+    assert.equal(group.tag, "g")
+    assert.deepEqual(group.children.map(n => n.tag), ["clipPath", "image", "circle"])
+    const image = group.children[1]
+    assert.equal(image.attributes.href, PHOTOS[i])
+    assert.equal(image.attributes["clip-path"], `url(#${group.children[0].attributes.id})`)
+    assert.equal(image.attributes.width, String(2 * Number(group.children[2].attributes.r)))
+  })
+})
+
+test("never draws a photo whose URL isn't http(s)", () => {
+  const controller = build(["javascript:alert(1)", "data:image/svg+xml,x", "https://x.test/ok.jpg"])
+  controller.connect()
+
+  const hrefs = controller.element.children.map(g => g.children[1].attributes.href)
+  assert.deepEqual(hrefs, ["https://x.test/ok.jpg"])
+})
 
 test("starts animating on connect and moves every photo each frame", () => {
   const controller = build()
   controller.connect()
   assert.equal(frames.length, 1, "a frame is scheduled")
-
-  runFrame(performance.now() + 16)
-
-  const transforms = controller.element.bubbles.map(b => b.attributes.transform)
-  assert.ok(transforms.every(t => /^translate\(-?[\d.]+ -?[\d.]+\)$/.test(t)), transforms.join(" | "))
-  assert.equal(frames.length, 1, "and the next frame is scheduled")
+  const before = controller.element.children.map(transform)
 
   const start = performance.now()
   for (let i = 1; i <= 30; i++) runFrame(start + i * 16) // a handful of frames: a single one moves less than a unit
-  assert.notEqual(controller.element.bubbles[0].attributes.transform, "translate(100.0 100.0)", "the first photo moved from its starting spot")
+
+  assert.equal(frames.length, 1, "and the next frame is scheduled")
+  const after = controller.element.children.map(transform)
+  assert.ok(after.every(t => /^translate\(-?[\d.]+ -?[\d.]+\)$/.test(t)), after.join(" | "))
+  assert.notDeepEqual(after, before, "the photos moved")
 })
 
 test("photos fall toward the center over time", () => {
   const controller = build()
   controller.connect()
+  const distance = group => { const [x, y] = position(group); return Math.hypot(x - 600, y - 280) }
+  const before = controller.element.children.map(distance)
   const start = performance.now()
 
-  for (let i = 1; i <= 120; i++) runFrame(start + i * 16)
+  for (let i = 1; i <= 600; i++) runFrame(start + i * 16)
 
-  const [x, y] = controller.element.bubbles[0].attributes.transform.match(/-?[\d.]+/g).map(Number)
-  assert.ok(Math.hypot(x - 600, y - 280) < Math.hypot(100 - 600, 100 - 280), "closer to the center than where it started")
+  const mean = list => list.reduce((s, v) => s + v, 0) / list.length
+  assert.ok(mean(controller.element.children.map(distance)) < mean(before), "closer to the center on average")
 })
 
-test("does nothing for people who prefer reduced motion", () => {
+test("reduced motion: the static layout is drawn, nothing animates", () => {
   motion.matches = true
   const controller = build()
 
   controller.connect()
 
   assert.equal(frames.length, 0)
-  assert.ok(controller.element.bubbles.every(b => !b.attributes.transform), "photos stay where the server put them")
+  assert.equal(observers.length, 0)
+  assert.ok(controller.element.children.length > 6, "photos are still laid out")
 })
 
 test("does nothing without photos", () => {
@@ -98,6 +139,17 @@ test("does nothing without photos", () => {
 
   assert.equal(frames.length, 0)
   assert.equal(observers.length, 0)
+  assert.deepEqual(controller.element.children, [])
+})
+
+test("reconnecting (Turbo cache restore) replaces the old photos instead of duplicating them", () => {
+  const controller = build()
+  controller.connect()
+
+  controller.disconnect()
+  controller.connect()
+
+  assert.ok(controller.element.children.length <= PHOTOS.length, "not doubled")
 })
 
 test("pauses while off-screen and resumes when visible again", () => {

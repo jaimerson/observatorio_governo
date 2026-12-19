@@ -11,43 +11,43 @@ module Camara
     end
 
     # Everything, in dependency order.
-    def all
-      states
-      legislatures
-      parties
-      deputies
-      party_details
-      deputy_details
+    def fetch_all
+      fetch_states
+      fetch_legislatures
+      fetch_parties
+      fetch_deputies
+      fetch_party_details
+      fetch_deputy_details
     end
 
-    def states
-      count = State.import_all(patiently { @client.states })
+    def fetch_states
+      count = StateImporter.all(patiently { @client.states })
       @out.puts "states: #{count}"
     end
 
-    def legislatures
-      each_page("legislatures", ->(page) { @client.legislatures(page: page) }, Legislature.method(:import_page))
+    def fetch_legislatures
+      each_page("legislatures", ->(page) { @client.legislatures(page: page) }, LegislatureImporter.method(:page))
     end
 
-    def parties
-      each_page("parties", ->(page) { @client.parties(page: page) }, Party.method(:import_page))
+    def fetch_parties
+      each_page("parties", ->(page) { @client.parties(page: page) }, PartyImporter.method(:page))
     end
 
-    def deputies
-      each_page("deputies", ->(page) { @client.deputies(page: page) }, Deputy.method(:import_page))
+    def fetch_deputies
+      each_page("deputies", ->(page) { @client.deputies(page: page) }, DeputyImporter.method(:page))
     end
 
-    def party_details
+    def fetch_party_details
       each_with_progress("party details", Party.order(:id)) do |party|
-        party.import_detail(patiently { @client.party(party.external_id) })
+        PartyImporter.detail(party, patiently { @client.party(party.external_id) })
       end
     end
 
     # Only deputies with missing or week-old details, unless `force`.
-    def deputy_details(force: false)
+    def fetch_deputy_details(force: false)
       scope = force ? Deputy.order(:id) : Deputy.needing_details.order(:id)
       each_with_progress("deputy details", scope) do |deputy|
-        Deputy.import_detail(patiently { @client.deputy(deputy.external_id) })
+        DeputyImporter.detail(patiently { @client.deputy(deputy.external_id) })
       end
     end
 

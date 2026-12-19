@@ -1,12 +1,17 @@
 require "rails_helper"
 
 RSpec.describe Legislature do
-  it "imports /legislaturas idempotently" do
-    body = { "dados" => [ { "id" => 57, "dataInicio" => "2023-02-01", "dataFim" => "2027-01-31" } ] }
+  it "requires a unique external_id and its dates" do
+    create(:legislature, external_id: 57)
 
-    2.times { described_class.import_page(body) }
+    expect(build(:legislature, external_id: 57)).not_to be_valid
+    expect(build(:legislature, starts_on: nil)).not_to be_valid
+  end
 
-    expect(described_class.count).to eq(1)
-    expect(described_class.last).to have_attributes(external_id: 57, starts_on: Date.new(2023, 2, 1), ends_on: Date.new(2027, 1, 31))
+  it "lists the latest first" do
+    old = create(:legislature, external_id: 56)
+    recent = create(:legislature, external_id: 57)
+
+    expect(described_class.latest_first).to eq([ recent, old ])
   end
 end

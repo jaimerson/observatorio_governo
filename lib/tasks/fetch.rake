@@ -4,36 +4,36 @@
 namespace :fetch do
   desc "Fetch states (UFs) from the Câmara API"
   task states: :environment do
-    Camara::SyncFetch.new.states
+    Camara::SyncFetch.new.fetch_states
   end
 
   desc "Fetch legislatures from the Câmara API"
   task legislatures: :environment do
-    Camara::SyncFetch.new.legislatures
+    Camara::SyncFetch.new.fetch_legislatures
   end
 
   desc "Fetch all parties from the Câmara API into the parties table"
   task parties: :environment do
-    Camara::SyncFetch.new.parties
+    Camara::SyncFetch.new.fetch_parties
   end
 
   desc "Fetch the deputies list (links parties, states and legislatures; needs those fetched first)"
   task deputies: :environment do
-    Camara::SyncFetch.new.deputies
+    Camara::SyncFetch.new.fetch_deputies
   end
 
   desc "Fetch party leaders (/partidos/{id})"
   task party_details: :environment do
-    Camara::SyncFetch.new.party_details
+    Camara::SyncFetch.new.fetch_party_details
   end
 
   desc "Fetch full deputy details (/deputados/{id}); FORCE=1 refetches deputies already fetched"
   task deputy_details: :environment do
-    Camara::SyncFetch.new.deputy_details(force: ENV["FORCE"].present?)
+    Camara::SyncFetch.new.fetch_deputy_details(force: ENV["FORCE"].present?)
   end
 
   desc "Fetch everything above, in dependency order (takes several minutes)"
   task all: :environment do
-    Camara::SyncFetch.new.all
+    Camara::SyncFetch.new.fetch_all
   end
 end

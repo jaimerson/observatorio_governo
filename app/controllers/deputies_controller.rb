@@ -1,18 +1,22 @@
 class DeputiesController < ApplicationController
   def index
-    @search = DeputySearch.new(query: params[:q], state: params[:uf], party: params[:partido], page: params[:pagina])
-    @page = @search.results
-    @states = State.alphabetical
-    @parties = Party.order(:identifier)
+    @index = DeputiesIndex.new(index_params)
   end
 
   # HTML fragment for the autocomplete dropdown (see the autocomplete Stimulus controller).
   def suggestions
-    @deputies = DeputySearch.suggest(params[:q])
+    @deputies = DeputySearch.suggest(params.permit(:q)[:q])
     render layout: false
   end
 
   def show
     @deputy = Deputy.includes(:party, :state, :legislature, :birth_state, :led_party).find(params[:id])
+  end
+
+  private
+
+  # Only the search parameters (not locale, controller, action...).
+  def index_params
+    params.slice(:q, :uf, :partido, :pagina).permit(:q, :uf, :partido, :pagina)
   end
 end

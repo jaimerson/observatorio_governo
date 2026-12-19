@@ -1,6 +1,6 @@
 # A member of a legislative house, as published by the Câmara dos Deputados
 # open-data API (GET /deputados for the list, GET /deputados/{id} for details).
-# Written only by background jobs; searched through Elasticsearch (Searchkick).
+# Written only by background jobs (see DeputyImporter); searched through Elasticsearch (Searchkick).
 #
 # `kind` says which house: the Câmara API only serves federal deputies, so every
 # imported row is "federal" today; "state" is reserved for state assemblies.
@@ -25,106 +25,11 @@ class Deputy < ApplicationRecord
 
   scope :alphabetical, -> { order(:name) }
   scope :search_import, -> { includes(:party, :state) }
+  scope :with_photo, -> { where.not(photo_url: [ nil, "" ]) }
 
-  # --- Persistence (called from jobs) ---------------------------------------
-
-  # Upserts one page of GET /deputados (the parsed body), linking party, state
-  # and legislature by their API ids. Leaves detail columns untouched.
-  def self.import_page(body)
-    parties = Party.pluck(:external_id, :id).to_h
-    states = State.pluck(:abbreviation, :id).to_h
-    legislatures = Legislature.pluck(:external_id, :id).to_h
-
-    rows = body.fetch("dados").map do |item|
-      attributes_from_api(item).merge(
-        party_id: parties[Camara::Client.id_from_uri(item["uriPartido"])],
-        state_id: states[item["siglaUf"]],
-        legislature_id: legislatures[item["idLegislatura"]]
-      )
-    end
-    return 0 if rows.empty?
-
-    upsert_all(rows, unique_by: :external_id)
-    reindex_records(rows.pluck(:external_id)) # upsert_all skips callbacks
-    rows.size
-  end
-
-  def self.attributes_from_api(item)
-    {
-      external_id: item.fetch("id"),
-      kind: "federal",
-      name: item.fetch("nome"),
-      email: item["email"],
-      photo_url: http_url(item["urlFoto"]),
-      uri: item["uri"]
-    }
-  end
-
-  # Applies GET /deputados/{id}, including the CPF the API publishes. The CPF is
-  # sensitive: it is never rendered, never part of `search_data`, and filtered from logs.
-  def self.import_detail(body)
-    data = body.fetch("dados")
-    status = data["ultimoStatus"] || {}
-    office = status["gabinete"] || {}
-
-    deputy = find_or_initialize_by(external_id: data.fetch("id"))
-    deputy.update!(
-      name: deputy.name.presence || status["nome"] || data["nomeCivil"],
-      electoral_name: status["nomeEleitoral"],
-      civil_name: data["nomeCivil"],
-      cpf: normalize_cpf(data["cpf"]),
-      situation: status["situacao"],
-      electoral_condition: status["condicaoEleitoral"],
-      sex: data["sexo"],
-      birth_date: data["dataNascimento"],
-      died_on: data["dataFalecimento"],
-      birth_city: data["municipioNascimento"],
-      birth_state: State.find_by(abbreviation: data["ufNascimento"]),
-      education: data["escolaridade"],
-      website_url: http_url(data["urlWebsite"]),
-      social_urls: Array(data["redeSocial"]).filter_map { |url| http_url(url) },
-      office_building: office["predio"],
-      office_room: office["sala"],
-      office_floor: office["andar"],
-      office_phone: office["telefone"],
-      office_email: office["email"],
-      email: deputy.email.presence || status["email"],
-      photo_url: deputy.photo_url.presence || http_url(status["urlFoto"]),
-      details_fetched_at: Time.current
-    )
-    deputy
-  end
-
-  # The CPF as 11 digits ("677.666.924-49" -> "67766692449"), or nil if it isn't one.
-  def self.normalize_cpf(value)
-    digits = value.to_s.gsub(/\D/, "")
-    digits if digits.length == 11
-  end
-
-  # Only plain http(s) URLs are kept: values come from a third party and end up in
-  # links, so `javascript:` and friends must never be stored.
-  def self.http_url(value)
-    uri = URI.parse(value.to_s.strip)
-    value.to_s.strip if uri.is_a?(URI::HTTP) && uri.host.present?
-  rescue URI::InvalidURIError
-    nil
-  end
-
-  # A party leader block (GET /partidos/{id} -> status.lider) is enough to create
-  # a placeholder deputy, completed later by the deputies fetch.
-  def self.find_or_create_from_leader(lider, party:)
-    external_id = Camara::Client.id_from_uri(lider.fetch("uri"))
-    find_by(external_id: external_id) || create!(
-      external_id: external_id,
-      name: lider.fetch("nome"),
-      photo_url: http_url(lider["urlFoto"]),
-      uri: lider["uri"],
-      party: party,
-      state: State.find_by(abbreviation: lider["uf"]),
-      legislature: Legislature.find_by(external_id: lider["idLegislatura"])
-    )
-  rescue ActiveRecord::RecordNotUnique
-    find_by!(external_id: external_id)
+  # Photo URLs of `count` random deputies that have one (the home page backdrop).
+  def self.random_photo_urls(count)
+    with_photo.order(Arel.sql("RANDOM()")).limit(count).pluck(:photo_url).filter_map { |url| HttpUrl.sanitize(url) }
   end
 
   # Queues an index update for rows written with upsert_all. No-op when Searchkick

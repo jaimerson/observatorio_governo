@@ -6,7 +6,7 @@ class FetchDeputiesJob < ApplicationJob
   private
 
   def fetch_page(page) = camara.deputies(page: page)
-  def import(body) = Deputy.import_page(body)
+  def import(body) = DeputyImporter.page(body)
 
   # Detail jobs are staggered at just under the throttle's rate, so they don't all
   # fight for the same slot and bounce through Throttled retries.

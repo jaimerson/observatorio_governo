@@ -1,5 +1,5 @@
 class HomeController < ApplicationController
   def show
-    @cloud = PhotoCloud.random
+    @photo_urls = Deputy.random_photo_urls(36)
   end
 end

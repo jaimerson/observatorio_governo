@@ -6,6 +6,6 @@ class FetchPartyDetailJob < ApplicationJob
 
   def perform(external_id)
     party = Party.find_by(external_id: external_id) or return
-    party.import_detail(camara.party(external_id))
+    PartyImporter.detail(party, camara.party(external_id))
   end
 end

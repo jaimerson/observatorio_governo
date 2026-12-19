@@ -6,7 +6,7 @@ class FetchStatesJob < ApplicationJob
   queue_as :default
 
   def perform
-    State.import_all(camara.states)
+    StateImporter.all(camara.states)
     FetchLegislaturesJob.perform_later
   end
 end

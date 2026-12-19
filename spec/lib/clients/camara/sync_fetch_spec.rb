@@ -17,7 +17,7 @@ RSpec.describe Camara::SyncFetch do
       page == 1 ? { "dados" => [ { "id" => 1, "nome" => "A" } ], "links" => [ { "rel" => "next" } ] } : { "dados" => [ { "id" => 2, "nome" => "B" } ], "links" => last_page }
     end
 
-    fetch.deputies
+    fetch.fetch_deputies
 
     expect(Deputy.pluck(:name)).to contain_exactly("A", "B")
     expect(out.string).to include("deputies: 2")
@@ -30,14 +30,14 @@ RSpec.describe Camara::SyncFetch do
       "dados" => { "id" => stale.external_id, "nomeCivil" => "CIVIL", "ultimoStatus" => {} }
     )
 
-    fetch.deputy_details
+    fetch.fetch_deputy_details
 
     expect(stale.reload.civil_name).to eq("CIVIL")
     expect(out.string).to include("deputy details: 1/1")
   end
 
   it "says so when there is nothing to do" do
-    fetch.deputy_details
+    fetch.fetch_deputy_details
 
     expect(out.string).to include("nothing to do")
   end

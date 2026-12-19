@@ -9,20 +9,20 @@
           data: { controller: "autocomplete",
                   autocomplete_url_value: suggestions_deputies_path,
                   autocomplete_min_length_value: 2 } do |f| %>
-      <%= render "deputies/search_box", f: f, query: @search.query, autofocus: @search.query.blank? %>
+      <%= render "deputies/search_box", f: f, query: @index.query, autofocus: @index.query.blank? %>
 
       <div class="mt-4 flex flex-wrap items-center gap-3">
         <%= f.label :uf, t(".filters.state"), class: "sr-only" %>
-        <%= f.select :uf, options_for_select(@states.map { |s| [ s.name, s.abbreviation ] }, @search.state),
+        <%= f.select :uf, options_for_select(@index.states.map { |s| [ s.name, s.abbreviation ] }, @index.state),
               { include_blank: t(".filters.all_states") },
               class: "rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:border-emerald-600 focus:outline-none focus:ring-4 focus:ring-emerald-100",
               data: { action: "change->autocomplete#submit" } %>
         <%= f.label :partido, t(".filters.party"), class: "sr-only" %>
-        <%= f.select :partido, options_for_select(@parties.map { |p| [ p.identifier, p.identifier ] }, @search.party),
+        <%= f.select :partido, options_for_select(@index.parties.map { |p| [ p.identifier, p.identifier ] }, @index.party),
               { include_blank: t(".filters.all_parties") },
               class: "rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:border-emerald-600 focus:outline-none focus:ring-4 focus:ring-emerald-100",
               data: { action: "change->autocomplete#submit" } %>
-        <% if @search.to_params.any? %>
+        <% if @index.to_params.any? %>
           <%= link_to t(".filters.clear"), deputies_path, class: "text-sm font-medium text-emerald-700 hover:text-emerald-900" %>
         <% end %>
       </div>
@@ -31,17 +31,17 @@
 </section>
 
 <section class="mx-auto max-w-6xl px-4 py-8">
-  <% if @page.deputies.any? %>
+  <% if @index.page.deputies.any? %>
     <p class="mb-4 text-sm text-slate-600" aria-live="polite">
-      <%= t(".results", count: @page.total) %>
-      <% if @search.query.present? %><%= t(".results.for_query", query: @search.query) %><% end %>
+      <%= t(".results", count: @index.page.total) %>
+      <% if @index.query.present? %><%= t(".results.for_query", query: @index.query) %><% end %>
     </p>
     <ul class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-      <% @page.deputies.each do |deputy| %>
+      <% @index.page.deputies.each do |deputy| %>
         <li><%= render "deputies/card", deputy: deputy %></li>
       <% end %>
     </ul>
-    <%= render "deputies/pagination", page: @page, search: @search %>
+    <%= render "deputies/pagination", page: @index.page, search: @index %>
   <% else %>
     <div class="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
       <p class="text-lg font-medium text-slate-900"><%= t(".empty.title") %></p>

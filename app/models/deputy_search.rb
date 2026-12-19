@@ -1,6 +1,7 @@
 # Searches deputies by name or party identifier (plus state and party filters).
 # Elasticsearch ranks by relevance; if it is unreachable, falls back to a plain
 # Postgres query so the site keeps working (just without ranking and typo tolerance).
+# TODO(#6): make that fallback use Postgres full-text search with pg_trgm.
 class DeputySearch
   PER_PAGE = 24
   SUGGESTIONS = 8

@@ -13,37 +13,32 @@ RSpec.describe "Home", type: :request do
     expect(response.body).not_to include("Deputado Teste") # no names listed, only decorative photos
   end
 
-  it "draws deputies' photos in a decorative SVG behind the title" do
-    deputies = create_list(:deputy, 12)
+  def photo_urls
+    JSON.parse(CGI.unescapeHTML(response.body[/data-photo-cloud-photos-value="([^"]*)"/, 1]))
+  end
+
+  it "hands the photo URLs to the cloud controller, which draws them behind the title" do
+    deputies = create_list(:deputy, 50)
 
     get root_path
 
-    expect(response.body).to include('role="presentation"')
-    expect(response.body.scan("<image ").size).to be_between(1, 12)
-    deputies.each { |d| expect(response.body.scan(d.photo_url).size).to be <= 1 }
+    expect(response.body).to include('data-controller="photo-cloud"', 'role="presentation"', 'viewBox="0 0 1200 560"')
+    expect(photo_urls.size).to eq(36)
+    expect(photo_urls.uniq.size).to eq(36)
+    expect(photo_urls - deputies.map(&:photo_url)).to be_empty
     expect(response.body).to match(/aria-hidden="true"/)
+    expect(response.body).not_to include("<image ") # layout and drawing are the frontend's job
   end
 
-  it "marks each photo for the animation, starting from the server-rendered position" do
-    create_list(:deputy, 12)
-
-    get root_path
-
-    expect(response.body).to include('data-controller="photo-cloud"')
-    bubbles = response.body.scan(/<g transform="translate\(([\d.]+) ([\d.]+)\)"\s+data-photo-cloud-target="bubble" data-x="([\d.]+)" data-y="([\d.]+)" data-r="(\d+)"/)
-    expect(bubbles.size).to eq(response.body.scan("<image ").size)
-    expect(bubbles).to all(satisfy { |tx, ty, x, y, r| tx == x && ty == y && r.to_i.positive? })
-  end
-
-  it "shows a different cloud on each refresh" do
+  it "shows a different set of photos on each refresh" do
     create_list(:deputy, 80)
 
-    clouds = 3.times.map do
+    sets = 3.times.map do
       get root_path
-      response.body.scan(%r{href="(https://[^"]+\.jpg)"}).flatten.sort
+      photo_urls.sort
     end
 
-    expect(clouds.uniq.size).to be > 1
+    expect(sets.uniq.size).to be > 1
   end
 
   it "still renders with no deputies" do
@@ -51,7 +46,7 @@ RSpec.describe "Home", type: :request do
 
     expect(response).to have_http_status(:ok)
     expect(response.body).to include("Conheça seus deputados")
-    expect(response.body).not_to include("<image ")
+    expect(photo_urls).to eq([])
   end
 
   it "never puts an unsafe photo URL in the page" do
@@ -59,6 +54,7 @@ RSpec.describe "Home", type: :request do
 
     get root_path
 
+    expect(photo_urls).to eq([])
     expect(response.body).not_to include("javascript:")
   end
 
