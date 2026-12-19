@@ -2,8 +2,11 @@ pt-BR:
   app:
     name: Observatório do Governo
     tagline: Acompanhe quem foi eleito para representar você.
-    nav:
-      deputies: Deputados
+    locale:
+      label: Idioma
+      names:
+        pt-BR: Português (Brasil)
+        en: English (US)
     footer:
       source_html: Dados abertos da %{link}.
       source_link: Câmara dos Deputados

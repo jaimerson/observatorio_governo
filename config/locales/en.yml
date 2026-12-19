@@ -2,8 +2,11 @@ en:
   app:
     name: Government Observatory
     tagline: Follow the people elected to represent you.
-    nav:
-      deputies: Deputies
+    locale:
+      label: Language
+      names:
+        pt-BR: Português (Brasil)
+        en: English (US)
     footer:
       source_html: Open data from the %{link}.
       source_link: Chamber of Deputies

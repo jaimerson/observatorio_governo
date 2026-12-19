@@ -7,6 +7,11 @@ class ApplicationController < ActionController::Base
 
   around_action :switch_locale
 
+  # Links and forms keep the language once it was switched away from the default.
+  def default_url_options
+    I18n.locale == I18n.default_locale ? {} : { locale: I18n.locale }
+  end
+
   private
 
   # pt-BR unless ?locale=en is given (only locales we ship are accepted).

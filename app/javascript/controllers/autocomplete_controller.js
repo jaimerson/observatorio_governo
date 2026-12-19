@@ -26,7 +26,9 @@ export default class extends Controller {
     this.abortController?.abort()
     this.abortController = new AbortController()
     try {
-      const response = await fetch(`${this.urlValue}?q=${encodeURIComponent(query)}`, {
+      const url = new URL(this.urlValue, window.location.origin) // may already carry ?locale=
+      url.searchParams.set("q", query)
+      const response = await fetch(url, {
         headers: { Accept: "text/html" },
         signal: this.abortController.signal
       })

@@ -21,15 +21,13 @@
   </head>
 
   <body class="min-h-full flex flex-col text-slate-900 antialiased">
-    <header class="border-b border-slate-200 bg-white">
+    <header class="relative z-40 border-b border-slate-200 bg-white"> <%# above the home hero, whose stacking context would otherwise cover the language dropdown %>
       <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
         <%= link_to root_path, class: "flex items-center gap-2 font-semibold tracking-tight text-slate-900" do %>
           <span class="inline-block size-3 rounded-full bg-emerald-600" aria-hidden="true"></span>
           <%= t("app.name") %>
         <% end %>
-        <nav aria-label="<%= t("app.name") %>">
-          <%= link_to t("app.nav.deputies"), deputies_path, class: "text-sm font-medium text-slate-600 hover:text-slate-900" %>
-        </nav>
+        <%= render "layouts/locale_switcher" %>
       </div>
     </header>
 
