@@ -37,7 +37,13 @@ the purpose and the development environment.
    future use: never render it, index it (`search_data`), log it (it is in
    `filter_parameters`) or put it in URLs. Third-party URLs are stored only if http(s) (`HttpUrl.sanitize`) and
    rendered through `external_link`.
-8. **Search runs on Elasticsearch (Searchkick), queried only through
+8. **Nothing is stored in the browser before the visitor consents**, except what is
+   strictly necessary. Cookies and `localStorage` count alike: the only cookies are
+   `cookie_consent` and, after accepting, `locale` (see `CookieConsent`). Any new cookie or
+   browser storage must be listed on the cookie policy page (`legal.cookies.list`) and gated
+   by consent unless strictly necessary. Don't use the session (it sets a cookie) or add
+   `csrf_meta_tags` back without revisiting this.
+9. **Search runs on Elasticsearch (Searchkick), queried only through
    `DeputySearch`**, which falls back to Postgres if Elasticsearch is unreachable.
    `upsert_all` skips callbacks, so imports must call the model's `reindex_records`
    (see `DeputyImporter.page`). Indexing is async (`callbacks: :async`).
@@ -73,6 +79,8 @@ the purpose and the development environment.
   Anything animated must respect `prefers-reduced-motion` and pause when off-screen.
 - Statistics we can't compute yet are shown as clearly-marked placeholders ("Em
   breve") with no numbers: never display fake data about real people.
+- Policies, the banner and error pages are translated like everything else
+  (`config/locales/site.*.yml`). Who runs the site comes from `LGPD_*` env vars, never hard-coded.
 - Models hold persistence (associations, validations, scopes) and the search index only. Parsing and importing API responses lives in `app/importers/` (`DeputyImporter.page`, `.detail`...), view-shaped data in plain objects built from permitted params (`DeputiesIndex`). `Camara::SyncFetch` methods are `fetch_*`.
 - Static assets (flags, images) go in `app/assets/images/`, not inline in helpers or views. The layout of the home photo cloud is a frontend concern (`lib/cloud_layout.js`); the server only supplies photo URLs.
 - Layout: `app/lib/clients/camara/` (API client + throttle; a nested autoload root, so the namespace is `Camara::`, not `Clients::Camara::`), `app/jobs/` (+ `concerns/camara_api.rb`, `concerns/paginated_fetch.rb`), `app/models/deputy_search.rb`.

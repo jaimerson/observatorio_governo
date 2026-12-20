@@ -1,6 +1,6 @@
 <%# The search input with its autocomplete listbox. Goes inside a form that has data-controller="autocomplete". Locals: f (form builder), query, autofocus %>
 <div class="relative">
-  <%= hidden_field_tag :locale, I18n.locale, id: nil if I18n.locale != I18n.default_locale %>
+  <%= hidden_field_tag :locale, I18n.locale, id: nil if locale_in_urls? %>
   <%= f.label :q, t("deputies.index.search.label"), class: "sr-only" %>
   <svg class="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-slate-400" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
     <circle cx="9" cy="9" r="6"/><path d="m14 14 4 4" stroke-linecap="round"/>

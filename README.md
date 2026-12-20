@@ -53,7 +53,29 @@ Senate and other levels of government may follow.
   votes) are placeholders marked "Em breve" for now; they deliberately show no
   numbers until the real data is imported.
 - The UI is in **Brazilian Portuguese** by default (`config/locales/pt-BR.yml`);
-  `en.yml` mirrors it and `?locale=en` switches language.
+  `en.yml` mirrors it and `?locale=en` switches language (a flag dropdown in the header).
+- **Privacy and cookies:** a privacy policy (`/politica-de-privacidade`, where the data
+  comes from, LGPD rights) and a cookie policy (`/politica-de-cookies`), both
+  translated, and a cookie banner (accept / decline). Nothing is stored in the browser
+  before the visitor chooses; the only optional cookie is the language preference, set
+  after "accept" (`CookieConsent`). If you add any cookie or browser storage, list it on
+  the cookie policy page and put it behind consent unless it is strictly necessary.
+- **Error pages** (404, 422, 500...) render in the site's layout (`ErrorsController`,
+  `config.exceptions_app`); `public/500.html` is the static last resort.
+- **`/sitemap.xml`** (generated from the database, cached 12 hours, with language
+  alternates) and **`/robots.txt`** (dynamic, so it points to this site's own sitemap).
+
+## Production settings
+
+| Variable | Required | Meaning |
+|---|---|---|
+| `LGPD_CONTROLLER_NAME` | yes | Who runs the site (the LGPD "controlador"), named in the policies |
+| `LGPD_CONTACT_EMAIL` | yes | Where people send requests about their data |
+| `LGPD_DPO_NAME` | no | The data protection officer ("encarregado"), if there is one |
+| `APP_HOST` | recommended | The public domain (comma-separated for several): enables Host header protection |
+
+The app refuses to boot in production without the two required `LGPD_*` variables
+(image builds with `SECRET_KEY_BASE_DUMMY` are exempt), so a placeholder never goes live.
 
 We store each deputy's CPF (as published by the API) for future use. It is never shown, indexed for search or logged.
 

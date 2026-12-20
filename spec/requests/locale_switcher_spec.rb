@@ -23,7 +23,6 @@ RSpec.describe "Language switcher", type: :request do
     get root_path(locale: "en")
 
     expect(response.body).to include('aria-label="Language: English (US)"', 'aria-current="true"')
-    expect(response.body).to include('data-locale-switcher-current-value="en"')
   end
 
   it "keeps other query parameters when switching on the same page" do

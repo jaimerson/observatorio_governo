@@ -1,25 +1,9 @@
 import { Controller } from "@hotwired/stimulus"
-import { readPreference, savePreference, redirectUrl } from "lib/locale_preference"
 
-// The language dropdown (a <details>). Choosing a language stores it in localStorage;
-// arriving on a page in another language than the stored one switches to it.
+// The language dropdown (a <details> of plain links): closes on Escape and on a click
+// outside. Choosing a language is just following a link (?locale=); the server saves the
+// preference in a cookie when the visitor accepted cookies, so nothing is stored here.
 export default class extends Controller {
-  static values = { current: String, supported: Array }
-
-  connect() {
-    const target = redirectUrl({
-      href: window.location.href,
-      preferred: readPreference(window.localStorage, this.supportedValue),
-      current: this.currentValue,
-      supported: this.supportedValue
-    })
-    if (target) window.location.replace(target)
-  }
-
-  choose(event) {
-    savePreference(window.localStorage, event.currentTarget.dataset.locale, this.supportedValue)
-  }
-
   close() {
     this.element.open = false
   }

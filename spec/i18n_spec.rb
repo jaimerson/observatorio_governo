@@ -5,7 +5,8 @@ RSpec.describe "Locale files" do
     flatten = ->(hash, prefix = nil) do
       hash.flat_map { |k, v| v.is_a?(Hash) ? flatten.(v, [ prefix, k ].compact.join(".")) : [ [ prefix, k ].compact.join(".") ] }
     end
-    flatten.(YAML.load_file(Rails.root.join("config/locales/#{locale}.yml")).fetch(locale.to_s))
+    files = Rails.root.glob("config/locales/{,*.}#{locale}.yml") # pt-BR.yml, site.pt-BR.yml...
+    files.flat_map { |file| flatten.(YAML.load_file(file).fetch(locale.to_s)) }
   end
 
   it "defines the same keys in pt-BR and en" do
