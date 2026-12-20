@@ -16,6 +16,45 @@ RSpec.describe "Deputies", type: :request do
       expect(page + response.body).not_to match(/11122233344|111\.222\.333-44/)
     end
 
+    describe "a deputy whose details haven't been fetched yet" do
+      def expect_graceful_page(deputy, locale)
+        expect(deputy.details_fetched_at).to be_nil
+
+        get deputy_path(deputy, locale: locale)
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include(deputy.name, 'role="status"') # the "details coming soon" notice
+        expect(response.body).not_to include("api/v2/deputados", "Atualizado em", "Updated on") # no "last updated" / source line yet
+        expect(response.body).not_to match(/translation missing|\bnil\b|\{\}|\[\]/i)
+      end
+
+      %w[pt-BR en].each do |locale|
+        it "renders one with only an id and a name (#{locale})" do
+          expect_graceful_page(Deputy.create!(external_id: 999_001, name: "Fulano de Tal"), locale)
+        end
+
+        it "renders a placeholder created from a party leader, with no photo (#{locale})" do
+          deputy = DeputyImporter.from_party_leader(
+            { "uri" => "https://dadosabertos.camara.leg.br/api/v2/deputados/999002", "nome" => "Líder Teste" }, party: create(:party)
+          )
+
+          expect_graceful_page(deputy, locale)
+          expect(response.body).to include("LT") # initials stand in for the photo
+        end
+
+        it "renders a list-only row with party, state and legislature (#{locale})" do
+          expect_graceful_page(create(:deputy, party: party, state: state, legislature: create(:legislature)), locale)
+          expect(response.body).to include(party.identifier, state.name)
+        end
+      end
+
+      it "shows the contact section as empty instead of failing" do
+        get deputy_path(Deputy.create!(external_id: 999_001, name: "Fulano de Tal"))
+
+        expect(response.body).to include("Nenhum contato disponível.")
+      end
+    end
+
     it "shows the data we have, in Portuguese, with placeholders for upcoming stats" do
       legislature = create(:legislature, external_id: 57)
       deputy = create(:deputy, :with_details, name: "Maria Silva", party: party, state: state, legislature: legislature)
