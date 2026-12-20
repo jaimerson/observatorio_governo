@@ -45,4 +45,34 @@ RSpec.describe Camara::Throttle do
 
     expect { throttle.acquire }.to raise_error(Camara::Error, /Throttle unavailable/)
   end
+
+  describe "#reserve" do
+    it "lets callers through up to the burst, then gives each its own turn in line, one interval apart" do
+      throttle = described_class.new(rate: 10, burst: 1, key: key, redis: redis)
+
+      waits = 4.times.map { throttle.reserve }
+
+      expect(waits.map(&:last)).to all(be(true))
+      expect(waits.first.first).to eq(0)
+      gaps = waits.map(&:first).each_cons(2).map { |a, b| (b - a).round(2) }
+      expect(gaps).to all(be_between(0.09, 0.11))
+    end
+
+    it "refuses, reserving nothing, when the line is longer than max_wait" do
+      throttle = described_class.new(rate: 1, burst: 1, key: key, redis: redis)
+      3.times { throttle.reserve }
+
+      wait, reserved = throttle.reserve(max_wait: 1)
+      expect([ reserved, wait ]).to match([ false, be > 1 ])
+      expect(throttle.reserve(max_wait: 60).first).to be_within(0.2).of(wait) # nothing was taken by the refusal
+    end
+
+    it "never lets concurrent callers be given the same turn" do
+      throttle = described_class.new(rate: 5, burst: 1, key: key, redis: Redis.new(url: ENV.fetch("REDIS_URL", "redis://localhost:6379/0")))
+
+      waits = 20.times.map { Thread.new { throttle.reserve.first } }.map(&:value).sort
+
+      expect(waits.each_cons(2).map { |a, b| b - a }).to all(be >= 0.19)
+    end
+  end
 end

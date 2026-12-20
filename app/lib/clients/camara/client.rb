@@ -21,8 +21,8 @@ module Camara
 
     def self.default_throttle
       @default_throttle ||= Throttle.new(
-        rate: ENV.fetch("CAMARA_RATE_PER_SECOND", 2).to_f,
-        burst: ENV.fetch("CAMARA_BURST", 2).to_i
+        rate: ENV.fetch("CAMARA_RATE_PER_SECOND", 10).to_f,
+        burst: ENV.fetch("CAMARA_BURST", 10).to_i
       )
     end
 
@@ -45,10 +45,13 @@ module Camara
       )
     end
 
-    def initialize(throttle: self.class.default_throttle, breaker: self.class.default_breaker, base_url: BASE_URL)
+    # reserved: a slot was already set aside for this client by an earlier Throttled (see
+    # Throttle#reserve), so its first request goes out without asking the throttle again.
+    def initialize(throttle: self.class.default_throttle, breaker: self.class.default_breaker, base_url: BASE_URL, reserved: false)
       @throttle = throttle
       @breaker = breaker
       @base_url = base_url
+      @reserved = reserved
     end
 
     # GET /partidos -> parsed body: {"dados" => [...], "links" => [...]}
@@ -95,8 +98,7 @@ module Camara
     def proposition(id) = get("/proposicoes/#{Integer(id)}")
 
     def get(path, params = {})
-      wait = @throttle.acquire
-      raise Throttled.new(wait) if wait.positive?
+      take_slot
 
       @breaker.allow!
       uri = URI("#{@base_url}#{path}")
@@ -105,6 +107,18 @@ module Camara
     end
 
     private
+
+    # A request slot from the throttle, or Throttled. A caller that has to wait is put in line
+    # (its slot is reserved for when it is due), so waiting callers don't all keep asking.
+    def take_slot
+      return @reserved = false if @reserved
+
+      wait, reserved = @throttle.reserve
+      return if wait.zero? && reserved
+
+      @reserved = reserved
+      raise Throttled.new(wait, reserved: reserved)
+    end
 
     # Publishes "request.camara" (path without the query, outcome, duration) for every call
     # that got past the throttle: the log line in config/initializers/camara_instrumentation.rb
