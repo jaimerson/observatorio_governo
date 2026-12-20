@@ -1,0 +1,106 @@
+pt-BR:
+  app:
+    skip_to_content: Ir para o conteúdo
+    footer:
+      privacy: Política de privacidade
+      cookies: Política de cookies
+      cookie_preferences: Preferências de cookies
+  cookie_banner:
+    label: Aviso de cookies
+    message: "Usamos um único cookie opcional, para lembrar o idioma que você escolheu. Não há anúncios nem rastreamento."
+    accept: Aceitar
+    decline: Recusar
+    learn_more: Política de cookies
+  errors:
+    show:
+      home: Voltar ao início
+      search: Buscar deputados
+      "400":
+        title: Requisição inválida
+        message: Não foi possível entender o pedido. Verifique o endereço e tente de novo.
+      "404":
+        title: Página não encontrada
+        message: Não encontramos o que você procurou. O endereço pode estar errado ou a página pode ter sido removida.
+      "406":
+        title: Navegador não suportado
+        message: Este site usa recursos modernos. Atualize seu navegador para a versão mais recente e tente de novo.
+      "422":
+        title: Não foi possível processar o pedido
+        message: O pedido foi recusado. Volte à página anterior e tente de novo.
+      "429":
+        title: Muitas requisições
+        message: Você fez pedidos demais em pouco tempo. Aguarde um minuto e tente de novo.
+      "500":
+        title: Algo deu errado do nosso lado
+        message: Já registramos o problema. Tente de novo em alguns instantes.
+  legal:
+    updated: "Última atualização: %{date}"
+    privacy:
+      title: Política de privacidade
+      intro: "Este site ajuda as pessoas a acompanhar seus representantes eleitos usando dados públicos. Aqui explicamos, de forma direta, quais dados tratamos, de onde vêm e quais são os seus direitos, conforme a Lei Geral de Proteção de Dados (LGPD, Lei nº 13.709/2018)."
+      who:
+        title: Quem somos
+        body: "Este site é mantido por %{name}, controlador dos dados tratados aqui. É uma iniciativa independente, sem vínculo com o governo, com a Câmara dos Deputados ou com partidos políticos."
+        dpo: "Encarregado pelo tratamento de dados pessoais: %{name}."
+      public_data:
+        title: De onde vêm os dados dos parlamentares
+        body_html: "As informações sobre deputados (nome, partido, estado, foto, contatos do gabinete, redes sociais, escolaridade, data e local de nascimento, situação e legislatura) vêm dos Dados Abertos da Câmara dos Deputados (%{link}), publicados pela própria Câmara e atualizados por nós todos os dias."
+        cpf: "Também guardamos o CPF que a Câmara publica para cada deputado. Ele não é exibido neste site."
+        basis: "Esses dados são de acesso público e os tratamos com base na finalidade, na boa-fé e no interesse público que justificaram sua divulgação (art. 7º, §§ 3º e 4º, da LGPD) e na Lei de Acesso à Informação (Lei nº 12.527/2011)."
+        correction: "Para corrigir uma informação, a fonte é a Câmara dos Deputados: refletimos a correção na atualização seguinte."
+      visitors:
+        title: Dados de quem visita o site
+        body: "Não há cadastro nem login, e não pedimos nome, e-mail ou qualquer outro dado pessoal. Como em qualquer site, nossos servidores registram dados técnicos de cada acesso: endereço IP, data e hora, página pedida, tipo de navegador e, nas buscas, o termo digitado. Usamos esses registros apenas para segurança, estabilidade e correção de erros, e os mantemos pelo tempo necessário a essas finalidades."
+      cookies_html: "Usamos no máximo dois cookies, descritos na %{link}. O cookie de idioma só é gravado se você aceitar."
+      third_parties:
+        title: Terceiros
+        photos: "As fotos dos deputados são carregadas diretamente dos servidores da Câmara dos Deputados (camara.leg.br). Ao exibir uma foto, seu navegador se conecta a esses servidores, que veem seu endereço IP, conforme as políticas deles."
+        none: "Não usamos ferramentas de análise, publicidade nem rastreamento, e não vendemos nem compartilhamos dados de visitantes para fins comerciais."
+        infra: "Provedores de infraestrutura que hospedam o site podem tratar os dados técnicos em nosso nome e sob nossas instruções. Também podemos fornecer dados a autoridades quando a lei exigir."
+        monitoring: "Usamos o Sentry (Functional Software, Inc., com servidores nos Estados Unidos) para saber quando o site falha. Quando ocorre um erro, enviamos o tipo do erro, o trecho de código e a página em que ocorreu, sem a parte da busca do endereço, sem cookies e sem seu endereço IP. Como os servidores ficam fora do Brasil, isso é uma transferência internacional de dados (LGPD, art. 33)."
+      rights:
+        title: Seus direitos
+        body_html: "A LGPD (art. 18) garante a você confirmar se tratamos dados seus, acessá-los, corrigi-los, pedir a anonimização, o bloqueio ou a eliminação de dados desnecessários ou tratados em desconformidade, pedir a portabilidade, ser informado sobre compartilhamentos e revogar consentimentos. Para exercer esses direitos, escreva para %{email}. Você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD)."
+      security:
+        title: Segurança
+        body: "O site é servido por HTTPS e adotamos medidas técnicas e administrativas para proteger os dados contra acesso não autorizado, perda e alteração."
+      changes:
+        title: Mudanças nesta política
+        body: "Se esta política mudar de forma relevante, atualizaremos esta página e a data no topo."
+    cookies:
+      title: Política de cookies
+      intro: "Cookies são pequenos arquivos que o site grava no seu navegador. Usamos o mínimo possível: nada é gravado antes de você escolher, e nada além do cookie que guarda essa escolha é gravado se você recusar."
+      list:
+        title: Cookies que usamos
+        name: Cookie
+        purpose: Para que serve
+        duration: Duração
+        kind: Tipo
+        consent:
+          purpose: Guarda a sua escolha sobre cookies (aceitar ou recusar), para não perguntarmos de novo a cada visita.
+          kind: Necessário
+        locale:
+          purpose: Guarda o idioma que você escolheu (português ou inglês). Só é gravado se você aceitar.
+          kind: Opcional (preferência)
+        duration_value: 1 ano
+      none:
+        title: O que não usamos
+        body: "Não usamos cookies de publicidade, de análise de audiência nem de rastreamento, e não usamos outros meios de armazenamento no navegador para identificar você."
+      third_parties:
+        title: Cookies de terceiros
+        body: "As fotos dos deputados vêm dos servidores da Câmara dos Deputados, que podem definir seus próprios cookies ao entregá-las. Não temos controle sobre eles; consulte a política da Câmara."
+      choice:
+        title: Sua escolha
+        status:
+          accepted: "Você aceitou o cookie opcional de idioma."
+          declined: "Você recusou o cookie opcional de idioma."
+          undecided: "Você ainda não fez uma escolha."
+        change: "Você pode mudar de ideia a qualquer momento: recusar apaga o cookie de idioma. Também é possível apagar cookies nas configurações do navegador."
+        accept: Aceitar o cookie de idioma
+        decline: Recusar o cookie de idioma
+  seo:
+    no_details: sem partido
+    deputies: Lista de deputados federais com busca por nome, partido e estado, a partir dos dados abertos da Câmara dos Deputados.
+    deputy: "%{name} (%{details}): dados públicos do mandato, contatos do gabinete e informações oficiais da Câmara dos Deputados."
+    privacy: Como tratamos dados pessoais neste site e de onde vêm as informações sobre os parlamentares.
+    cookies: Quais cookies o site usa, para quê e como aceitar ou recusar.

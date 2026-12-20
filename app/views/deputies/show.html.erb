@@ -1,4 +1,7 @@
 <% content_for :title, @deputy.name %>
+<% content_for :description, t("seo.deputy", name: @deputy.name, details: [ @deputy.party&.identifier, @deputy.state&.abbreviation ].compact.join("-").presence || t("seo.no_details")) %>
+<% content_for :og_type, "profile" %>
+<% content_for :og_image, @deputy.photo_url if @deputy.photo_url.present? %>
 <% party = @deputy.party %>
 <% state = @deputy.state %>
 <% legislature = @deputy.legislature %>

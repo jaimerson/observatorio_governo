@@ -1,0 +1,106 @@
+en:
+  app:
+    skip_to_content: Skip to content
+    footer:
+      privacy: Privacy policy
+      cookies: Cookie policy
+      cookie_preferences: Cookie preferences
+  cookie_banner:
+    label: Cookie notice
+    message: "We use a single optional cookie, to remember the language you picked. There are no ads and no tracking."
+    accept: Accept
+    decline: Decline
+    learn_more: Cookie policy
+  errors:
+    show:
+      home: Back to the home page
+      search: Search deputies
+      "400":
+        title: Invalid request
+        message: We couldn't understand the request. Check the address and try again.
+      "404":
+        title: Page not found
+        message: We couldn't find what you were looking for. The address may be wrong, or the page may have been removed.
+      "406":
+        title: Browser not supported
+        message: This site uses modern browser features. Update your browser to the latest version and try again.
+      "422":
+        title: We couldn't process the request
+        message: The request was rejected. Go back to the previous page and try again.
+      "429":
+        title: Too many requests
+        message: You made too many requests in a short time. Wait a minute and try again.
+      "500":
+        title: Something went wrong on our side
+        message: We've logged the problem. Please try again in a few moments.
+  legal:
+    updated: "Last updated: %{date}"
+    privacy:
+      title: Privacy policy
+      intro: "This site helps people follow their elected representatives using public data. Here we explain, plainly, which data we process, where it comes from and what your rights are under Brazil's General Data Protection Law (LGPD, Law No. 13,709/2018)."
+      who:
+        title: Who we are
+        body: "This site is run by %{name}, the controller of the data processed here. It is an independent initiative, with no connection to the government, the Chamber of Deputies or any political party."
+        dpo: "Data protection officer: %{name}."
+      public_data:
+        title: Where the deputies' data comes from
+        body_html: "The information about deputies (name, party, state, photo, office contacts, social media, education, date and place of birth, status and legislature) comes from the Chamber of Deputies' Open Data (%{link}), published by the Chamber itself and refreshed by us every day."
+        cpf: "We also store the CPF number the Chamber publishes for each deputy. It is not shown on this site."
+        basis: "This data is publicly accessible, and we process it on the basis of the purpose, good faith and public interest that justified its publication (art. 7, §§ 3 and 4, of the LGPD) and Brazil's Access to Information Law (Law No. 12,527/2011)."
+        correction: "To correct a piece of information, the source is the Chamber of Deputies: we reflect the correction in the next refresh."
+      visitors:
+        title: Data about people who visit the site
+        body: "There is no sign-up or login, and we don't ask for your name, email or any other personal data. As on any website, our servers log technical data about each visit: IP address, date and time, the page requested, browser type and, for searches, the term typed. We use these logs only for security, stability and fixing errors, and keep them only as long as those purposes require."
+      cookies_html: "We use at most two cookies, described in the %{link}. The language cookie is only stored if you accept."
+      third_parties:
+        title: Third parties
+        photos: "Deputies' photos are loaded directly from the Chamber of Deputies' servers (camara.leg.br). When a photo is shown, your browser connects to those servers, which see your IP address, under their own policies."
+        none: "We use no analytics, advertising or tracking tools, and we don't sell or share visitors' data for commercial purposes."
+        infra: "Infrastructure providers that host the site may process the technical data on our behalf and under our instructions. We may also provide data to authorities when the law requires it."
+        monitoring: "We use Sentry (Functional Software, Inc., with servers in the United States) to know when the site fails. When an error happens we send the error type, the code location and the page it happened on, without the search part of the address, cookies or your IP address. Because the servers are outside Brazil, this is an international data transfer (LGPD, art. 33)."
+      rights:
+        title: Your rights
+        body_html: "The LGPD (art. 18) lets you confirm whether we process your data, access it, correct it, request anonymization, blocking or deletion of unnecessary data or data processed unlawfully, request portability, be told about any sharing and withdraw consent. To exercise these rights, write to %{email}. You can also complain to Brazil's National Data Protection Authority (ANPD)."
+      security:
+        title: Security
+        body: "The site is served over HTTPS and we take technical and organizational measures to protect data against unauthorized access, loss and alteration."
+      changes:
+        title: Changes to this policy
+        body: "If this policy changes in a meaningful way, we will update this page and the date at the top."
+    cookies:
+      title: Cookie policy
+      intro: "Cookies are small files a site stores in your browser. We use as few as possible: nothing is stored before you choose, and nothing other than the cookie that remembers your choice is stored if you decline."
+      list:
+        title: The cookies we use
+        name: Cookie
+        purpose: What it is for
+        duration: Duration
+        kind: Type
+        consent:
+          purpose: Remembers your cookie choice (accept or decline), so we don't ask again on every visit.
+          kind: Necessary
+        locale:
+          purpose: Remembers the language you chose (Portuguese or English). Only stored if you accept.
+          kind: Optional (preference)
+        duration_value: 1 year
+      none:
+        title: What we don't use
+        body: "We don't use advertising, audience-analytics or tracking cookies, and we don't use other browser storage to identify you."
+      third_parties:
+        title: Third-party cookies
+        body: "Deputies' photos come from the Chamber of Deputies' servers, which may set their own cookies when serving them. We have no control over those; see the Chamber's policy."
+      choice:
+        title: Your choice
+        status:
+          accepted: "You accepted the optional language cookie."
+          declined: "You declined the optional language cookie."
+          undecided: "You haven't made a choice yet."
+        change: "You can change your mind at any time: declining deletes the language cookie. You can also delete cookies in your browser settings."
+        accept: Accept the language cookie
+        decline: Decline the language cookie
+  seo:
+    no_details: no party
+    deputies: List of federal deputies, searchable by name, party and state, built from the Chamber of Deputies' open data.
+    deputy: "%{name} (%{details}): public data on the mandate, office contacts and official information from the Chamber of Deputies."
+    privacy: How we handle personal data on this site and where the information about representatives comes from.
+    cookies: Which cookies the site uses, what for, and how to accept or decline them.

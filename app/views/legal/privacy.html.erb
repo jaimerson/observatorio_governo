@@ -1,0 +1,54 @@
+<% content_for :title, t("legal.privacy.title") %>
+<% content_for :description, t("seo.privacy") %>
+<% lgpd = Rails.configuration.x.lgpd %>
+
+<article class="mx-auto w-full max-w-3xl px-4 py-12">
+  <h1 class="text-3xl font-semibold tracking-tight text-slate-900"><%= t("legal.privacy.title") %></h1>
+  <p class="mt-2 text-sm text-slate-500"><%= t("legal.updated", date: l(LegalController::UPDATED_ON, format: :long)) %></p>
+  <p class="mt-6 text-slate-700"><%= t("legal.privacy.intro") %></p>
+
+  <div class="mt-8 space-y-8 text-slate-700 [&_a]:text-emerald-700 [&_a]:underline [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:text-slate-900 [&_p]:mt-2">
+    <section aria-labelledby="who">
+      <h2 id="who"><%= t("legal.privacy.who.title") %></h2>
+      <p><%= t("legal.privacy.who.body", name: lgpd.controller_name) %></p>
+      <% if lgpd.dpo_name %><p><%= t("legal.privacy.who.dpo", name: lgpd.dpo_name) %></p><% end %>
+    </section>
+
+    <section aria-labelledby="public-data">
+      <h2 id="public-data"><%= t("legal.privacy.public_data.title") %></h2>
+      <p><%= t("legal.privacy.public_data.body_html", link: link_to("dadosabertos.camara.leg.br", "https://dadosabertos.camara.leg.br/", rel: "noopener", target: "_blank")) %></p>
+      <p><%= t("legal.privacy.public_data.cpf") %></p>
+      <p><%= t("legal.privacy.public_data.basis") %></p>
+      <p><%= t("legal.privacy.public_data.correction") %></p>
+    </section>
+
+    <section aria-labelledby="visitors">
+      <h2 id="visitors"><%= t("legal.privacy.visitors.title") %></h2>
+      <p><%= t("legal.privacy.visitors.body") %></p>
+      <p><%= t("legal.privacy.cookies_html", link: link_to(t("legal.cookies.title"), cookies_policy_path)) %></p>
+    </section>
+
+    <section aria-labelledby="third-parties">
+      <h2 id="third-parties"><%= t("legal.privacy.third_parties.title") %></h2>
+      <p><%= t("legal.privacy.third_parties.photos") %></p>
+      <p><%= t("legal.privacy.third_parties.none") %></p>
+      <p><%= t("legal.privacy.third_parties.monitoring") %></p>
+      <p><%= t("legal.privacy.third_parties.infra") %></p>
+    </section>
+
+    <section aria-labelledby="rights">
+      <h2 id="rights"><%= t("legal.privacy.rights.title") %></h2>
+      <p><%= t("legal.privacy.rights.body_html", email: mail_to(lgpd.contact_email)) %></p>
+    </section>
+
+    <section aria-labelledby="security">
+      <h2 id="security"><%= t("legal.privacy.security.title") %></h2>
+      <p><%= t("legal.privacy.security.body") %></p>
+    </section>
+
+    <section aria-labelledby="changes">
+      <h2 id="changes"><%= t("legal.privacy.changes.title") %></h2>
+      <p><%= t("legal.privacy.changes.body") %></p>
+    </section>
+  </div>
+</article>

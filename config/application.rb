@@ -32,7 +32,10 @@ module ObservatorioGoverno
     #
     # These settings can be overridden in specific environments using the files
     # in config/environments, which are processed later.
-    #
+
+    # Failed requests render ErrorsController (in the site layout) instead of static files.
+    config.exceptions_app = routes
+
     config.time_zone = "Brasilia"
 
     # The UI is in Brazilian Portuguese by default; every user-facing string lives

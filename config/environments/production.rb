@@ -78,12 +78,12 @@ Rails.application.configure do
   # Only use :id for inspections in production.
   config.active_record.attributes_for_inspect = [ :id ]
 
-  # Enable DNS rebinding protection and other `Host` header attacks.
-  # config.hosts = [
-  #   "example.com",     # Allow requests from example.com
-  #   /.*\.example\.com/ # Allow requests from subdomains like `www.example.com`
-  # ]
-  #
-  # Skip DNS rebinding protection for the default health check endpoint.
-  # config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
+  # Enable DNS rebinding protection and other `Host` header attacks. APP_HOST is the
+  # public domain (comma-separated if there are several): it also keeps a forged Host
+  # header out of the absolute URLs in sitemap.xml and robots.txt.
+  if ENV["APP_HOST"].present?
+    config.hosts = ENV["APP_HOST"].split(",").map(&:strip)
+    # Skip the check for the health endpoint, which load balancers call by IP.
+    config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
+  end
 end

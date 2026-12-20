@@ -10,5 +10,17 @@ Rails.application.routes.draw do
     get :suggestions, path: "sugestoes", on: :collection
   end
 
+  # Policies and cookie consent. Public URLs are in Portuguese.
+  get "politica-de-privacidade", to: "legal#privacy", as: :privacy
+  get "politica-de-cookies", to: "legal#cookies_policy", as: :cookies_policy
+  resource :consent, path: "consentimento", only: :create
+
+  # Discoverability for search engines: both are generated, never static files.
+  get "sitemap.xml", to: "sitemaps#show", defaults: { format: :xml }, as: :sitemap
+  get "robots.txt", to: "robots#show", defaults: { format: :text }, as: :robots
+
+  # Error pages (config.exceptions_app = routes): see ErrorsController.
+  match "/:code", to: "errors#show", via: :all, constraints: { code: /400|404|406|422|500/ }, as: :error
+
   root "home#show"
 end

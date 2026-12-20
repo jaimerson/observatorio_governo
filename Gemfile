@@ -73,3 +73,7 @@ gem "tailwindcss-rails", "~> 4.7"
 gem "rails-i18n", "~> 8.1"
 
 gem "elasticsearch", "~> 8.0"
+
+gem "sentry-ruby", "~> 7.3"
+gem "sentry-rails", "~> 7.3"
+gem "sentry-sidekiq", "~> 7.3"
