@@ -12,5 +12,8 @@ class Legislature < ApplicationRecord
     find_by("starts_on <= ? AND ends_on >= ?", today, today) || latest_first.first
   end
 
+  # The API id of the legislature in session on `date` (they run from 1 February to 31 January), or nil.
+  def self.external_id_on(date) = where("starts_on <= ? AND ends_on >= ?", date, date).pick(:external_id)
+
   def period = starts_on..ends_on
 end

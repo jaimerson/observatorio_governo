@@ -51,7 +51,7 @@ RSpec.describe "Statistics fetch jobs" do
 
   describe FetchExpensesJob do
     it "sums a month and queues the next page while there is one" do
-      allow(client).to receive(:deputy_expenses).with(deputy.external_id, year: 2026, month: 5, page: 1)
+      allow(client).to receive(:deputy_expenses).with(deputy.external_id, year: 2026, month: 5, page: 1, legislature: nil)
         .and_return("dados" => [ { "valorDocumento" => 10.0, "valorGlosa" => 0.0 } ], "links" => next_page)
 
       expect { described_class.perform_now(deputy.external_id, 2026, 5) }.to have_enqueued_job(described_class).with(deputy.external_id, 2026, 5, 2, chain_deputy: nil, chain_window: nil)

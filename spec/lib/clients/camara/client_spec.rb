@@ -44,6 +44,13 @@ RSpec.describe Camara::Client do
     expect { described_class.new(throttle: throttle, reserved: true).parties }.not_to raise_error
   end
 
+  it "asks for a deputy's expenses of an older legislature by its id (without it the API answers empty)" do
+    stub = stub_request(:get, %r{/deputados/1/despesas}).with(query: hash_including("idLegislatura" => "56", "ano" => "2022", "mes" => "3"))
+                                                           .to_return(body: { dados: [] }.to_json)
+    client.deputy_expenses(1, year: 2022, month: 3, legislature: 56)
+    expect(stub).to have_been_requested
+  end
+
   it "turns a 429 into Throttled, honouring Retry-After" do
     stub_request(:get, /api.test/).to_return(status: 429, headers: { "Retry-After" => "7" })
 

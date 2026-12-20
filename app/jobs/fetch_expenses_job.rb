@@ -7,7 +7,8 @@ class FetchExpensesJob < ApplicationJob
 
   def perform(deputy_external_id, year, month, page = 1, chain_deputy: nil, chain_window: nil)
     deputy = Deputy.find_by!(external_id: deputy_external_id)
-    body = camara.deputy_expenses(deputy_external_id, year: year, month: month, page: page)
+    body = camara.deputy_expenses(deputy_external_id, year: year, month: month, page: page,
+                                  legislature: Legislature.external_id_on(Date.new(year, month, 1)))
     ExpenseImporter.page(deputy, year, month, page, body)
 
     if Camara::Client.next_page?(body)

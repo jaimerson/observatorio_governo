@@ -113,7 +113,7 @@ module Camara
         PropositionImporter.status(Proposition.find_by!(external_id: id), patiently { @client.proposition(id) })
       when :expenses
         page = 0
-        each_page_of(->(number) { @client.deputy_expenses(id, year: year, month: month, page: number) }) do |body|
+        each_page_of(->(number) { @client.deputy_expenses(id, year: year, month: month, page: number, legislature: Legislature.external_id_on(Date.new(year, month, 1))) }) do |body|
           ExpenseImporter.page(deputy, year, month, page += 1, body)
         end
       end

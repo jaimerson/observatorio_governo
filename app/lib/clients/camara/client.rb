@@ -81,10 +81,13 @@ module Camara
     # GET /deputados/{id}/historico: every status change of the mandate
     def deputy_history(id) = get("/deputados/#{Integer(id)}/historico")
 
-    # GET /deputados/{id}/despesas for one month (quota spending); at most 100 items a page
-    def deputy_expenses(id, year:, month:, page: 1)
+    # GET /deputados/{id}/despesas for one month (quota spending); at most 100 items a page.
+    # The API only answers for the current legislature unless told which one (idLegislatura);
+    # an older month without it comes back empty, as if there were no spending.
+    def deputy_expenses(id, year:, month:, legislature: nil, page: 1)
       get("/deputados/#{Integer(id)}/despesas",
-          ano: Integer(year), mes: Integer(month), pagina: page, itens: 100, ordem: "ASC", ordenarPor: "dataDocumento")
+          { ano: Integer(year), mes: Integer(month), idLegislatura: legislature, pagina: page, itens: 100,
+            ordem: "ASC", ordenarPor: "dataDocumento" }.compact)
     end
 
     # GET /proposicoes authored by a deputy (co-authorship included), projects only, newest first.
