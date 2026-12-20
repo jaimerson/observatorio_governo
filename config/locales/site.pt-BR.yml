@@ -1,5 +1,6 @@
 pt-BR:
   app:
+    skip_to_content: Ir para o conteúdo
     footer:
       privacy: Política de privacidade
       cookies: Política de cookies
@@ -26,6 +27,9 @@ pt-BR:
       "422":
         title: Não foi possível processar o pedido
         message: O pedido foi recusado. Volte à página anterior e tente de novo.
+      "429":
+        title: Muitas requisições
+        message: Você fez pedidos demais em pouco tempo. Aguarde um minuto e tente de novo.
       "500":
         title: Algo deu errado do nosso lado
         message: Já registramos o problema. Tente de novo em alguns instantes.
@@ -53,6 +57,7 @@ pt-BR:
         photos: "As fotos dos deputados são carregadas diretamente dos servidores da Câmara dos Deputados (camara.leg.br). Ao exibir uma foto, seu navegador se conecta a esses servidores, que veem seu endereço IP, conforme as políticas deles."
         none: "Não usamos ferramentas de análise, publicidade nem rastreamento, e não vendemos nem compartilhamos dados de visitantes para fins comerciais."
         infra: "Provedores de infraestrutura que hospedam o site podem tratar os dados técnicos em nosso nome e sob nossas instruções. Também podemos fornecer dados a autoridades quando a lei exigir."
+        monitoring: "Usamos o Sentry (Functional Software, Inc., com servidores nos Estados Unidos) para saber quando o site falha. Quando ocorre um erro, enviamos o tipo do erro, o trecho de código e a página em que ocorreu, sem a parte da busca do endereço, sem cookies e sem seu endereço IP. Como os servidores ficam fora do Brasil, isso é uma transferência internacional de dados (LGPD, art. 33)."
       rights:
         title: Seus direitos
         body_html: "A LGPD (art. 18) garante a você confirmar se tratamos dados seus, acessá-los, corrigi-los, pedir a anonimização, o bloqueio ou a eliminação de dados desnecessários ou tratados em desconformidade, pedir a portabilidade, ser informado sobre compartilhamentos e revogar consentimentos. Para exercer esses direitos, escreva para %{email}. Você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD)."
@@ -93,3 +98,9 @@ pt-BR:
         change: "Você pode mudar de ideia a qualquer momento: recusar apaga o cookie de idioma. Também é possível apagar cookies nas configurações do navegador."
         accept: Aceitar o cookie de idioma
         decline: Recusar o cookie de idioma
+  seo:
+    no_details: sem partido
+    deputies: Lista de deputados federais com busca por nome, partido e estado, a partir dos dados abertos da Câmara dos Deputados.
+    deputy: "%{name} (%{details}): dados públicos do mandato, contatos do gabinete e informações oficiais da Câmara dos Deputados."
+    privacy: Como tratamos dados pessoais neste site e de onde vêm as informações sobre os parlamentares.
+    cookies: Quais cookies o site usa, para quê e como aceitar ou recusar.

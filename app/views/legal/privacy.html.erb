@@ -1,4 +1,5 @@
 <% content_for :title, t("legal.privacy.title") %>
+<% content_for :description, t("seo.privacy") %>
 <% lgpd = Rails.configuration.x.lgpd %>
 
 <article class="mx-auto w-full max-w-3xl px-4 py-12">
@@ -31,6 +32,7 @@
       <h2 id="third-parties"><%= t("legal.privacy.third_parties.title") %></h2>
       <p><%= t("legal.privacy.third_parties.photos") %></p>
       <p><%= t("legal.privacy.third_parties.none") %></p>
+      <p><%= t("legal.privacy.third_parties.monitoring") %></p>
       <p><%= t("legal.privacy.third_parties.infra") %></p>
     </section>
 

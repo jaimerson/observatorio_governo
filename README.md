@@ -73,6 +73,10 @@ Senate and other levels of government may follow.
 | `LGPD_CONTACT_EMAIL` | yes | Where people send requests about their data |
 | `LGPD_DPO_NAME` | no | The data protection officer ("encarregado"), if there is one |
 | `APP_HOST` | recommended | The public domain (comma-separated for several): enables Host header protection |
+| `SENTRY_DSN` | recommended | Enables error monitoring (Sentry, server side only). Off when unset. No personal data is sent (see `config/initializers/sentry.rb`) |
+| `SENTRY_RELEASE` | no | Release name (e.g. the git SHA) shown on Sentry issues |
+| `SENTRY_TRACES_SAMPLE_RATE` | no | Share of requests traced (default `0.1` in production, `1.0` elsewhere) |
+| `CSP_REPORT_ONLY` | no | Set to `1` to make the Content-Security-Policy report violations instead of blocking them |
 
 The app refuses to boot in production without the two required `LGPD_*` variables
 (image builds with `SECRET_KEY_BASE_DUMMY` are exempt), so a placeholder never goes live.

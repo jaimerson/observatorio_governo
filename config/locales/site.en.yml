@@ -1,5 +1,6 @@
 en:
   app:
+    skip_to_content: Skip to content
     footer:
       privacy: Privacy policy
       cookies: Cookie policy
@@ -26,6 +27,9 @@ en:
       "422":
         title: We couldn't process the request
         message: The request was rejected. Go back to the previous page and try again.
+      "429":
+        title: Too many requests
+        message: You made too many requests in a short time. Wait a minute and try again.
       "500":
         title: Something went wrong on our side
         message: We've logged the problem. Please try again in a few moments.
@@ -53,6 +57,7 @@ en:
         photos: "Deputies' photos are loaded directly from the Chamber of Deputies' servers (camara.leg.br). When a photo is shown, your browser connects to those servers, which see your IP address, under their own policies."
         none: "We use no analytics, advertising or tracking tools, and we don't sell or share visitors' data for commercial purposes."
         infra: "Infrastructure providers that host the site may process the technical data on our behalf and under our instructions. We may also provide data to authorities when the law requires it."
+        monitoring: "We use Sentry (Functional Software, Inc., with servers in the United States) to know when the site fails. When an error happens we send the error type, the code location and the page it happened on, without the search part of the address, cookies or your IP address. Because the servers are outside Brazil, this is an international data transfer (LGPD, art. 33)."
       rights:
         title: Your rights
         body_html: "The LGPD (art. 18) lets you confirm whether we process your data, access it, correct it, request anonymization, blocking or deletion of unnecessary data or data processed unlawfully, request portability, be told about any sharing and withdraw consent. To exercise these rights, write to %{email}. You can also complain to Brazil's National Data Protection Authority (ANPD)."
@@ -93,3 +98,9 @@ en:
         change: "You can change your mind at any time: declining deletes the language cookie. You can also delete cookies in your browser settings."
         accept: Accept the language cookie
         decline: Decline the language cookie
+  seo:
+    no_details: no party
+    deputies: List of federal deputies, searchable by name, party and state, built from the Chamber of Deputies' open data.
+    deputy: "%{name} (%{details}): public data on the mandate, office contacts and official information from the Chamber of Deputies."
+    privacy: How we handle personal data on this site and where the information about representatives comes from.
+    cookies: Which cookies the site uses, what for, and how to accept or decline them.

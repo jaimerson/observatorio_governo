@@ -12,7 +12,8 @@ RSpec.describe "Sidekiq queues" do
 
   it "processes the queue of every job in the app" do
     Rails.application.eager_load!
-    queues = ApplicationJob.descendants.map(&:queue_name).uniq
+    # Sentry's own job (sentry-rails) subclasses ApplicationJob but is never used: events are sent inline.
+    queues = ApplicationJob.descendants.reject { |job| job.name.start_with?("Sentry::") }.map(&:queue_name).uniq
 
     expect(processed).to include(*queues)
   end

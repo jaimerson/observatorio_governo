@@ -42,7 +42,12 @@ the purpose and the development environment.
    `cookie_consent` and, after accepting, `locale` (see `CookieConsent`). Any new cookie or
    browser storage must be listed on the cookie policy page (`legal.cookies.list`) and gated
    by consent unless strictly necessary. Don't use the session (it sets a cookie) or add
-   `csrf_meta_tags` back without revisiting this.
+   `csrf_meta_tags` back without revisiting this. The Content-Security-Policy
+   (`config/initializers/content_security_policy.rb`) blocks inline scripts and styles and any
+   third-party host: no `style=` attributes or inline `<script>` in views (use Tailwind classes and
+   Stimulus), and a new external host (images, fonts, APIs) must be added to the policy and the privacy policy.
+   Error monitoring (Sentry) is server side only and must not receive personal data (`ErrorReporting.scrub`).
+   Public search/suggestion endpoints are rate limited (`rate_limit` in `DeputiesController`).
 9. **Search runs on Elasticsearch (Searchkick), queried only through
    `DeputySearch`**, which falls back to Postgres if Elasticsearch is unreachable.
    `upsert_all` skips callbacks, so imports must call the model's `reindex_records`

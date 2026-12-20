@@ -1,4 +1,5 @@
 <% content_for :title, t(".#{@code}.title") %>
+<% content_for :noindex, true %>
 <% content_for :head, tag.meta(name: "robots", content: "noindex") %>
 
 <section class="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center px-4 py-20 text-center">

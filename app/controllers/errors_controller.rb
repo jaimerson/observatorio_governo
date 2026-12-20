@@ -7,7 +7,7 @@ class ErrorsController < ActionController::Base
 
   layout "application"
 
-  CODES = [ 400, 404, 406, 422, 500 ].freeze
+  CODES = [ 400, 404, 406, 422, 429, 500 ].freeze
 
   rescue_from(StandardError) do |error|
     Rails.logger.error("Error page failed to render: #{error.class}: #{error.message}")
