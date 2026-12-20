@@ -26,7 +26,7 @@ RSpec.describe "Statistics fetch jobs" do
     it "stores a page and queues the next while there is one" do
       allow(client).to receive(:deputy_propositions).with(deputy.external_id, page: 1).and_return("dados" => [ item ], "links" => next_page)
 
-      expect { described_class.perform_now(deputy.external_id) }.to have_enqueued_job(described_class).with(deputy.external_id, 2, chain_deputy: nil)
+      expect { described_class.perform_now(deputy.external_id) }.to have_enqueued_job(described_class).with(deputy.external_id, 2, chain_deputy: nil, chain_window: nil)
       expect(deputy.reload.propositions_fetched_at).to be_nil
     end
 
@@ -54,7 +54,7 @@ RSpec.describe "Statistics fetch jobs" do
       allow(client).to receive(:deputy_expenses).with(deputy.external_id, year: 2026, month: 5, page: 1)
         .and_return("dados" => [ { "valorDocumento" => 10.0, "valorGlosa" => 0.0 } ], "links" => next_page)
 
-      expect { described_class.perform_now(deputy.external_id, 2026, 5) }.to have_enqueued_job(described_class).with(deputy.external_id, 2026, 5, 2, chain_deputy: nil)
+      expect { described_class.perform_now(deputy.external_id, 2026, 5) }.to have_enqueued_job(described_class).with(deputy.external_id, 2026, 5, 2, chain_deputy: nil, chain_window: nil)
       expect(ExpenseMonth.find_by!(deputy: deputy, year: 2026, month: 5).total_cents).to eq(1000)
     end
   end
@@ -66,14 +66,14 @@ RSpec.describe "Statistics fetch jobs" do
       allow(client).to receive(:deputy_history).and_return("dados" => [ { "dataHora" => "2023-02-01T12:05", "situacao" => "Exercício" } ])
 
       expect { FetchDeputyHistoryJob.perform_now(deputy.external_id, chain_deputy: deputy.external_id) }
-        .to have_enqueued_job(FetchDeputyPropositionsJob).with(deputy.external_id, chain_deputy: deputy.external_id)
+        .to have_enqueued_job(FetchDeputyPropositionsJob).with(deputy.external_id, chain_deputy: deputy.external_id, chain_window: "current")
     end
 
     it "keep paging a list before moving on" do
       allow(client).to receive(:deputy_propositions).and_return("dados" => [], "links" => next_page)
 
       expect { FetchDeputyPropositionsJob.perform_now(deputy.external_id, chain_deputy: deputy.external_id) }
-        .to have_enqueued_job(FetchDeputyPropositionsJob).with(deputy.external_id, 2, chain_deputy: deputy.external_id)
+        .to have_enqueued_job(FetchDeputyPropositionsJob).with(deputy.external_id, 2, chain_deputy: deputy.external_id, chain_window: nil)
     end
 
     it "know which deputy's chain they belong to, so a failure can move on to the next deputy" do
@@ -90,54 +90,78 @@ RSpec.describe "Statistics fetch jobs" do
   end
 
   describe ScheduleStatsBackfillJob do
-    def queued = enqueued_jobs.map { |j| j["job_class"] }.tally
+    def waits = enqueued_jobs.select { |j| j["job_class"] == "FetchDeputyBackfillJob" }.map { |j| [ j["arguments"].first, j["scheduled_at"] ] }
 
-    let!(:legislature) { create(:legislature, starts_on: Date.new(2023, 2, 1), ends_on: Date.new(2027, 1, 31)) }
+    let(:deputies) { create_list(:deputy, 3, history_fetched_at: 1.day.ago) }
 
-    it "queues older bills and months before this legislature, and leaves the current one to the chain" do
-      create(:office_period, deputy: deputy, started_on: Date.new(2020, 1, 1))
-      old = create(:proposition, presented_on: Date.new(2021, 5, 1))
-      create(:proposition, presented_on: Date.new(2025, 5, 1))
+    it "queues the next few deputies whose history isn't done, a minute apart" do
+      deputies
+      create(:deputy) # office periods not fetched yet: not ready
+      create(:deputy, history_fetched_at: 1.day.ago, backfill_completed_at: 1.hour.ago) # done
 
-      described_class.perform_now
+      expect(described_class.queue_deputies(limit: 2)).to eq(2)
 
-      statuses = enqueued_jobs.select { |j| j["job_class"] == "FetchPropositionStatusJob" }
-      expect(statuses.map { |j| j["arguments"].first }).to eq([ old.external_id ])
-      months = enqueued_jobs.select { |j| j["job_class"] == "FetchExpensesJob" }.map { |j| j["arguments"].first(3) }
-      expect(months.size).to eq(37) # Jan 2020 .. Jan 2023
-      expect(months.first).to eq([ deputy.external_id, 2023, 1 ])
+      queued = waits
+      expect(queued.map(&:first)).to eq(deputies.first(2).map(&:external_id))
+      first, second = queued.map { |_, at| Time.zone.parse(at) }
+      expect(second - first).to be_within(1).of(60)
     end
 
-    it "marks what it queued, so the next run doesn't queue it again" do
-      create(:office_period, deputy: deputy, started_on: Date.new(2022, 12, 1))
-      create(:proposition, presented_on: Date.new(2021, 5, 1))
-
-      described_class.perform_now
+    it "marks them, so the next run takes the following ones" do
+      deputies
+      described_class.queue_deputies(limit: 2)
       clear_enqueued_jobs
-      described_class.perform_now
 
-      expect(queued).to be_empty
+      described_class.queue_deputies(limit: 2)
+
+      expect(waits.map(&:first)).to eq([ deputies.last.external_id ])
     end
 
-    it "can itself be queued, as the cron entry does (perform_later)" do
+    it "tries a deputy again if its job seems lost" do
+      deputies.first.update!(backfill_requested_at: 5.hours.ago)
+      described_class.queue_deputies(limit: 1)
+      expect(waits.map(&:first)).to eq([ deputies.first.external_id ])
+    end
+
+    it "can itself be queued, as the cron entry does (perform_later), and honours STATS_BACKFILL_DEPUTIES" do
+      deputies
+      stub_const("ENV", ENV.to_h.merge("STATS_BACKFILL_DEPUTIES" => "1"))
+
       expect { described_class.perform_later }.to have_enqueued_job(described_class)
       expect { perform_enqueued_jobs(only: described_class) }.not_to raise_error
+      expect(waits.size).to eq(1)
+    end
+  end
+
+  describe FetchDeputyBackfillJob do
+    before { create(:legislature, starts_on: Date.new(2023, 2, 1), ends_on: Date.new(2027, 1, 31)) }
+
+    it "starts the deputy's history chain: older bills first, then months before this legislature, and stops at the deputy" do
+      deputy.update!(history_fetched_at: 1.day.ago, propositions_fetched_at: 1.day.ago)
+      old = create(:proposition, presented_on: Date.new(2021, 1, 1))
+      deputy.proposition_authorships.create!(proposition: old)
+      create(:office_period, deputy: deputy, started_on: Date.new(2022, 12, 1))
+
+      expect { described_class.perform_now(deputy.external_id) }
+        .to have_enqueued_job(FetchPropositionStatusJob).with(old.external_id, chain_deputy: deputy.external_id, chain_window: "history")
+
+      old.update!(status_code: 915, status_fetched_at: Time.current)
+      expect { described_class.perform_now(deputy.external_id) }
+        .to have_enqueued_job(FetchExpensesJob).with(deputy.external_id, 2023, 1, chain_deputy: deputy.external_id, chain_window: "history")
     end
 
-    it "limits each step to STATS_BATCH and staggers the jobs" do
-      create(:office_period, deputy: deputy, started_on: Date.new(2020, 1, 1))
-      stub_const("ENV", ENV.to_h.merge("STATS_BATCH" => "2"))
+    it "marks the deputy done, and never moves on to another deputy, when nothing older is left" do
+      deputy.update!(history_fetched_at: 1.day.ago, propositions_fetched_at: 1.day.ago)
+      create(:deputy)
 
-      described_class.perform_now
-
-      expect(queued["FetchExpensesJob"]).to eq(2)
-      expect(enqueued_jobs.filter_map { |j| j["scheduled_at"] }.uniq.size).to be > 1
+      expect { described_class.perform_now(deputy.external_id) }.not_to have_enqueued_job
+      expect(deputy.reload.backfill_completed_at).to be_present
     end
   end
 
   describe FetchCurrentStatsJob do
     it "starts the chain at the first deputy that needs something" do
-      expect { described_class.perform_now }.to have_enqueued_job(FetchDeputyHistoryJob).with(deputy.external_id, chain_deputy: deputy.external_id)
+      expect { described_class.perform_now }.to have_enqueued_job(FetchDeputyHistoryJob).with(deputy.external_id, chain_deputy: deputy.external_id, chain_window: "current")
     end
 
     it "is queued by the daily chain after the deputy details" do

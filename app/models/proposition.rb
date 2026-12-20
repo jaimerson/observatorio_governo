@@ -26,13 +26,4 @@ class Proposition < ApplicationRecord
         OR (status_code IS DISTINCT FROM :law AND status_fetched_at < :stale AND presented_on >= :window)
     SQL
   end
-
-  # The same, minus bills a backfill job is already fetching. Newest first, so recent
-  # bills are checked before older ones.
-  def self.needing_status
-    status_stale.where("status_requested_at IS NULL OR status_requested_at < ?", 1.hour.ago)
-                .order(presented_on: :desc, id: :desc)
-  end
-
-  def self.claim(propositions) = where(id: propositions.map(&:id)).update_all(status_requested_at: Time.current)
 end

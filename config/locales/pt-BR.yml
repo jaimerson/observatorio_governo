@@ -177,6 +177,12 @@ pt-BR:
       title: Gastos da cota parlamentar
       intro: "Documentos fiscais apresentados pelo deputado para ser reembolsado com a cota parlamentar, mês a mês. O valor de cada linha é o do documento menos o que a Câmara glosou (não aceitou)."
       months: Meses
+      older: Mês anterior
+      newer: Mês seguinte
+      no_documents: Nenhum documento neste mês.
+      chart:
+        title: Gastos mês a mês
+        hint: Passe o mouse sobre um ponto para ver o valor. Clique para ver os documentos daquele mês.
       month_title: "%{month} de %{year}"
       documents:
         one: "%{count} documento"

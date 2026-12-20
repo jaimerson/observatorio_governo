@@ -7,6 +7,9 @@ class DeputyExpensesController < ApplicationController
     return unless @month
 
     @expenses = Paginated.new(@month.expenses.order(issued_on: :desc, id: :desc), page: params[:pagina], per_page: 30)
-    @years = @months.group_by(&:year)
+    @chart = ExpenseChart.new(@months, selected: @month)
+    position = @months.index(@month)
+    @newer = @months[position - 1] if position.positive?
+    @older = @months[position + 1]
   end
 end

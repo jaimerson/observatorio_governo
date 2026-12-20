@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_21_110200) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -47,6 +47,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_110200) do
     t.string "cpf", limit: 11
     t.datetime "history_fetched_at"
     t.datetime "propositions_fetched_at"
+    t.datetime "backfill_requested_at"
+    t.datetime "backfill_completed_at"
     t.index ["birth_state_id"], name: "index_deputies_on_birth_state_id"
     t.index ["cpf"], name: "index_deputies_on_cpf"
     t.index ["external_id"], name: "index_deputies_on_external_id", unique: true
@@ -63,7 +65,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_110200) do
     t.integer "month", limit: 2, null: false
     t.bigint "total_cents", default: 0, null: false
     t.integer "items_count", default: 0, null: false
-    t.datetime "requested_at"
     t.datetime "fetched_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -135,7 +136,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_110200) do
     t.text "summary"
     t.integer "status_code"
     t.string "status_description"
-    t.datetime "status_requested_at"
     t.datetime "status_fetched_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false

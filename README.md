@@ -96,7 +96,7 @@ bundle exec rails fetch:deputies       # needs states, legislatures and parties 
 bundle exec rails fetch:party_details  # party leaders
 bundle exec rails fetch:deputy_details # FORCE=1 refetches everyone, not just stale ones
 bundle exec rails fetch:stats          # statistics of the current legislature, all deputies (also part of fetch:all)
-bundle exec rails fetch:stats_history  # a slice of the older history; LIMIT=n (default 100)
+bundle exec rails fetch:stats_history  # the older history of the next LIMIT=n deputies (default 5)
 bundle exec rails searchkick:reindex CLASS=Deputy   # rebuild the search index
 ```
 
@@ -118,9 +118,15 @@ re-run, and the search index is updated asynchronously as records change.
   can't be filtered by status) and spending month by month (`/deputados/{id}/despesas`). The
   first run takes hours; after that only what changed is fetched, and recent months are
   refreshed weekly.
-- **The history before it** (older bills' statuses, spending back to 2009) is far too big to do
-  in one go, so `ScheduleStatsBackfillJob` runs every 10 minutes and queues a small slice,
-  newest first. `STATS_BATCH` (default 60) sets how many bills and months per run.
+- **The history before it** (older bills' statuses, spending back to 2009) is far too big to do in
+  one go, so it is fetched one deputy at a time: `FetchDeputyBackfillJob` runs the same kind of
+  chain for one deputy's past. `ScheduleStatsBackfillJob` runs every 10 minutes and queues the next
+  few deputies, a minute apart (`STATS_BACKFILL_DEPUTIES`, default 10). A deputy whose history is
+  done is not queued again. Queue them all by hand with `ScheduleStatsBackfillJob.queue_deputies`,
+  or do a few synchronously with `rake fetch:stats_history LIMIT=n`.
+
+Every call to the API is logged (`camara_api path=... outcome=200 ms=...`; the outcome is the HTTP
+status, `429` or `error`), which is how to see the real request rate and any trouble with its limits.
 
 Every spending line is stored (type, supplier name, date, amount, link to the document) so the
 numbers can be listed: click a figure on a deputy's page for the bills (with a link to each

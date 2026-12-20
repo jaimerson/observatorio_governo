@@ -67,7 +67,15 @@ RSpec.describe "Deputy stats lists", type: :request do
 
       expect(response).to have_http_status(:ok)
       expect(body).to include("OPERADORA SA", "POSTO LTDA", "Telefonia", "R$1.500,00".sub("R$", "R$ "), "glosa: R$ 100,00")
-      expect(body).to include('href="https://www.camara.leg.br/doc/1.pdf"', "novembro", "outubro")
+      expect(body).to include('href="https://www.camara.leg.br/doc/1.pdf"', "novembro de 2026", "Mês anterior")
+    end
+
+    it "draws the months as a chart whose points select the month shown in the table" do
+      get deputy_expenses_path(deputy)
+
+      expect(body).to include('data-controller="chart-tooltip"', "10-2026: R$ 800,00", "11-2026: R$ 1.500,00")
+      expect(body).to include(%(href="#{deputy_expenses_path(deputy, ano: 2026, mes: 10)}"))
+      expect(body.index("OPERADORA SA")).to be < body.index("Gastos mês a mês") # the table comes first
     end
 
     it "shows another month on request" do

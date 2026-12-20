@@ -62,14 +62,15 @@ module Camara
       end
     end
 
-    # A slice of the statistics history (what ScheduleStatsBackfillJob queues): the status of
-    # older bills and spending before this legislature, newest first.
-    def fetch_stats_history(limit: 100)
-      bills = Proposition.needing_status.where("presented_on < ? OR presented_on IS NULL", ExpensePlan.boundary).limit(limit)
-      each_with_progress("older bill statuses", bills) { |bill| run_stats_step(StatsChain::Step.new(:status, [ bill.external_id ]), nil) }
-
-      each_with_progress("older expense months", ExpensePlan.call(limit: limit, window: :history)) do |item|
-        run_stats_step(StatsChain::Step.new(:expenses, [ item.deputy.external_id, item.year, item.month ]), item.deputy)
+    # The statistics history of the next `limit` deputies that still need it (what
+    # FetchDeputyBackfillJob does, a deputy at a time): older bill statuses and spending back to 2009.
+    def fetch_stats_history(limit: 5)
+      scope = Deputy.where.not(history_fetched_at: nil).where(backfill_completed_at: nil).order(:id).limit(limit)
+      each_with_progress("history", scope) do |deputy|
+        while (step = StatsChain.next_step(deputy, window: :history))
+          run_stats_step(step, deputy)
+        end
+        deputy.update_columns(backfill_completed_at: Time.current)
       end
     end
 

@@ -177,6 +177,12 @@ en:
       title: Parliamentary allowance spending
       intro: "Receipts the deputy submitted to be reimbursed from the parliamentary allowance, month by month. Each line's amount is the document's value minus what the Chamber disallowed."
       months: Months
+      older: Previous month
+      newer: Next month
+      no_documents: No documents this month.
+      chart:
+        title: Spending month by month
+        hint: Hover over a point to see the amount. Click it to see that month's documents.
       month_title: "%{month} %{year}"
       documents:
         one: "%{count} document"

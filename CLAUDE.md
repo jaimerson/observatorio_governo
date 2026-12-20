@@ -29,8 +29,8 @@ the purpose and the development environment.
    parties, deputies, details), each job enqueueing the next; add new resources to
    the chain in dependency order rather than adding unordered cron entries. Statistics for the current legislature are such a chain
    (`StatsChain`: deputy by deputy, each step derived from the database). Only their history is
-   too big for the chain: `ScheduleStatsBackfillJob` (every 10 minutes) queues small claimed
-   slices (`*_requested_at`) of what is missing, newest first.
+   too big for that pass: `FetchDeputyBackfillJob` does one deputy's past as the same kind of chain,
+   and `ScheduleStatsBackfillJob` (every 10 minutes) queues a few deputies at a time, a minute apart.
 5. Data we mirror is never deleted just because it vanished from the API unless a
    task is explicitly written for that.
 6. **Everything the user reads goes through I18n.** The UI is in pt-BR by default;

@@ -1,7 +1,8 @@
 <% content_for :title, "#{t(".title")} · #{@deputy.name}" %>
 <% money = ->(cents) { number_to_currency(cents / 100.0, unit: "R$") } %>
+<% month_path = ->(month) { deputy_expenses_path(@deputy, ano: month.year, mes: month.month) } %>
 
-<div class="mx-auto max-w-5xl px-4 py-8">
+<div class="mx-auto max-w-6xl px-4 py-8">
   <%= link_to deputy_path(@deputy), class: "inline-flex items-center gap-1 text-sm font-medium text-slate-600 hover:text-slate-900" do %>
     <span aria-hidden="true">←</span> <%= @deputy.name %>
   <% end %>
@@ -10,63 +11,86 @@
   <p class="mt-2 max-w-3xl text-slate-600"><%= t(".intro") %></p>
 
   <% if @month %>
-    <div class="mt-6 grid gap-6 lg:grid-cols-4">
-      <nav class="lg:col-span-1" aria-label="<%= t(".months") %>">
-        <% @years.each do |year, months| %>
-          <h2 class="mt-4 text-sm font-semibold text-slate-900 first:mt-0"><%= year %></h2>
-          <ul class="mt-1 space-y-1">
-            <% months.each do |month| %>
-              <% current = month == @month %>
-              <li>
-                <%= link_to deputy_expenses_path(@deputy, ano: month.year, mes: month.month),
-                      class: "flex justify-between rounded-lg px-3 py-1.5 text-sm #{current ? 'bg-emerald-700 text-white' : 'text-slate-700 hover:bg-slate-100'}",
-                      aria: { current: (current ? "page" : nil) } do %>
-                  <span><%= l(month.first_day, format: "%B") %></span>
-                  <span class="tabular-nums"><%= money.(month.total_cents) %></span>
-                <% end %>
-              </li>
-            <% end %>
-          </ul>
-        <% end %>
-      </nav>
-
-      <section class="lg:col-span-3" aria-labelledby="month-heading">
-        <h2 id="month-heading" class="text-lg font-semibold text-slate-900">
-          <%= t(".month_title", month: l(@month.first_day, format: "%B"), year: @month.year) %> · <%= money.(@month.total_cents) %>
-          <span class="text-sm font-normal text-slate-500">(<%= t(".documents", count: @month.items_count) %>)</span>
-        </h2>
-        <div class="mt-3 overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
-          <table class="w-full text-left text-sm">
-            <thead class="bg-slate-50 text-slate-600">
-              <tr>
-                <th scope="col" class="px-4 py-2 font-medium"><%= t(".columns.date") %></th>
-                <th scope="col" class="px-4 py-2 font-medium"><%= t(".columns.kind") %></th>
-                <th scope="col" class="px-4 py-2 font-medium"><%= t(".columns.supplier") %></th>
-                <th scope="col" class="px-4 py-2 text-right font-medium"><%= t(".columns.amount") %></th>
-                <th scope="col" class="px-4 py-2 font-medium"><span class="sr-only"><%= t(".columns.document") %></span></th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-100">
-              <% @expenses.records.each do |expense| %>
-                <tr>
-                  <td class="whitespace-nowrap px-4 py-2 text-slate-600"><%= expense.issued_on ? l(expense.issued_on) : "—" %></td>
-                  <td class="px-4 py-2 text-slate-700"><%= expense.kind.to_s.capitalize %></td>
-                  <td class="px-4 py-2 text-slate-700"><%= expense.supplier_name %></td>
-                  <td class="whitespace-nowrap px-4 py-2 text-right tabular-nums text-slate-900">
-                    <%= money.(expense.amount_cents) %>
-                    <% if expense.disallowed_cents.positive? %>
-                      <span class="block text-xs text-slate-500"><%= t(".disallowed", amount: money.(expense.disallowed_cents)) %></span>
-                    <% end %>
-                  </td>
-                  <td class="whitespace-nowrap px-4 py-2"><%= external_link(expense.document_url, t(".open_document"), class: "font-medium text-emerald-700 hover:underline") %></td>
-                </tr>
-              <% end %>
-            </tbody>
-          </table>
+    <section class="mt-6" aria-labelledby="month-heading">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 id="month-heading" class="text-xl font-semibold text-slate-900"><%= t(".month_title", month: l(@month.first_day, format: "%B"), year: @month.year) %></h2>
+          <p class="mt-1 text-slate-600">
+            <span class="text-2xl font-semibold tracking-tight text-slate-900"><%= money.(@month.total_cents) %></span>
+            <span class="ml-1 text-sm text-slate-500"><%= t(".documents", count: @month.items_count) %></span>
+          </p>
         </div>
-        <%= render "shared/pager", page: @expenses, params: { ano: @month.year, mes: @month.month } %>
-      </section>
-    </div>
+        <nav class="flex gap-2 text-sm" aria-label="<%= t(".months") %>">
+          <% button = "rounded-lg border border-slate-300 bg-white px-3 py-2 font-medium text-slate-700 hover:bg-slate-50" %>
+          <% if @older %><%= link_to "← #{t(".older")}", month_path.(@older), class: button, rel: "prev" %><% end %>
+          <% if @newer %><%= link_to "#{t(".newer")} →", month_path.(@newer), class: button, rel: "next" %><% end %>
+        </nav>
+      </div>
+
+      <div class="mt-4 overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+        <table class="w-full min-w-[40rem] text-left text-sm">
+          <thead class="bg-slate-50 text-slate-600">
+            <tr>
+              <th scope="col" class="px-4 py-3 font-medium"><%= t(".columns.date") %></th>
+              <th scope="col" class="px-4 py-3 font-medium"><%= t(".columns.kind") %></th>
+              <th scope="col" class="px-4 py-3 font-medium"><%= t(".columns.supplier") %></th>
+              <th scope="col" class="px-4 py-3 text-right font-medium"><%= t(".columns.amount") %></th>
+              <th scope="col" class="px-4 py-3 text-right font-medium"><span class="sr-only"><%= t(".columns.document") %></span></th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <% if @expenses.records.empty? %>
+              <tr><td colspan="5" class="px-4 py-6 text-center text-slate-500"><%= t(".no_documents") %></td></tr>
+            <% end %>
+            <% @expenses.records.each do |expense| %>
+              <tr class="hover:bg-slate-50">
+                <td class="whitespace-nowrap px-4 py-3 text-slate-600"><%= expense.issued_on ? l(expense.issued_on) : "—" %></td>
+                <td class="px-4 py-3 text-slate-700"><%= expense.kind.to_s.capitalize %></td>
+                <td class="px-4 py-3 text-slate-900"><%= expense.supplier_name %></td>
+                <td class="whitespace-nowrap px-4 py-3 text-right tabular-nums text-slate-900">
+                  <%= money.(expense.amount_cents) %>
+                  <% if expense.disallowed_cents.positive? %>
+                    <span class="block text-xs text-slate-500"><%= t(".disallowed", amount: money.(expense.disallowed_cents)) %></span>
+                  <% end %>
+                </td>
+                <td class="whitespace-nowrap px-4 py-3 text-right"><%= external_link(expense.document_url, t(".open_document"), class: "font-medium text-emerald-700 hover:underline") %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+      <%= render "shared/pager", page: @expenses, params: { ano: @month.year, mes: @month.month } %>
+    </section>
+
+    <section class="mt-10" aria-labelledby="chart-heading">
+      <h2 id="chart-heading" class="text-lg font-semibold text-slate-900"><%= t(".chart.title") %></h2>
+      <p class="mt-1 text-sm text-slate-500"><%= t(".chart.hint") %></p>
+
+      <%# Server-drawn SVG (see ExpenseChart); the points are links, so it works from the keyboard and without JavaScript. %>
+      <div class="relative mt-3 rounded-xl border border-slate-200 bg-white p-3 shadow-sm" data-controller="chart-tooltip">
+        <div class="pointer-events-none absolute z-10 whitespace-nowrap rounded-md bg-slate-900 px-2 py-1 text-xs font-medium text-white shadow" data-chart-tooltip-target="tip" role="tooltip" hidden></div>
+        <svg viewBox="0 0 <%= @chart.width %> <%= @chart.height %>" class="h-auto w-full" role="group" aria-labelledby="chart-heading">
+          <% @chart.y_ticks.each do |tick| %>
+            <line x1="<%= @chart.plot_left %>" x2="<%= @chart.plot_right %>" y1="<%= tick.y.round(1) %>" y2="<%= tick.y.round(1) %>" class="stroke-slate-200" stroke-width="1" />
+            <text x="<%= @chart.plot_left - 8 %>" y="<%= (tick.y + 4).round(1) %>" text-anchor="end" class="fill-slate-500 text-[11px]"><%= number_to_currency(tick.cents / 100.0, unit: "R$", precision: 0) %></text>
+          <% end %>
+          <% @chart.x_ticks.each do |tick| %>
+            <text x="<%= tick.position.round(1) %>" y="<%= @chart.plot_bottom + 22 %>" text-anchor="middle" class="fill-slate-500 text-[11px]"><%= tick.text %></text>
+          <% end %>
+          <path d="<%= @chart.path %>" fill="none" class="stroke-emerald-600" stroke-width="2" stroke-linejoin="round" />
+          <% @chart.points.each do |point| %>
+            <% label = "#{point.label}: #{money.(point.cents)}" %>
+            <a href="<%= deputy_expenses_path(@deputy, ano: point.year, mes: point.month) %>" aria-label="<%= label %>" aria-current="<%= point.selected ? "page" : "false" %>"
+               class="group outline-none" data-chart-tooltip-label="<%= label %>"
+               data-action="mouseenter->chart-tooltip#show focus->chart-tooltip#show mouseleave->chart-tooltip#hide blur->chart-tooltip#hide">
+              <circle cx="<%= point.x.round(1) %>" cy="<%= point.y.round(1) %>" r="12" fill="transparent" />
+              <circle cx="<%= point.x.round(1) %>" cy="<%= point.y.round(1) %>" r="<%= point.selected ? 6 : 3.5 %>"
+                      class="<%= point.selected ? "fill-emerald-700 stroke-white" : "fill-white stroke-emerald-600 group-hover:fill-emerald-600 group-focus:fill-emerald-600" %>" stroke-width="2" />
+            </a>
+          <% end %>
+        </svg>
+      </div>
+    </section>
   <% else %>
     <p class="mt-8 rounded-xl border border-dashed border-slate-300 bg-white p-6 text-slate-600"><%= t(".none") %></p>
   <% end %>

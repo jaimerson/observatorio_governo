@@ -101,10 +101,28 @@ module Camara
       @breaker.allow!
       uri = URI("#{@base_url}#{path}")
       uri.query = URI.encode_www_form(params) unless params.empty?
-      handle(perform(uri))
+      instrumented(uri) { handle(perform(uri)) }
     end
 
     private
+
+    # Publishes "request.camara" (path without the query, outcome, duration) for every call
+    # that got past the throttle: the log line in config/initializers/camara_instrumentation.rb
+    # is how we see the real request rate and any trouble with the API's limits.
+    def instrumented(uri)
+      started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+      outcome = "error"
+      yield.tap { outcome = "200" }
+    rescue Throttled
+      outcome = "429"
+      raise
+    rescue Error => e
+      outcome = e.message[/HTTP (\d+)/, 1] || "error"
+      raise
+    ensure
+      ActiveSupport::Notifications.instrument("request.camara", path: uri.path, outcome: outcome,
+        duration_ms: ((Process.clock_gettime(Process::CLOCK_MONOTONIC) - started) * 1000).round)
+    end
 
     def perform(uri)
       request = Net::HTTP::Get.new(uri, "Accept" => "application/json", "User-Agent" => "observatorio-governo")

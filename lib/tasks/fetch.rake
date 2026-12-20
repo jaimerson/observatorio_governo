@@ -37,9 +37,9 @@ namespace :fetch do
     Camara::SyncFetch.new.fetch_current_stats
   end
 
-  desc "Fetch a slice of the statistics history (older bill statuses and spending), newest first; LIMIT=n (default 100)"
+  desc "Fetch the statistics history (older bill statuses, spending back to 2009) of the next LIMIT=n deputies (default 5)"
   task stats_history: :environment do
-    Camara::SyncFetch.new.fetch_stats_history(limit: (ENV["LIMIT"] || 100).to_i)
+    Camara::SyncFetch.new.fetch_stats_history(limit: (ENV["LIMIT"] || 5).to_i)
   end
 
   desc "Fetch everything above, in dependency order (takes several minutes)"

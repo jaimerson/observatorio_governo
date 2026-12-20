@@ -57,7 +57,7 @@ RSpec.describe StatsChain do
     waiting = create(:deputy)
 
     expect { described_class.advance(done, today: today) }
-      .to have_enqueued_job(FetchDeputyHistoryJob).with(waiting.external_id, chain_deputy: waiting.external_id)
+      .to have_enqueued_job(FetchDeputyHistoryJob).with(waiting.external_id, chain_deputy: waiting.external_id, chain_window: "current")
   end
 
   it "ends quietly after the last deputy" do
@@ -68,6 +68,39 @@ RSpec.describe StatsChain do
     first = create(:deputy)
     second = create(:deputy)
 
-    expect { described_class.skip(first, today: today) }.to have_enqueued_job(FetchDeputyHistoryJob).with(second.external_id, chain_deputy: second.external_id)
+    expect { described_class.skip(first, today: today) }.to have_enqueued_job(FetchDeputyHistoryJob).with(second.external_id, chain_deputy: second.external_id, chain_window: "current")
+  end
+
+  describe "the history window" do
+    before { deputy.update!(history_fetched_at: 3.weeks.ago, propositions_fetched_at: 3.weeks.ago) }
+
+    it "needs the office periods and bill list to exist, but doesn't refresh them" do
+      expect(step.kind).to eq(:history) # the current window would refresh them
+      expect(described_class.next_step(deputy, window: :history, today: today)).to be_nil
+    end
+
+    it "checks only bills from before this legislature, then the months before it" do
+      create(:office_period, deputy: deputy, started_on: Date.new(2022, 12, 1), ended_on: Date.new(2023, 2, 10))
+      old = create(:proposition, presented_on: Date.new(2020, 1, 1))
+      current = create(:proposition, presented_on: Date.new(2025, 1, 1))
+      [ old, current ].each { |bill| deputy.proposition_authorships.create!(proposition: bill) }
+
+      expect(described_class.next_step(deputy, window: :history, today: today)).to have_attributes(kind: :status, arguments: [ old.external_id ])
+      old.update!(status_code: 915, status_fetched_at: Time.current)
+      expect(described_class.next_step(deputy, window: :history, today: today)).to have_attributes(kind: :expenses, arguments: [ deputy.external_id, 2023, 1 ])
+    end
+
+    it "ends with the deputy: marks it done and queues nothing else" do
+      other = create(:deputy)
+
+      expect { described_class.advance(deputy, window: :history, today: today) }.not_to have_enqueued_job
+      expect(deputy.reload.backfill_completed_at).to be_present
+      expect(other.reload.backfill_completed_at).to be_nil
+    end
+
+    it "moves on to nothing when a step fails for good" do
+      expect { described_class.skip(deputy, window: :history, today: today) }.not_to have_enqueued_job
+      expect(deputy.reload.backfill_completed_at).to be_present
+    end
   end
 end

@@ -2,7 +2,7 @@
 # counts when the deputy was in office in it (OfficePeriod). Two windows, split at the start
 # of the current legislature:
 #   :current  the current legislature, fetched for everyone by the daily chain (StatsChain)
-#   :history  everything before it (back to 2009), trickled in by the backfill job
+#   :history  everything before it (back to 2009), fetched one deputy at a time (FetchDeputyBackfillJob)
 # Past months are fetched once; the last few are refreshed weekly, since late documents and
 # corrections keep arriving.
 class ExpensePlan
@@ -13,10 +13,7 @@ class ExpensePlan
 
   Item = Data.define(:deputy, :year, :month)
 
-  # Up to `limit` items across all deputies (for the backfill, which queues them in slices).
-  def self.call(limit:, window:, today: Date.current) = new(today).call(limit, window)
-
-  # The next month still to fetch for one deputy, or nil (for the chain, which does one deputy at a time).
+  # The next month still to fetch for one deputy, or nil (for the chains, which do one deputy at a time).
   def self.next_for(deputy, window:, today: Date.current) = new(today).next_for(deputy, window)
 
   # The first day of the month the current legislature started in (or four years back without one).
@@ -35,16 +32,6 @@ class ExpensePlan
 
   def initialize(today)
     @today = today
-  end
-
-  def call(limit, window)
-    items = []
-    months(window).each do |month|
-      break if items.size >= limit
-
-      deputies_for(month).limit(limit - items.size).each { |deputy| items << Item.new(deputy, month.year, month.month) }
-    end
-    items
   end
 
   def next_for(deputy, window)
@@ -70,16 +57,4 @@ class ExpensePlan
   def recent?(month) = month >= @today.beginning_of_month.advance(months: -(RECENT_MONTHS - 1))
 
   def fresh?(month, fetched_at) = fetched_at.present? && (!recent?(month) || fetched_at > REFRESH_AFTER.ago)
-
-  def deputies_for(month)
-    fresh = recent?(month) ? "em.fetched_at > :stale" : "em.fetched_at IS NOT NULL"
-
-    Deputy.where(<<~SQL.squish, first: month, last: month.end_of_month).where(<<~SQL.squish, year: month.year, month: month.month, stale: REFRESH_AFTER.ago, claimed: 1.hour.ago).order(:id)
-      EXISTS (SELECT 1 FROM office_periods op WHERE op.deputy_id = deputies.id
-              AND op.started_on <= :last AND (op.ended_on IS NULL OR op.ended_on >= :first))
-    SQL
-      NOT EXISTS (SELECT 1 FROM expense_months em WHERE em.deputy_id = deputies.id
-                  AND em.year = :year AND em.month = :month AND (#{fresh} OR em.requested_at > :claimed))
-    SQL
-  end
 end
