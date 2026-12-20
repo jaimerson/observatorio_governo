@@ -26,7 +26,7 @@ RSpec.describe "fetch:parties" do
       page == 1 ? { "dados" => [ item(1, "AAA") ], "links" => next_link } : { "dados" => [ item(2, "BBB") ], "links" => [] }
     end
 
-    expect { expect { task.invoke }.to output(/Done: 2 parties/).to_stdout }.not_to have_enqueued_job
+    expect { expect { task.invoke }.to output(/parties: 2/).to_stdout }.not_to have_enqueued_job
 
     expect(Party.pluck(:identifier)).to contain_exactly("AAA", "BBB")
   end

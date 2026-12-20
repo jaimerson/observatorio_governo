@@ -44,4 +44,16 @@ RSpec.describe FetchPartiesJob do
     expect { described_class.perform_now }.to have_enqueued_job(described_class).at(a_value_between(2.seconds.from_now - 1, 4.seconds.from_now))
     expect(Party.count).to eq(0)
   end
+
+  it "hands over to the deputies fetch after the last page" do
+    allow(client).to receive(:parties).and_return(page([ item(1, "AAA") ]))
+
+    expect { described_class.perform_now }.to have_enqueued_job(FetchDeputiesJob)
+  end
+
+  it "does not hand over while more pages remain" do
+    allow(client).to receive(:parties).and_return(page([ item(1, "AAA") ], next_link: true))
+
+    expect { described_class.perform_now }.not_to have_enqueued_job(FetchDeputiesJob)
+  end
 end

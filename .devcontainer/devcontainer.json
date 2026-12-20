@@ -10,6 +10,7 @@
   "remoteUser": "vscode",
   "containerEnv": {
     "REDIS_URL": "redis://localhost:6379/0",
+    "ELASTICSEARCH_URL": "http://localhost:9200",
     "BINDING": "0.0.0.0"
   },
   "forwardPorts": [3000],

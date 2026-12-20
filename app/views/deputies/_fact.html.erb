@@ -1,0 +1,9 @@
+<%# One label/value row; renders nothing if the value is blank. Locals: label, value (or a block) %>
+<%# Stacked on small screens so long values (emails, URLs) get the full width; min-w-0 + wrap-anywhere lets them wrap instead of overflowing. %>
+<% value = local_assigns[:value] %>
+<% if value.present? %>
+  <div class="grid grid-cols-1 gap-1 py-3 sm:grid-cols-3 sm:gap-4">
+    <dt class="text-sm text-slate-500"><%= label %></dt>
+    <dd class="min-w-0 text-sm text-slate-900 wrap-anywhere sm:col-span-2"><%= value %></dd>
+  </div>
+<% end %>

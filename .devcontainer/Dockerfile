@@ -21,3 +21,27 @@ RUN pg_ctlcluster 17 main start \
 # Redis runs as the redis user; make sure its data/log dirs exist.
 RUN mkdir -p /var/lib/redis /var/log/redis \
  && chown redis:redis /var/lib/redis /var/log/redis
+
+# Elasticsearch (powers deputy search), also a plain process inside this container.
+# The tarball bundles its own JDK. It refuses to run as root, so it is owned by
+# the vscode user and started by start-services.sh. Single node, security off,
+# listening on localhost only: for development, never expose it.
+ARG ELASTICSEARCH_VERSION=8.19.26
+RUN cd /tmp \
+ && curl -fsSLO "https://artifacts.elastic.co/downloads/elasticsearch/elasticsearch-${ELASTICSEARCH_VERSION}-linux-x86_64.tar.gz" \
+ && curl -fsSLO "https://artifacts.elastic.co/downloads/elasticsearch/elasticsearch-${ELASTICSEARCH_VERSION}-linux-x86_64.tar.gz.sha512" \
+ && sha512sum -c "elasticsearch-${ELASTICSEARCH_VERSION}-linux-x86_64.tar.gz.sha512" \
+ && tar -xzf "elasticsearch-${ELASTICSEARCH_VERSION}-linux-x86_64.tar.gz" -C /opt \
+ && mv "/opt/elasticsearch-${ELASTICSEARCH_VERSION}" /opt/elasticsearch \
+ && rm -f /tmp/elasticsearch-* \
+ && printf '%s\n' \
+      'cluster.name: observatorio-dev' \
+      'discovery.type: single-node' \
+      'network.host: 127.0.0.1' \
+      'http.port: 9200' \
+      'xpack.security.enabled: false' \
+      'xpack.ml.enabled: false' \
+      'ingest.geoip.downloader.enabled: false' \
+    >> /opt/elasticsearch/config/elasticsearch.yml \
+ && printf '%s\n' '-Xms512m' '-Xmx512m' > /opt/elasticsearch/config/jvm.options.d/heap.options \
+ && chown -R vscode:vscode /opt/elasticsearch

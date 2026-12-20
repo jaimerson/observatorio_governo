@@ -21,6 +21,12 @@ module Camara
       )
     end
 
+    # The numeric id at the end of a resource URI
+    # ("https://.../partidos/36899" -> 36899), or nil.
+    def self.id_from_uri(uri)
+      uri.to_s[%r{/(\d+)\z}, 1]&.to_i
+    end
+
     # True if a paginated response links to a further page.
     def self.next_page?(body)
       body.fetch("links", []).any? { |link| link["rel"] == "next" }
@@ -35,6 +41,25 @@ module Camara
     def parties(page: 1, per_page: 100)
       get("/partidos", pagina: page, itens: per_page, ordenarPor: "id")
     end
+
+    # GET /referencias/uf -> all states (not paginated)
+    def states = get("/referencias/uf")
+
+    # GET /legislaturas
+    def legislatures(page: 1, per_page: 100)
+      get("/legislaturas", pagina: page, itens: per_page, ordem: "ASC", ordenarPor: "id")
+    end
+
+    # GET /partidos/{id}
+    def party(id) = get("/partidos/#{Integer(id)}")
+
+    # GET /deputados -> deputies of the current legislature
+    def deputies(page: 1, per_page: 100)
+      get("/deputados", pagina: page, itens: per_page, ordem: "ASC", ordenarPor: "id")
+    end
+
+    # GET /deputados/{id}
+    def deputy(id) = get("/deputados/#{Integer(id)}")
 
     def get(path, params = {})
       wait = @throttle.acquire
