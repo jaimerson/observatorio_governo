@@ -18,7 +18,10 @@ the purpose and the development environment.
    `Camara::Throttle` before each call. Don't use Net::HTTP/other clients directly
    against their API. The client raises `Camara::Throttled` instead of sleeping,
    so only call it from jobs that `include CamaraApi` (handles throttling
-   reschedule with jitter, and retries `Camara::Error` with backoff). The one
+   reschedule with jitter, and retries `Camara::Error` with backoff). The client also
+   consults the shared `Camara::CircuitBreaker`: after a 429, 5xx or network failure it raises
+   `Camara::CircuitOpen` (handled like `Throttled`) while it backs off exponentially, lets one
+   probe through, and alerts Sentry only once failures persist (`CAMARA_ALERT_AFTER`, default 5). The one
    exception is rake tasks, which are not requests: they wrap calls in `Camara::Patiently`.
 4. Jobs must be **idempotent** (upsert by the API's id, `upsert_all ... unique_by`),
    and one job should make **one API call**; enqueue a follow-up job for the next

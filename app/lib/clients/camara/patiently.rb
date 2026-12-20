@@ -2,6 +2,8 @@ module Camara
   # Blocking wrapper for code that is NOT serving a web request or running in a
   # worker (rake tasks, console, scripts): sleeps through Camara::Throttled
   # instead of re-scheduling. Never use it in a controller, view or job.
+  # Camara::CircuitOpen is deliberately not waited out (the cooldown can last many
+  # minutes): the task fails with it, and is safe to rerun later (imports are idempotent).
   module Patiently
     MAX_WAITS = 60
 

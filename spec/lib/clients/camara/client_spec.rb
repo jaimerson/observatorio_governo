@@ -2,7 +2,8 @@ require "rails_helper"
 
 RSpec.describe Camara::Client do
   let(:throttle) { instance_double(Camara::Throttle, acquire: 0) }
-  let(:client) { described_class.new(throttle: throttle, base_url: "https://api.test/v2") }
+  let(:breaker) { instance_double(Camara::CircuitBreaker, allow!: nil, success: nil, failure: 0) }
+  let(:client) { described_class.new(throttle: throttle, breaker: breaker, base_url: "https://api.test/v2") }
   let(:body) { { dados: [ { id: 1, sigla: "AAA", nome: "Aaa", uri: "u" } ], links: [] } }
 
   it "GETs /partidos as JSON with pagination params" do
@@ -36,6 +37,93 @@ RSpec.describe Camara::Client do
 
     stub_request(:get, /api.test/).to_return(status: 200, body: "<html>")
     expect { client.parties }.to raise_error(Camara::Error, /Invalid JSON/)
+  end
+
+  describe "circuit breaker" do
+    it "does not call the API while the circuit is open" do
+      allow(breaker).to receive(:allow!).and_raise(Camara::CircuitOpen.new(12))
+
+      expect { client.parties }.to raise_error(Camara::CircuitOpen) { |e| expect(e.retry_after).to eq(12) }
+      expect(a_request(:any, /api.test/)).not_to have_been_made
+    end
+
+    it "is not consulted when the throttle has no budget" do
+      allow(throttle).to receive(:acquire).and_return(1.0)
+
+      expect { client.parties }.to raise_error(Camara::Throttled)
+      expect(breaker).not_to have_received(:allow!)
+    end
+
+    it "records a success for a 2xx" do
+      stub_request(:get, /api.test/).to_return(status: 200, body: body.to_json)
+
+      client.parties
+
+      expect(breaker).to have_received(:success)
+      expect(breaker).not_to have_received(:failure)
+    end
+
+    it "records a failure for a 5xx" do
+      stub_request(:get, /api.test/).to_return(status: 500)
+
+      expect { client.parties }.to raise_error(Camara::Error)
+
+      expect(breaker).to have_received(:failure).with(reason: "HTTP 500")
+    end
+
+    it "records a failure for a 429, passing on Retry-After" do
+      stub_request(:get, /api.test/).to_return(status: 429, headers: { "Retry-After" => "7" })
+
+      expect { client.parties }.to raise_error(Camara::Throttled)
+
+      expect(breaker).to have_received(:failure).with(reason: "HTTP 429", retry_after: 7.0)
+    end
+
+    it "records a failure for a timeout or a refused connection" do
+      stub_request(:get, /api.test/).to_timeout
+      expect { client.parties }.to raise_error(Camara::Error)
+      expect(breaker).to have_received(:failure).with(reason: /Timeout/)
+
+      stub_request(:get, /api.test/).to_raise(Errno::ECONNREFUSED)
+      expect { client.parties }.to raise_error(Camara::Error)
+      expect(breaker).to have_received(:failure).with(reason: "Errno::ECONNREFUSED")
+    end
+
+    it "treats other client errors as the API being up (our request's fault, not an outage)" do
+      stub_request(:get, /api.test/).to_return(status: 404)
+
+      expect { client.parties }.to raise_error(Camara::Error, /404/)
+
+      expect(breaker).to have_received(:success)
+      expect(breaker).not_to have_received(:failure)
+    end
+
+    # Real breaker on the real Redis, tiny delays: the whole open -> probe -> closed cycle.
+    context "end to end" do
+      let(:redis) { Camara::Throttle.default_redis }
+      let(:key) { "camara:breaker:test:#{SecureRandom.hex(4)}" }
+      let(:breaker) { Camara::CircuitBreaker.new(base_delay: 0.1, max_delay: 0.2, alert_after: 99, key: key, redis: redis) }
+
+      after { redis.del(key) }
+
+      it "stops calling the API after a 503, probes after the backoff, and resumes once a probe succeeds" do
+        stub_request(:get, /api.test/).to_return(status: 503).then.to_return(status: 503).then
+          .to_return(status: 200, body: body.to_json)
+
+        expect { client.parties }.to raise_error(Camara::Error, /503/)
+        expect { client.parties }.to raise_error(Camara::CircuitOpen)
+        expect(a_request(:get, /api.test/)).to have_been_made.once # the second call never left
+
+        sleep 0.15
+        expect { client.parties }.to raise_error(Camara::Error, /503/) # the probe fails: longer cooldown
+        expect { client.parties }.to raise_error(Camara::CircuitOpen)
+
+        sleep 0.25
+        expect(client.parties["dados"]).to be_present # the probe succeeds: closed again
+        expect(client.parties["dados"]).to be_present # and requests flow normally
+        expect(a_request(:get, /api.test/)).to have_been_made.times(4)
+      end
+    end
   end
 
   describe ".next_page?" do

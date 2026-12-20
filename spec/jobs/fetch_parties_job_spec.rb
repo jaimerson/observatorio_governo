@@ -45,6 +45,13 @@ RSpec.describe FetchPartiesJob do
     expect(Party.count).to eq(0)
   end
 
+  it "waits out an open circuit breaker, without raising or using up retry attempts" do
+    allow(client).to receive(:parties).and_raise(Camara::CircuitOpen.new(120.0))
+
+    expect { described_class.perform_now }.to have_enqueued_job(described_class).at(a_value_between(120.seconds.from_now - 1, 123.seconds.from_now))
+    expect(Party.count).to eq(0)
+  end
+
   it "hands over to the deputies fetch after the last page" do
     allow(client).to receive(:parties).and_return(page([ item(1, "AAA") ]))
 
