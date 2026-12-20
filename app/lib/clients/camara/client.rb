@@ -8,6 +8,11 @@ module Camara
   # Every request first takes a slot from the shared Throttle. If there is none,
   # Camara::Throttled is raised immediately -- this client never sleeps -- so it
   # must only be called from background jobs, which handle the retry.
+  #
+  # It then asks the shared CircuitBreaker. After an HTTP 429, a 5xx or a network
+  # failure the breaker opens and further calls raise Camara::CircuitOpen (again
+  # without sleeping or touching the API) until its exponential backoff ends; the
+  # next call then probes, and one success resumes normal operation.
   class Client
     BASE_URL = ENV.fetch("CAMARA_API_URL", "https://dadosabertos.camara.leg.br/api/v2").freeze
     OPEN_TIMEOUT = 5
@@ -32,8 +37,17 @@ module Camara
       body.fetch("links", []).any? { |link| link["rel"] == "next" }
     end
 
-    def initialize(throttle: self.class.default_throttle, base_url: BASE_URL)
+    def self.default_breaker
+      @default_breaker ||= CircuitBreaker.new(
+        base_delay: ENV.fetch("CAMARA_BREAKER_BASE_DELAY", 30).to_f,
+        max_delay: ENV.fetch("CAMARA_BREAKER_MAX_DELAY", 900).to_f,
+        alert_after: ENV.fetch("CAMARA_ALERT_AFTER", 5).to_i
+      )
+    end
+
+    def initialize(throttle: self.class.default_throttle, breaker: self.class.default_breaker, base_url: BASE_URL)
       @throttle = throttle
+      @breaker = breaker
       @base_url = base_url
     end
 
@@ -65,6 +79,7 @@ module Camara
       wait = @throttle.acquire
       raise Throttled.new(wait) if wait.positive?
 
+      @breaker.allow!
       uri = URI("#{@base_url}#{path}")
       uri.query = URI.encode_www_form(params) unless params.empty?
       handle(perform(uri))
@@ -77,14 +92,28 @@ module Camara
       Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == "https",
                       open_timeout: OPEN_TIMEOUT, read_timeout: READ_TIMEOUT) { |http| http.request(request) }
     rescue Timeout::Error, SystemCallError, SocketError, IOError, OpenSSL::SSL::SSLError => e
+      @breaker.failure(reason: e.class.name)
       raise Error, "#{e.class}: #{e.message}"
     end
 
+    # Reports the outcome to the breaker: 429, 5xx (and network errors, in #perform)
+    # are outages; any other answer, even a 404, shows the API is up.
     def handle(response)
-      case response.code.to_i
-      when 200..299 then JSON.parse(response.body)
-      when 429 then raise Throttled.new(response["Retry-After"]&.to_f || DEFAULT_RETRY_AFTER)
-      else raise Error, "HTTP #{response.code} from #{response.uri}"
+      code = response.code.to_i
+      case code
+      when 200..299
+        @breaker.success
+        JSON.parse(response.body)
+      when 429
+        retry_after = response["Retry-After"]&.to_f || DEFAULT_RETRY_AFTER
+        @breaker.failure(reason: "HTTP 429", retry_after: retry_after)
+        raise Throttled.new(retry_after)
+      when 500..599
+        @breaker.failure(reason: "HTTP #{code}")
+        raise Error, "HTTP #{code} from #{response.uri}"
+      else
+        @breaker.success
+        raise Error, "HTTP #{code} from #{response.uri}"
       end
     rescue JSON::ParserError => e
       raise Error, "Invalid JSON: #{e.message}"

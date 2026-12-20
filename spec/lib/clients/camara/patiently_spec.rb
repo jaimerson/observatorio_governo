@@ -23,6 +23,11 @@ RSpec.describe Camara::Patiently do
     expect { described_class.call { raise Camara::Throttled.new(0.1) } }.to raise_error(Camara::Throttled)
   end
 
+  it "fails fast instead of sleeping through an open circuit breaker" do
+    expect { described_class.call { raise Camara::CircuitOpen.new(300) } }.to raise_error(Camara::CircuitOpen)
+    expect(described_class).not_to have_received(:sleep)
+  end
+
   it "does not swallow other errors" do
     expect { described_class.call { raise Camara::Error, "boom" } }.to raise_error(Camara::Error)
   end
