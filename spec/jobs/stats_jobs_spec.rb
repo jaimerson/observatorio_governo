@@ -96,6 +96,11 @@ RSpec.describe "Statistics fetch jobs" do
       expect(old.reload.status_requested_at).to be_nil
     end
 
+    it "can itself be queued, as the cron entry does (perform_later)" do
+      expect { described_class.perform_later }.to have_enqueued_job(described_class)
+      expect { perform_enqueued_jobs(only: described_class) }.not_to raise_error
+    end
+
     it "staggers the jobs just under the throttle's rate" do
       3.times { create(:deputy) }
       described_class.perform_now

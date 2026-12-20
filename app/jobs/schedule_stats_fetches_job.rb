@@ -19,25 +19,25 @@ class ScheduleStatsFetchesJob < ApplicationJob
 
     deputies = Deputy.needing_history.order(:id).limit(HISTORY_BATCH).to_a
     Deputy.where(id: deputies).update_all(history_requested_at: Time.current)
-    deputies.each { |deputy| enqueue(FetchDeputyHistoryJob, deputy.external_id) }
+    deputies.each { |deputy| queue_fetch(FetchDeputyHistoryJob, deputy.external_id) }
 
     deputies = Deputy.needing_propositions.order(:id).limit(PROPOSITIONS_BATCH).to_a
     Deputy.where(id: deputies).update_all(propositions_requested_at: Time.current)
-    deputies.each { |deputy| enqueue(FetchDeputyPropositionsJob, deputy.external_id) }
+    deputies.each { |deputy| queue_fetch(FetchDeputyPropositionsJob, deputy.external_id) }
 
     propositions = Proposition.needing_status.limit(batch).to_a
     Proposition.claim(propositions)
-    propositions.each { |proposition| enqueue(FetchPropositionStatusJob, proposition.external_id) }
+    propositions.each { |proposition| queue_fetch(FetchPropositionStatusJob, proposition.external_id) }
 
     ExpensePlan.call(limit: batch).each do |item|
       ExpenseMonth.claim(item.deputy, item.year, item.month)
-      enqueue(FetchExpensesJob, item.deputy.external_id, item.year, item.month)
+      queue_fetch(FetchExpensesJob, item.deputy.external_id, item.year, item.month)
     end
   end
 
   private
 
-  def enqueue(job, *arguments)
+  def queue_fetch(job, *arguments)
     job.set(wait: (@queued * @step).seconds).perform_later(*arguments)
     @queued += 1
   end
