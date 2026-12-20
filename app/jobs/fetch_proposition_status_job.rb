@@ -1,10 +1,12 @@
-# GET /proposicoes/{id}: where one bill stands (the list endpoint doesn't say).
+# GET /proposicoes/{id}: where one bill stands, and a link to its full text (the list has neither).
 class FetchPropositionStatusJob < ApplicationJob
   include CamaraApi
+  include StatsChained
 
   queue_as :default
 
-  def perform(external_id)
+  def perform(external_id, chain_deputy: nil)
     PropositionImporter.status(Proposition.find_by!(external_id: external_id), camara.proposition(external_id))
+    continue_chain(chain_deputy)
   end
 end

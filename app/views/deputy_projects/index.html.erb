@@ -1,0 +1,60 @@
+<% title = t(".title.#{@approved_only ? 'approved' : 'proposed'}") %>
+<% content_for :title, "#{title} · #{@deputy.name}" %>
+
+<div class="mx-auto max-w-4xl px-4 py-8">
+  <%= link_to deputy_path(@deputy), class: "inline-flex items-center gap-1 text-sm font-medium text-slate-600 hover:text-slate-900" do %>
+    <span aria-hidden="true">←</span> <%= @deputy.name %>
+  <% end %>
+
+  <h1 class="mt-4 text-3xl font-semibold tracking-tight text-slate-900"><%= title %></h1>
+  <p class="mt-2 text-slate-600">
+    <%= @all_time ? t(".scope.all") : t(".scope.legislature", number: @legislature&.external_id) %>
+    · <%= t(".count", count: @bills.total) %>
+  </p>
+
+  <nav class="mt-4 flex flex-wrap gap-2 text-sm" aria-label="<%= t(".filters") %>">
+    <% pill = ->(active) { "rounded-full px-3 py-1 font-medium ring-1 ring-inset #{active ? 'bg-emerald-700 text-white ring-emerald-700' : 'bg-white text-slate-700 ring-slate-300 hover:bg-slate-50'}" } %>
+    <%= link_to t(".filter.proposed"), deputy_projects_path(@deputy, periodo: (@all_time ? "todos" : nil)), class: pill.(!@approved_only), aria: { current: (!@approved_only).to_s } %>
+    <%= link_to t(".filter.approved"), deputy_projects_path(@deputy, filtro: "aprovados", periodo: (@all_time ? "todos" : nil)), class: pill.(@approved_only), aria: { current: @approved_only.to_s } %>
+    <span class="mx-1 text-slate-300" aria-hidden="true">|</span>
+    <%= link_to t(".scope.legislature_short"), deputy_projects_path(@deputy, filtro: (@approved_only ? "aprovados" : nil)), class: pill.(!@all_time) %>
+    <%= link_to t(".scope.all_short"), deputy_projects_path(@deputy, filtro: (@approved_only ? "aprovados" : nil), periodo: "todos"), class: pill.(@all_time) %>
+  </nav>
+
+  <% if @unchecked.positive? %>
+    <p class="mt-4 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900 ring-1 ring-inset ring-amber-200" role="status">
+      <%= t(".unchecked", count: @unchecked) %>
+    </p>
+  <% end %>
+
+  <% if @bills.records.any? %>
+    <ul class="mt-6 space-y-3">
+      <% @bills.records.each do |bill| %>
+        <li class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+          <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 class="font-semibold text-slate-900"><%= [ bill.type_code, [ bill.number, bill.year ].compact.join("/") ].compact_blank.join(" ") %></h2>
+            <% if bill.presented_on %>
+              <time class="text-sm text-slate-500" datetime="<%= bill.presented_on.iso8601 %>"><%= l(bill.presented_on, format: :long) %></time>
+            <% end %>
+          </div>
+          <% if bill.summary.present? %><p class="mt-2 text-sm text-slate-700"><%= bill.summary %></p><% end %>
+          <p class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+            <% if bill.status_fetched_at %>
+              <span class="rounded-md px-2 py-0.5 font-medium ring-1 ring-inset <%= bill.status_code == Proposition::BECAME_LAW ? 'bg-emerald-50 text-emerald-800 ring-emerald-200' : 'bg-slate-50 text-slate-700 ring-slate-200' %>">
+                <%= bill.status_description.presence || t(".status_unknown") %>
+              </span>
+            <% else %>
+              <span class="text-slate-500"><%= t(".status_pending") %></span>
+            <% end %>
+            <%= external_link(bill.full_text_url, t(".full_text"), class: "font-medium text-emerald-700 hover:underline") %>
+          </p>
+        </li>
+      <% end %>
+    </ul>
+    <%= render "shared/pager", page: @bills, params: request.query_parameters.symbolize_keys.except(:pagina) %>
+  <% else %>
+    <p class="mt-8 rounded-xl border border-dashed border-slate-300 bg-white p-6 text-slate-600"><%= t(".none") %></p>
+  <% end %>
+
+  <p class="mt-8 text-xs text-slate-400"><%= t(".source") %></p>
+</div>

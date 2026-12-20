@@ -36,7 +36,7 @@ RSpec.describe "Deputy statistics", type: :request do
 
   it "doesn't expose anything about suppliers or documents" do
     create(:office_period, deputy: deputy, started_on: Date.new(2023, 2, 1))
-    create(:expense_month, deputy: deputy, year: 2026, month: 12, pages: { "1" => { "cents" => 1, "items" => 1 } })
+    create(:expense_month, deputy: deputy, year: 2026, month: 12)
 
     get deputy_path(deputy)
 

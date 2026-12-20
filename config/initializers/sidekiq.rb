@@ -11,11 +11,11 @@ Rails.application.config.x.sidekiq_schedule = {
     "queue" => "default",
     "active_job" => true
   },
-  # Statistics (office periods, bills, spending) trickle in a slice at a time instead of
-  # joining the daily chain: the history is far too big for one run. See ScheduleStatsFetchesJob.
-  "schedule_stats_fetches" => {
+  # The statistics of the current legislature are part of the daily chain (FetchCurrentStatsJob).
+  # Their history is far too big for one run, so it trickles in a slice at a time instead.
+  "schedule_stats_backfill" => {
     "cron" => "*/10 * * * *",
-    "class" => "ScheduleStatsFetchesJob",
+    "class" => "ScheduleStatsBackfillJob",
     "queue" => "default",
     "active_job" => true
   }

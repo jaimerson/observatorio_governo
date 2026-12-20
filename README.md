@@ -95,11 +95,8 @@ bundle exec rails fetch:parties
 bundle exec rails fetch:deputies       # needs states, legislatures and parties first
 bundle exec rails fetch:party_details  # party leaders
 bundle exec rails fetch:deputy_details # FORCE=1 refetches everyone, not just stale ones
-bundle exec rails fetch:stats          # the statistics sources below (very slow; LIMIT=n for a slice)
-bundle exec rails fetch:deputy_histories    # when each deputy was in office
-bundle exec rails fetch:propositions        # the bills each deputy authored
-bundle exec rails fetch:proposition_statuses  # where each bill stands (one call per bill), LIMIT=n
-bundle exec rails fetch:expenses            # monthly quota spending, newest month first, LIMIT=n
+bundle exec rails fetch:stats          # statistics of the current legislature, all deputies (also part of fetch:all)
+bundle exec rails fetch:stats_history  # a slice of the older history; LIMIT=n (default 100)
 bundle exec rails searchkick:reindex CLASS=Deputy   # rebuild the search index
 ```
 
@@ -111,17 +108,26 @@ deputies not refreshed in a week (spread out to match the throttle). Everything 
 an idempotent upsert keyed by the API's own id (`external_id`), so it is safe to
 re-run, and the search index is updated asynchronously as records change.
 
-**Statistics** (years in office, spending, bills proposed and approved) have far more
-history than one run can fetch, so they are not part of the daily chain. Instead
-`ScheduleStatsFetchesJob` runs every 10 minutes and queues a small slice, newest first:
-office periods (`/deputados/{id}/historico`), authored bills (`/proposicoes`), each bill's
-status (`/proposicoes/{id}`; the list can't be filtered by status) and monthly spending
-(`/deputados/{id}/despesas`, only the monthly totals are stored). The current legislature
-fills in within a day or two; older history trickles in over weeks. `STATS_BATCH` (default 60)
-sets how many bills and months are queued per run. Until a figure is complete the page marks
-it "Parcial" and says how much is in. Spending is `valorDocumento - valorGlosa`: the API's
-`valorLiquido` has the sign flipped. "Approved" means the bill became law or another norm
-("Transformado em Norma Jurídica"). Recent months are refreshed weekly.
+**Statistics** (years in office, spending, bills proposed and approved) come in two parts:
+
+- **The current legislature, for every deputy,** is part of the daily chain (and of `fetch:all`).
+  `StatsChain` goes deputy by deputy, one job in flight at a time, each job making one API
+  call and then asking for the next step, which it works out from what is already stored: the
+  deputy's office periods (`/deputados/{id}/historico`), their authored bills (`/proposicoes`),
+  the status and full-text link of each bill of this legislature (`/proposicoes/{id}`; the list
+  can't be filtered by status) and spending month by month (`/deputados/{id}/despesas`). The
+  first run takes hours; after that only what changed is fetched, and recent months are
+  refreshed weekly.
+- **The history before it** (older bills' statuses, spending back to 2009) is far too big to do
+  in one go, so `ScheduleStatsBackfillJob` runs every 10 minutes and queues a small slice,
+  newest first. `STATS_BATCH` (default 60) sets how many bills and months per run.
+
+Every spending line is stored (type, supplier name, date, amount, link to the document) so the
+numbers can be listed: click a figure on a deputy's page for the bills (with a link to each
+one's full text on camara.leg.br) or the documents behind the spending. Supplier CNPJ/CPF
+numbers are not kept. Until a figure is complete the page marks it "Parcial" and says how much
+is in. Spending is `valorDocumento - valorGlosa`: the API's `valorLiquido` has the sign flipped.
+"Approved" means the bill became law or another norm ("Transformado em Norma Jurídica").
 
 ## Stack and setup
 

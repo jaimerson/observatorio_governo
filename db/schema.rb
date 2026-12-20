@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_21_100300) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_110200) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -45,9 +45,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_100300) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "cpf", limit: 11
-    t.datetime "history_requested_at"
     t.datetime "history_fetched_at"
-    t.datetime "propositions_requested_at"
     t.datetime "propositions_fetched_at"
     t.index ["birth_state_id"], name: "index_deputies_on_birth_state_id"
     t.index ["cpf"], name: "index_deputies_on_cpf"
@@ -65,13 +63,27 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_100300) do
     t.integer "month", limit: 2, null: false
     t.bigint "total_cents", default: 0, null: false
     t.integer "items_count", default: 0, null: false
-    t.jsonb "pages", default: {}, null: false
     t.datetime "requested_at"
     t.datetime "fetched_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["deputy_id", "year", "month"], name: "index_expense_months_on_deputy_id_and_year_and_month", unique: true
     t.index ["deputy_id"], name: "index_expense_months_on_deputy_id"
+  end
+
+  create_table "expenses", force: :cascade do |t|
+    t.bigint "expense_month_id", null: false
+    t.integer "page", limit: 2, null: false
+    t.string "kind"
+    t.string "supplier_name"
+    t.date "issued_on"
+    t.bigint "document_cents", default: 0, null: false
+    t.bigint "disallowed_cents", default: 0, null: false
+    t.string "document_url"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["expense_month_id", "page"], name: "index_expenses_on_expense_month_id_and_page"
+    t.index ["expense_month_id"], name: "index_expenses_on_expense_month_id"
   end
 
   create_table "legislatures", force: :cascade do |t|
@@ -127,6 +139,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_100300) do
     t.datetime "status_fetched_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "full_text_url"
     t.index ["external_id"], name: "index_propositions_on_external_id", unique: true
     t.index ["presented_on"], name: "index_propositions_on_presented_on"
     t.index ["status_code"], name: "index_propositions_on_status_code"
@@ -147,6 +160,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_100300) do
   add_foreign_key "deputies", "states", column: "birth_state_id", on_delete: :nullify
   add_foreign_key "deputies", "states", on_delete: :nullify
   add_foreign_key "expense_months", "deputies"
+  add_foreign_key "expenses", "expense_months"
   add_foreign_key "office_periods", "deputies"
   add_foreign_key "parties", "deputies", column: "leader_id", on_delete: :nullify
   add_foreign_key "proposition_authorships", "deputies"

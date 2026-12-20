@@ -103,6 +103,7 @@ pt-BR:
       soon: Em breve
       stats:
         title: Atuação
+        see_details: Ver detalhes
         partial: Parcial
         partial_months: "Parcial: %{done} de %{expected} meses já carregados."
         method: "Gastos: soma dos valores dos documentos da cota parlamentar menos as glosas. Aprovados: projetos de lei, de lei complementar, propostas de emenda à Constituição, decretos legislativos e resoluções que viraram norma jurídica. Autoria inclui coautoria. Os dados vêm da Câmara dos Deputados e o histórico é carregado aos poucos, por isso alguns números aparecem como parciais."
@@ -145,6 +146,51 @@ pt-BR:
       votes:
         title: Votações
         hint: Linha do tempo de votos, como “votou Sim em ‘título do projeto’”.
+
+  deputy_projects:
+    index:
+      title:
+        proposed: Projetos propostos
+        approved: Projetos aprovados
+      count:
+        one: "%{count} projeto"
+        other: "%{count} projetos"
+      scope:
+        legislature: "Na %{number}ª legislatura"
+        all: Em todos os mandatos
+        legislature_short: Legislatura atual
+        all_short: Todos os mandatos
+      filters: Filtros
+      filter:
+        proposed: Todos os projetos
+        approved: Só os aprovados
+      unchecked:
+        one: "A situação de %{count} projeto ainda não foi conferida; a lista pode estar incompleta."
+        other: "A situação de %{count} projetos ainda não foi conferida; a lista pode estar incompleta."
+      status_pending: Situação ainda não conferida
+      status_unknown: Situação não informada
+      full_text: Ver inteiro teor na Câmara
+      none: Nenhum projeto encontrado.
+      source: "Projetos de lei, de lei complementar, propostas de emenda à Constituição, decretos legislativos e resoluções de autoria ou coautoria do deputado. Aprovado significa que virou lei ou outra norma jurídica. Fonte: Dados Abertos da Câmara dos Deputados."
+  deputy_expenses:
+    index:
+      title: Gastos da cota parlamentar
+      intro: "Documentos fiscais apresentados pelo deputado para ser reembolsado com a cota parlamentar, mês a mês. O valor de cada linha é o do documento menos o que a Câmara glosou (não aceitou)."
+      months: Meses
+      month_title: "%{month} de %{year}"
+      documents:
+        one: "%{count} documento"
+        other: "%{count} documentos"
+      columns:
+        date: Data
+        kind: Tipo de despesa
+        supplier: Fornecedor
+        amount: Valor
+        document: Documento
+      disallowed: "glosa: %{amount}"
+      open_document: Ver documento
+      none: Os gastos deste deputado ainda estão sendo carregados.
+      source: "Fonte: Dados Abertos da Câmara dos Deputados. Os meses aparecem à medida que são carregados."
 
   errors_page:
     not_found: Página não encontrada

@@ -21,6 +21,7 @@ class PropositionImporter
     proposition.update!(
       status_code: status["codSituacao"],
       status_description: status["descricaoSituacao"],
+      full_text_url: HttpUrl.sanitize(body.dig("dados", "urlInteiroTeor")),
       status_fetched_at: Time.current
     )
   end

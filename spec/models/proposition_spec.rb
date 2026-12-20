@@ -2,6 +2,12 @@ require "rails_helper"
 
 RSpec.describe Proposition do
   describe ".needing_status" do
+    it "has a version for the chain that ignores claims (status_stale)" do
+      bill = create(:proposition, status_requested_at: 1.minute.ago)
+      expect(described_class.needing_status).to be_empty
+      expect(described_class.status_stale).to eq([ bill ])
+    end
+
     it "wants bills never checked, newest first" do
       old = create(:proposition, presented_on: Date.new(2021, 1, 1))
       new = create(:proposition, presented_on: Date.new(2026, 1, 1))

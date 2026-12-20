@@ -6,9 +6,15 @@
       <span class="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800 ring-1 ring-inset ring-amber-200"><%= t("deputies.show.stats.partial") %></span>
     <% end %>
   </div>
-  <p class="mt-3 text-3xl font-semibold tracking-tight text-slate-900"><%= card.value %></p>
+  <p class="mt-3 text-3xl font-semibold tracking-tight text-slate-900">
+    <%= link_to card.value, card.path, class: "hover:text-emerald-700 hover:underline", title: t("deputies.show.stats.see_details") if card.path %>
+    <%= card.value unless card.path %>
+  </p>
   <p class="mt-2 text-sm text-slate-600"><%= card.caption %></p>
   <% card.notes.each do |note| %>
     <p class="mt-1 text-xs text-slate-500"><%= note %></p>
+  <% end %>
+  <% if card.path %>
+    <p class="mt-3 text-sm"><%= link_to t("deputies.show.stats.see_details"), card.path, class: "font-medium text-emerald-700 hover:underline" %></p>
   <% end %>
 </div>

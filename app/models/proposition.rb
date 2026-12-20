@@ -19,16 +19,19 @@ class Proposition < ApplicationRecord
   scope :became_law, -> { where(status_code: BECAME_LAW) }
   scope :presented_between, ->(range) { where(presented_on: range) }
 
-  # Bills whose status is unknown, or that haven't become law and are recent enough to still
-  # change, and that no queued job is already fetching. Newest first, so the current
-  # legislature is checked before older ones.
-  def self.needing_status
-    projects.where(<<~SQL.squish, law: BECAME_LAW, stale: STATUS_REFRESH_AFTER.ago, window: RECHECK_WINDOW.ago.to_date, claimed: 1.hour.ago)
-      (status_fetched_at IS NULL
-        OR (status_code IS DISTINCT FROM :law AND status_fetched_at < :stale AND presented_on >= :window))
-      AND (status_requested_at IS NULL OR status_requested_at < :claimed)
+  # Bills whose status is unknown, or that haven't become law and are recent enough to still change.
+  def self.status_stale
+    projects.where(<<~SQL.squish, law: BECAME_LAW, stale: STATUS_REFRESH_AFTER.ago, window: RECHECK_WINDOW.ago.to_date)
+      status_fetched_at IS NULL
+        OR (status_code IS DISTINCT FROM :law AND status_fetched_at < :stale AND presented_on >= :window)
     SQL
-      .order(presented_on: :desc, id: :desc)
+  end
+
+  # The same, minus bills a backfill job is already fetching. Newest first, so recent
+  # bills are checked before older ones.
+  def self.needing_status
+    status_stale.where("status_requested_at IS NULL OR status_requested_at < ?", 1.hour.ago)
+                .order(presented_on: :desc, id: :desc)
   end
 
   def self.claim(propositions) = where(id: propositions.map(&:id)).update_all(status_requested_at: Time.current)

@@ -45,22 +45,12 @@ class Deputy < ApplicationRecord
     where(external_id: external_ids).reindex(mode: :async)
   end
 
+  REFRESH_AFTER = 7.days
+
   # Details are refreshed weekly; the list is refreshed daily.
   def self.needing_details(older_than: 7.days)
     where(details_fetched_at: nil).or(where(details_fetched_at: ...older_than.ago))
   end
-
-  # Stats sources are refreshed weekly. `*_requested_at` keeps the scheduler from queueing the
-  # same deputy again while its job is still in flight (an hour is plenty).
-  def self.needing_history = needing_refresh(:history)
-  def self.needing_propositions = needing_refresh(:propositions)
-
-  def self.needing_refresh(source, older_than: 7.days)
-    fetched = arel_table[:"#{source}_fetched_at"]
-    requested = arel_table[:"#{source}_requested_at"]
-    where(fetched.eq(nil).or(fetched.lt(older_than.ago))).where(requested.eq(nil).or(requested.lt(1.hour.ago)))
-  end
-  private_class_method :needing_refresh
 
   # --- Presentation / search ------------------------------------------------
 

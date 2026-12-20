@@ -42,5 +42,14 @@ RSpec.describe PropositionImporter do
       expect(bill.reload).to have_attributes(status_code: 1140, status_description: "Transformado em Norma Jurídica")
       expect(bill.status_fetched_at).to be_present
     end
+
+    it "keeps the link to the full text on the Câmara site, only if it is http(s)" do
+      bill = create(:proposition)
+      described_class.status(bill, "dados" => { "urlInteiroTeor" => "https://www.camara.leg.br/x?codteor=1", "statusProposicao" => {} })
+      expect(bill.reload.full_text_url).to eq("https://www.camara.leg.br/x?codteor=1")
+
+      described_class.status(bill, "dados" => { "urlInteiroTeor" => "javascript:alert(1)", "statusProposicao" => {} })
+      expect(bill.reload.full_text_url).to be_nil
+    end
   end
 end

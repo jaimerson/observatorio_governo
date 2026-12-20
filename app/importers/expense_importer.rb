@@ -1,11 +1,13 @@
-# Sums one page of GET /deputados/{id}/despesas (one deputy, one month) into an ExpenseMonth.
+# Stores one page of GET /deputados/{id}/despesas (one deputy, one month) as Expense lines and
+# keeps the ExpenseMonth's totals up to date.
 #
-# The amount of an item is valorDocumento - valorGlosa (the document's value minus what was
+# An item's amount is valorDocumento - valorGlosa (the document's value minus what was
 # disallowed). valorLiquido is not used: in the data the API serves it is the document's value
-# with the sign flipped. Nothing about suppliers or documents is stored.
+# with the sign flipped. Supplier names are kept (they are published with each document, and
+# are what makes the list meaningful); supplier CNPJ/CPF numbers are not.
 class ExpenseImporter
-  # Idempotent: a page is stored under its number, so repeating it doesn't double count. When
-  # the last page arrives the month is marked fetched and pages beyond it (left from an
+  # Idempotent: the lines have no id of their own, so a page of a month is replaced as a whole.
+  # The month is marked fetched when its last page arrives, and pages beyond it (left from an
   # earlier, longer fetch) are dropped. Returns the ExpenseMonth.
   def self.page(deputy, year, month, page, body)
     items = body.fetch("dados")
@@ -13,22 +15,38 @@ class ExpenseImporter
 
     ExpenseMonth.transaction do
       expense_month = ExpenseMonth.lock.create_or_find_by!(deputy: deputy, year: year, month: month)
-      pages = expense_month.pages.merge(page.to_s => { "cents" => items.sum { |item| cents(item) }, "items" => items.size })
-      pages = pages.select { |number, _| number.to_i <= page } if last
+      expense_month.expenses.where(page: page).delete_all
+      expense_month.expenses.where("page > ?", page).delete_all if last
+      rows = items.map { |item| attributes_from_api(item).merge(expense_month_id: expense_month.id, page: page) }
+      Expense.insert_all(rows) if rows.any?
 
-      attributes = {
-        pages: pages,
-        total_cents: pages.values.sum { |entry| entry["cents"] },
-        items_count: pages.values.sum { |entry| entry["items"] }
-      }
+      total, count = expense_month.expenses.pick(Arel.sql("COALESCE(SUM(document_cents - disallowed_cents), 0)"), Arel.sql("COUNT(*)"))
+      attributes = { total_cents: total, items_count: count }
       attributes[:fetched_at] = Time.current if last
       expense_month.update!(attributes)
       expense_month
     end
   end
 
-  # Cents of Real, from the API's decimal numbers (exact, no float rounding).
-  def self.cents(item)
-    ((BigDecimal(item["valorDocumento"].to_s) - BigDecimal(item["valorGlosa"].to_s)) * 100).round.to_i
+  # Maps one item of the API response to our columns.
+  def self.attributes_from_api(item)
+    {
+      kind: item["tipoDespesa"],
+      supplier_name: item["nomeFornecedor"],
+      issued_on: parse_date(item["dataDocumento"]),
+      document_cents: cents(item["valorDocumento"]),
+      disallowed_cents: cents(item["valorGlosa"]),
+      document_url: HttpUrl.sanitize(item["urlDocumento"])
+    }
   end
+
+  # Cents of Real, from the API's decimal numbers (exact, no float rounding).
+  def self.cents(value) = (BigDecimal(value.to_s.presence || "0") * 100).round.to_i
+
+  def self.parse_date(value)
+    Date.iso8601(value.to_s[0, 10])
+  rescue Date::Error
+    nil
+  end
+  private_class_method :parse_date
 end

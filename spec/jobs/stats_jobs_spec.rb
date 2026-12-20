@@ -26,7 +26,7 @@ RSpec.describe "Statistics fetch jobs" do
     it "stores a page and queues the next while there is one" do
       allow(client).to receive(:deputy_propositions).with(deputy.external_id, page: 1).and_return("dados" => [ item ], "links" => next_page)
 
-      expect { described_class.perform_now(deputy.external_id) }.to have_enqueued_job(described_class).with(deputy.external_id, 2)
+      expect { described_class.perform_now(deputy.external_id) }.to have_enqueued_job(described_class).with(deputy.external_id, 2, chain_deputy: nil)
       expect(deputy.reload.propositions_fetched_at).to be_nil
     end
 
@@ -54,26 +54,63 @@ RSpec.describe "Statistics fetch jobs" do
       allow(client).to receive(:deputy_expenses).with(deputy.external_id, year: 2026, month: 5, page: 1)
         .and_return("dados" => [ { "valorDocumento" => 10.0, "valorGlosa" => 0.0 } ], "links" => next_page)
 
-      expect { described_class.perform_now(deputy.external_id, 2026, 5) }.to have_enqueued_job(described_class).with(deputy.external_id, 2026, 5, 2)
+      expect { described_class.perform_now(deputy.external_id, 2026, 5) }.to have_enqueued_job(described_class).with(deputy.external_id, 2026, 5, 2, chain_deputy: nil)
       expect(ExpenseMonth.find_by!(deputy: deputy, year: 2026, month: 5).total_cents).to eq(1000)
     end
   end
 
-  describe ScheduleStatsFetchesJob do
+  describe "as steps of the chain" do
+    let!(:legislature) { create(:legislature, starts_on: Date.new(2023, 2, 1), ends_on: Date.new(2027, 1, 31)) }
+
+    it "queue the next step, worked out from what is stored" do
+      allow(client).to receive(:deputy_history).and_return("dados" => [ { "dataHora" => "2023-02-01T12:05", "situacao" => "Exercício" } ])
+
+      expect { FetchDeputyHistoryJob.perform_now(deputy.external_id, chain_deputy: deputy.external_id) }
+        .to have_enqueued_job(FetchDeputyPropositionsJob).with(deputy.external_id, chain_deputy: deputy.external_id)
+    end
+
+    it "keep paging a list before moving on" do
+      allow(client).to receive(:deputy_propositions).and_return("dados" => [], "links" => next_page)
+
+      expect { FetchDeputyPropositionsJob.perform_now(deputy.external_id, chain_deputy: deputy.external_id) }
+        .to have_enqueued_job(FetchDeputyPropositionsJob).with(deputy.external_id, 2, chain_deputy: deputy.external_id)
+    end
+
+    it "know which deputy's chain they belong to, so a failure can move on to the next deputy" do
+      job = FetchDeputyHistoryJob.new(deputy.external_id, chain_deputy: deputy.external_id)
+      expect(job.chained_deputy).to eq(deputy)
+      expect(FetchDeputyHistoryJob.new(deputy.external_id).chained_deputy).to be_nil
+    end
+
+    it "do nothing more when run on their own (the backfill, the console)" do
+      allow(client).to receive(:deputy_history).and_return("dados" => [])
+
+      expect { FetchDeputyHistoryJob.perform_now(deputy.external_id) }.not_to have_enqueued_job
+    end
+  end
+
+  describe ScheduleStatsBackfillJob do
     def queued = enqueued_jobs.map { |j| j["job_class"] }.tally
 
-    it "queues a slice of every source without calling the API itself" do
-      create(:office_period, deputy: deputy, started_on: Date.current.beginning_of_month)
-      create(:proposition, status_fetched_at: nil)
+    let!(:legislature) { create(:legislature, starts_on: Date.new(2023, 2, 1), ends_on: Date.new(2027, 1, 31)) }
+
+    it "queues older bills and months before this legislature, and leaves the current one to the chain" do
+      create(:office_period, deputy: deputy, started_on: Date.new(2020, 1, 1))
+      old = create(:proposition, presented_on: Date.new(2021, 5, 1))
+      create(:proposition, presented_on: Date.new(2025, 5, 1))
 
       described_class.perform_now
 
-      expect(queued).to include("FetchDeputyHistoryJob" => 1, "FetchDeputyPropositionsJob" => 1, "FetchPropositionStatusJob" => 1, "FetchExpensesJob" => 1)
+      statuses = enqueued_jobs.select { |j| j["job_class"] == "FetchPropositionStatusJob" }
+      expect(statuses.map { |j| j["arguments"].first }).to eq([ old.external_id ])
+      months = enqueued_jobs.select { |j| j["job_class"] == "FetchExpensesJob" }.map { |j| j["arguments"].first(3) }
+      expect(months.size).to eq(37) # Jan 2020 .. Jan 2023
+      expect(months.first).to eq([ deputy.external_id, 2023, 1 ])
     end
 
     it "marks what it queued, so the next run doesn't queue it again" do
-      create(:office_period, deputy: deputy, started_on: Date.current.beginning_of_month)
-      create(:proposition)
+      create(:office_period, deputy: deputy, started_on: Date.new(2022, 12, 1))
+      create(:proposition, presented_on: Date.new(2021, 5, 1))
 
       described_class.perform_now
       clear_enqueued_jobs
@@ -82,36 +119,35 @@ RSpec.describe "Statistics fetch jobs" do
       expect(queued).to be_empty
     end
 
-    it "limits statuses and spending to STATS_BATCH, newest bills first" do
-      create(:office_period, deputy: deputy, started_on: Date.new(2026, 1, 1))
-      old = create(:proposition, presented_on: Date.new(2020, 1, 1))
-      recent = create(:proposition, presented_on: Date.new(2026, 1, 1))
-      stub_const("ENV", ENV.to_h.merge("STATS_BATCH" => "1"))
-
-      described_class.perform_now
-
-      expect(queued["FetchExpensesJob"]).to eq(1)
-      statuses = enqueued_jobs.select { |j| j["job_class"] == "FetchPropositionStatusJob" }
-      expect(statuses.map { |j| j["arguments"].first }).to eq([ recent.external_id ])
-      expect(old.reload.status_requested_at).to be_nil
-    end
-
     it "can itself be queued, as the cron entry does (perform_later)" do
       expect { described_class.perform_later }.to have_enqueued_job(described_class)
       expect { perform_enqueued_jobs(only: described_class) }.not_to raise_error
     end
 
-    it "staggers the jobs just under the throttle's rate" do
-      3.times { create(:deputy) }
+    it "limits each step to STATS_BATCH and staggers the jobs" do
+      create(:office_period, deputy: deputy, started_on: Date.new(2020, 1, 1))
+      stub_const("ENV", ENV.to_h.merge("STATS_BATCH" => "2"))
+
       described_class.perform_now
 
-      waits = enqueued_jobs.map { |j| j["scheduled_at"] }.compact
-      expect(waits.uniq.size).to be > 1
+      expect(queued["FetchExpensesJob"]).to eq(2)
+      expect(enqueued_jobs.filter_map { |j| j["scheduled_at"] }.uniq.size).to be > 1
+    end
+  end
+
+  describe FetchCurrentStatsJob do
+    it "starts the chain at the first deputy that needs something" do
+      expect { described_class.perform_now }.to have_enqueued_job(FetchDeputyHistoryJob).with(deputy.external_id, chain_deputy: deputy.external_id)
+    end
+
+    it "is queued by the daily chain after the deputy details" do
+      allow(client).to receive(:deputies).and_return("dados" => [], "links" => last_page)
+      expect { FetchDeputiesJob.perform_now }.to have_enqueued_job(described_class)
     end
   end
 
   it "is on the recurring schedule" do
-    entry = Rails.application.config.x.sidekiq_schedule.fetch("schedule_stats_fetches")
-    expect(entry).to include("class" => "ScheduleStatsFetchesJob", "cron" => "*/10 * * * *")
+    entry = Rails.application.config.x.sidekiq_schedule.fetch("schedule_stats_backfill")
+    expect(entry).to include("class" => "ScheduleStatsBackfillJob", "cron" => "*/10 * * * *")
   end
 end

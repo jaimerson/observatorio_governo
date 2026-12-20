@@ -103,6 +103,7 @@ en:
       soon: Coming soon
       stats:
         title: Activity
+        see_details: See details
         partial: Partial
         partial_months: "Partial: %{done} of %{expected} months loaded so far."
         method: "Spending: the sum of the parliamentary allowance documents' values minus disallowed amounts. Approved: bills, complementary bills, constitutional amendments, legislative decrees and resolutions that became a legal norm. Authorship includes co-authorship. The data comes from the Chamber of Deputies and the history is loaded gradually, so some figures show as partial."
@@ -145,6 +146,51 @@ en:
       votes:
         title: Votes
         hint: Timeline of votes, such as “voted Yes on ‘bill title’”.
+
+  deputy_projects:
+    index:
+      title:
+        proposed: Proposed bills
+        approved: Approved bills
+      count:
+        one: "%{count} bill"
+        other: "%{count} bills"
+      scope:
+        legislature: "In legislature %{number}"
+        all: Across all mandates
+        legislature_short: Current legislature
+        all_short: All mandates
+      filters: Filters
+      filter:
+        proposed: All bills
+        approved: Approved only
+      unchecked:
+        one: "The status of %{count} bill hasn't been checked yet; the list may be incomplete."
+        other: "The status of %{count} bills hasn't been checked yet; the list may be incomplete."
+      status_pending: Status not checked yet
+      status_unknown: Status not given
+      full_text: Read the full text at the Câmara
+      none: No bills found.
+      source: "Bills, complementary bills, constitutional amendments, legislative decrees and resolutions authored or co-authored by the deputy. Approved means it became law or another legal norm. Source: Chamber of Deputies open data."
+  deputy_expenses:
+    index:
+      title: Parliamentary allowance spending
+      intro: "Receipts the deputy submitted to be reimbursed from the parliamentary allowance, month by month. Each line's amount is the document's value minus what the Chamber disallowed."
+      months: Months
+      month_title: "%{month} %{year}"
+      documents:
+        one: "%{count} document"
+        other: "%{count} documents"
+      columns:
+        date: Date
+        kind: Type of expense
+        supplier: Supplier
+        amount: Amount
+        document: Document
+      disallowed: "disallowed: %{amount}"
+      open_document: View document
+      none: This deputy's spending is still being loaded.
+      source: "Source: Chamber of Deputies open data. Months appear as they are loaded."
 
   errors_page:
     not_found: Page not found
