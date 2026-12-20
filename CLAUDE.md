@@ -27,7 +27,9 @@ the purpose and the development environment.
    and one job should make **one API call**; enqueue a follow-up job for the next
    page (see `PaginatedFetch`). The daily refresh is a chain (states, legislatures,
    parties, deputies, details), each job enqueueing the next; add new resources to
-   the chain in dependency order rather than adding unordered cron entries.
+   the chain in dependency order rather than adding unordered cron entries. The one exception is
+   the statistics backfill (`ScheduleStatsFetchesJob`, every 10 minutes): its history is too big
+   for the chain, so it queues small claimed slices (`*_requested_at`) of what is missing.
 5. Data we mirror is never deleted just because it vanished from the API unless a
    task is explicitly written for that.
 6. **Everything the user reads goes through I18n.** The UI is in pt-BR by default;
@@ -38,7 +40,8 @@ the purpose and the development environment.
 7. **Don't store personal data we don't need.** The one deliberate exception is the
    deputies' CPF, which the API publishes and we keep (`deputies.cpf`, 11 digits) for
    future use: never render it, index it (`search_data`), log it (it is in
-   `filter_parameters`) or put it in URLs. Third-party URLs are stored only if http(s) (`HttpUrl.sanitize`) and
+   `filter_parameters`) or put it in URLs. Spending is stored as monthly totals only (no suppliers,
+   whose CNPJ/CPF can be a private person's). Third-party URLs are stored only if http(s) (`HttpUrl.sanitize`) and
    rendered through `external_link`.
 8. **Nothing is stored in the browser before the visitor consents**, except what is
    strictly necessary. Cookies and `localStorage` count alike: the only cookies are

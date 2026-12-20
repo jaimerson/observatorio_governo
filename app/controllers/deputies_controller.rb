@@ -19,6 +19,7 @@ class DeputiesController < ApplicationController
   def show
     deputy = Deputy.includes(:party, :state, :legislature, :birth_state, :led_party).find(params[:id])
     @deputy = DeputyDecorator.new(deputy, view_context)
+    @stats = DeputyStatsDecorator.new(DeputyStats.new(deputy), view_context)
   end
 
   private

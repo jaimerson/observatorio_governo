@@ -10,6 +10,14 @@ Rails.application.config.x.sidekiq_schedule = {
     "class" => "FetchStatesJob",
     "queue" => "default",
     "active_job" => true
+  },
+  # Statistics (office periods, bills, spending) trickle in a slice at a time instead of
+  # joining the daily chain: the history is far too big for one run. See ScheduleStatsFetchesJob.
+  "schedule_stats_fetches" => {
+    "cron" => "*/10 * * * *",
+    "class" => "ScheduleStatsFetchesJob",
+    "queue" => "default",
+    "active_job" => true
   }
 }.freeze
 

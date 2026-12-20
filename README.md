@@ -95,6 +95,11 @@ bundle exec rails fetch:parties
 bundle exec rails fetch:deputies       # needs states, legislatures and parties first
 bundle exec rails fetch:party_details  # party leaders
 bundle exec rails fetch:deputy_details # FORCE=1 refetches everyone, not just stale ones
+bundle exec rails fetch:stats          # the statistics sources below (very slow; LIMIT=n for a slice)
+bundle exec rails fetch:deputy_histories    # when each deputy was in office
+bundle exec rails fetch:propositions        # the bills each deputy authored
+bundle exec rails fetch:proposition_statuses  # where each bill stands (one call per bill), LIMIT=n
+bundle exec rails fetch:expenses            # monthly quota spending, newest month first, LIMIT=n
 bundle exec rails searchkick:reindex CLASS=Deputy   # rebuild the search index
 ```
 
@@ -105,6 +110,18 @@ next: states, legislatures, parties, deputies, then party leaders and the detail
 deputies not refreshed in a week (spread out to match the throttle). Everything is
 an idempotent upsert keyed by the API's own id (`external_id`), so it is safe to
 re-run, and the search index is updated asynchronously as records change.
+
+**Statistics** (years in office, spending, bills proposed and approved) have far more
+history than one run can fetch, so they are not part of the daily chain. Instead
+`ScheduleStatsFetchesJob` runs every 10 minutes and queues a small slice, newest first:
+office periods (`/deputados/{id}/historico`), authored bills (`/proposicoes`), each bill's
+status (`/proposicoes/{id}`; the list can't be filtered by status) and monthly spending
+(`/deputados/{id}/despesas`, only the monthly totals are stored). The current legislature
+fills in within a day or two; older history trickles in over weeks. `STATS_BATCH` (default 60)
+sets how many bills and months are queued per run. Until a figure is complete the page marks
+it "Parcial" and says how much is in. Spending is `valorDocumento - valorGlosa`: the API's
+`valorLiquido` has the sign flipped. "Approved" means the bill became law or another norm
+("Transformado em Norma Jurídica"). Recent months are refreshed weekly.
 
 ## Stack and setup
 

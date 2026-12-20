@@ -20,6 +20,11 @@ class Deputy < ApplicationRecord
   # The party this deputy currently leads, if any.
   has_one :led_party, class_name: "Party", foreign_key: :leader_id, inverse_of: :leader, dependent: :nullify
 
+  has_many :office_periods, dependent: :destroy
+  has_many :expense_months, dependent: :destroy
+  has_many :proposition_authorships, dependent: :destroy
+  has_many :propositions, through: :proposition_authorships
+
   validates :external_id, presence: true, uniqueness: true
   validates :name, presence: true
 
@@ -44,6 +49,18 @@ class Deputy < ApplicationRecord
   def self.needing_details(older_than: 7.days)
     where(details_fetched_at: nil).or(where(details_fetched_at: ...older_than.ago))
   end
+
+  # Stats sources are refreshed weekly. `*_requested_at` keeps the scheduler from queueing the
+  # same deputy again while its job is still in flight (an hour is plenty).
+  def self.needing_history = needing_refresh(:history)
+  def self.needing_propositions = needing_refresh(:propositions)
+
+  def self.needing_refresh(source, older_than: 7.days)
+    fetched = arel_table[:"#{source}_fetched_at"]
+    requested = arel_table[:"#{source}_requested_at"]
+    where(fetched.eq(nil).or(fetched.lt(older_than.ago))).where(requested.eq(nil).or(requested.lt(1.hour.ago)))
+  end
+  private_class_method :needing_refresh
 
   # --- Presentation / search ------------------------------------------------
 

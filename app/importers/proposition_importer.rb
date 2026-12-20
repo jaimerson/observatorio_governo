@@ -1,0 +1,45 @@
+# Turns Câmara API responses about bills into rows. Written only by background jobs and rake tasks.
+class PropositionImporter
+  # One page of GET /proposicoes for a deputy: upserts the bills (leaving any status we already
+  # have untouched) and records the deputy as an author. Returns the count.
+  def self.listing(deputy, body)
+    items = body.fetch("dados")
+    return 0 if items.empty?
+
+    rows = items.map { |item| attributes_from_api(item) }
+    Proposition.upsert_all(rows, unique_by: :external_id)
+
+    ids = Proposition.where(external_id: rows.pluck(:external_id)).pluck(:id)
+    PropositionAuthorship.insert_all(ids.map { |id| { deputy_id: deputy.id, proposition_id: id } },
+                                     unique_by: %i[deputy_id proposition_id])
+    rows.size
+  end
+
+  # GET /proposicoes/{id}: stores where the bill stands now.
+  def self.status(proposition, body)
+    status = body.dig("dados", "statusProposicao") || {}
+    proposition.update!(
+      status_code: status["codSituacao"],
+      status_description: status["descricaoSituacao"],
+      status_fetched_at: Time.current
+    )
+  end
+
+  def self.attributes_from_api(item)
+    {
+      external_id: item.fetch("id"),
+      type_code: item.fetch("siglaTipo"),
+      number: item["numero"],
+      year: item["ano"],
+      presented_on: parse_date(item["dataApresentacao"]),
+      summary: item["ementa"]
+    }
+  end
+
+  def self.parse_date(value)
+    Date.iso8601(value.to_s[0, 10])
+  rescue Date::Error
+    nil
+  end
+  private_class_method :parse_date
+end

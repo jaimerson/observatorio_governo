@@ -103,18 +103,45 @@ en:
       soon: Coming soon
       stats:
         title: Activity
+        partial: Partial
+        partial_months: "Partial: %{done} of %{expected} months loaded so far."
+        method: "Spending: the sum of the parliamentary allowance documents' values minus disallowed amounts. Approved: bills, complementary bills, constitutional amendments, legislative decrees and resolutions that became a legal norm. Authorship includes co-authorship. The data comes from the Chamber of Deputies and the history is loaded gradually, so some figures show as partial."
+        duration:
+          years:
+            one: "%{count} year"
+            other: "%{count} years"
+          months:
+            one: "%{count} month"
+            other: "%{count} months"
+          and: " and "
         years:
           title: Years in office
           hint: Will be calculated from the legislatures served.
+          caption:
+            one: "In office across %{count} legislature, since %{since}."
+            other: "In office across %{count} legislatures, since %{since}."
         spending:
           title: Spending
           hint: Total spent from the parliamentary allowance.
+          caption: "Parliamentary allowance in legislature %{number}."
+          total: "Across all mandates since 2009: %{amount}."
         proposed:
           title: Proposed bills
           hint: Bills authored by this deputy.
+          caption: "Bills authored or co-authored in legislature %{number}."
+          total:
+            one: "In total: %{count} bill."
+            other: "In total: %{count} bills."
         approved:
           title: Approved bills
           hint: Authored bills that were approved.
+          caption: "Bills that became law or another norm in legislature %{number}."
+          unchecked:
+            one: "%{count} bill's status is still to be checked."
+            other: "%{count} bills' statuses are still to be checked."
+          total:
+            one: "In total: %{count} bill."
+            other: "In total: %{count} bills."
       votes:
         title: Votes
         hint: Timeline of votes, such as “voted Yes on ‘bill title’”.

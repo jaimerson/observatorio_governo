@@ -103,18 +103,45 @@ pt-BR:
       soon: Em breve
       stats:
         title: Atuação
+        partial: Parcial
+        partial_months: "Parcial: %{done} de %{expected} meses já carregados."
+        method: "Gastos: soma dos valores dos documentos da cota parlamentar menos as glosas. Aprovados: projetos de lei, de lei complementar, propostas de emenda à Constituição, decretos legislativos e resoluções que viraram norma jurídica. Autoria inclui coautoria. Os dados vêm da Câmara dos Deputados e o histórico é carregado aos poucos, por isso alguns números aparecem como parciais."
+        duration:
+          years:
+            one: "%{count} ano"
+            other: "%{count} anos"
+          months:
+            one: "%{count} mês"
+            other: "%{count} meses"
+          and: " e "
         years:
           title: Anos de mandato
           hint: Será calculado a partir das legislaturas em que exerceu o mandato.
+          caption:
+            one: "Em exercício em %{count} legislatura, desde %{since}."
+            other: "Em exercício em %{count} legislaturas, desde %{since}."
         spending:
           title: Gastos
           hint: Total gasto com a cota parlamentar.
+          caption: "Cota parlamentar na %{number}ª legislatura."
+          total: "Em todos os mandatos desde 2009: %{amount}."
         proposed:
           title: Projetos propostos
           hint: Proposições de sua autoria.
+          caption: "Projetos de sua autoria ou coautoria na %{number}ª legislatura."
+          total:
+            one: "No total: %{count} projeto."
+            other: "No total: %{count} projetos."
         approved:
           title: Projetos aprovados
           hint: Proposições de sua autoria que foram aprovadas.
+          caption: "Projetos que viraram lei ou outra norma na %{number}ª legislatura."
+          unchecked:
+            one: "Falta conferir a situação de %{count} projeto."
+            other: "Falta conferir a situação de %{count} projetos."
+          total:
+            one: "No total: %{count} projeto."
+            other: "No total: %{count} projetos."
       votes:
         title: Votações
         hint: Linha do tempo de votos, como “votou Sim em ‘título do projeto’”.

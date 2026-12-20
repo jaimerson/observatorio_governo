@@ -75,6 +75,25 @@ module Camara
     # GET /deputados/{id}
     def deputy(id) = get("/deputados/#{Integer(id)}")
 
+    # GET /deputados/{id}/historico: every status change of the mandate
+    def deputy_history(id) = get("/deputados/#{Integer(id)}/historico")
+
+    # GET /deputados/{id}/despesas for one month (quota spending); at most 100 items a page
+    def deputy_expenses(id, year:, month:, page: 1)
+      get("/deputados/#{Integer(id)}/despesas",
+          ano: Integer(year), mes: Integer(month), pagina: page, itens: 100, ordem: "ASC", ordenarPor: "dataDocumento")
+    end
+
+    # GET /proposicoes authored by a deputy (co-authorship included), projects only, newest first.
+    # The list has no status, and its codSituacao filter doesn't work, hence #proposition.
+    def deputy_propositions(id, page: 1)
+      get("/proposicoes", idDeputadoAutor: Integer(id), siglaTipo: Proposition::PROJECT_TYPES.join(","),
+                          pagina: page, itens: 100, ordem: "DESC", ordenarPor: "id")
+    end
+
+    # GET /proposicoes/{id}: includes statusProposicao
+    def proposition(id) = get("/proposicoes/#{Integer(id)}")
+
     def get(path, params = {})
       wait = @throttle.acquire
       raise Throttled.new(wait) if wait.positive?
