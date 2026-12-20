@@ -105,6 +105,58 @@ heap; it is installed in `/opt/elasticsearch` by the Dockerfile.
 The database data lives in the container, so rebuilding the container gives
 you a fresh database (rerun `.devcontainer/setup.sh`).
 
+### Running it with pandora
+
+[pandora](https://github.com/jaimerson/pandora) runs Claude Code in a throwaway
+container built from `.devcontainer/`, with its own clone of this repo, so you can
+work on several branches at once without touching your local checkout.
+
+1. **Install and set up pandora** (Linux/WSL2; macOS builds from source, see its README):
+
+   ```sh
+   curl -fsSL https://raw.githubusercontent.com/jaimerson/pandora/main/install.sh | bash
+   pandora setup      # checks Docker, tmux, gh, the devcontainer CLI, your SSH agent and Claude token
+   pandora doctor     # confirm everything is green
+   ```
+
+   Sessions clone over SSH, so load your key first: `eval "$(ssh-agent -s)" && ssh-add`.
+
+2. **Get the project and start a session:**
+
+   ```sh
+   pandora clone jaimerson/observatorio_governo   # sparse clone: only .devcontainer/
+   cd observatorio_governo
+   pandora start my-task --branch my-task         # build or pull the image, clone inside, open Claude in tmux
+   ```
+
+   The first start builds the image (Elasticsearch included) and runs
+   `.devcontainer/setup.sh`, which starts PostgreSQL, Redis and Elasticsearch and prepares
+   the databases. Later sessions reuse the cached image. The session clones `origin`, so
+   push any branch you want it to see.
+
+3. **Run the app** inside the session (Claude can do this for you, or use `pandora shell my-task`):
+
+   ```sh
+   bin/dev                                  # Rails on 3000 + Sidekiq + Tailwind watcher
+   bundle exec rails fetch:all              # first time only: loads parties, states and deputies
+   ```
+
+   Port 3000 is forwarded automatically to `http://localhost:3000` (or the next free port,
+   which pandora prints). To pick a port yourself: `pandora port add my-task 3000`.
+   Elasticsearch takes up to a minute to come up after the container starts.
+
+4. **Pause, resume, clean up:**
+
+   ```sh
+   pandora stop my-task            # Claude saves its context, the container stops
+   pandora resume my-task          # same container and database, Claude continues
+   pandora stop my-task --prune    # done: removes the container, volume and port forwards
+   ```
+
+Everything runs inside the container, so its database is separate from any other session
+and disappears with `--prune`. Commit and push from inside the session to get changes out;
+nothing is written to your local checkout.
+
 ## Everyday commands
 
 ```sh
