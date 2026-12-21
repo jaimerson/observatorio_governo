@@ -6,9 +6,8 @@ module StatsChained
   extend ActiveSupport::Concern
 
   included do
-    after_discard do |job, _error|
-      deputy = job.chained_deputy
-      StatsChain.skip(deputy, window: job.chained_window) if deputy
+    after_discard do |job, error|
+      job.give_up(error)
     end
   end
 
@@ -18,6 +17,13 @@ module StatsChained
   end
 
   def chained_window = (chain_options[:chain_window] || "current").to_sym
+
+  # What to do when the step has failed for good. By default the deputy is skipped (the chain moves
+  # on); a job whose failure is specific to a small piece of the work overrides this.
+  def give_up(_error)
+    deputy = chained_deputy
+    StatsChain.skip(deputy, window: chained_window) if deputy
+  end
 
   private
 

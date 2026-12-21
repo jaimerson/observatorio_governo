@@ -10,6 +10,9 @@ class ExpensePlan
   EARLIEST_YEAR = 2009
   RECENT_MONTHS = 3
   REFRESH_AFTER = 7.days
+  # A month the API could not answer (see FetchExpensesJob) is left alone this long, so one bad
+  # month does not hold up the rest of the deputy's months, or get hammered.
+  RETRY_FAILED_AFTER = 6.hours
 
   Item = Data.define(:deputy, :year, :month)
 
@@ -37,9 +40,13 @@ class ExpensePlan
   def next_for(deputy, window)
     wanted = months(window).map { |month| [ month.year, month.month ] }
     in_office = self.class.months_in_office(deputy.office_periods.to_a, today: @today) & wanted
-    fetched = deputy.expense_months.pluck(:year, :month, :fetched_at).to_h { |year, month, at| [ [ year, month ], at ] }
+    rows = deputy.expense_months.pluck(:year, :month, :fetched_at, :failed_at)
+    fetched = rows.to_h { |year, month, at, _| [ [ year, month ], at ] }
+    failed = rows.to_h { |year, month, _, at| [ [ year, month ], at ] }
 
-    year, month = in_office.sort.reverse.find { |key| !fresh?(Date.new(*key, 1), fetched[key]) }
+    year, month = in_office.sort.reverse.find do |key|
+      !fresh?(Date.new(*key, 1), fetched[key]) && !(failed[key] && failed[key] > RETRY_FAILED_AFTER.ago)
+    end
     Item.new(deputy, year, month) if year
   end
 

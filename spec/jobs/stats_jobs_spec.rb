@@ -59,6 +59,43 @@ RSpec.describe "Statistics fetch jobs" do
     end
   end
 
+  describe "a month the API cannot answer" do
+    include ActiveJob::TestHelper
+
+    let!(:legislature) { create(:legislature, starts_on: Date.new(2023, 2, 1), ends_on: Date.new(2027, 1, 31)) }
+    let(:today) { Date.new(2026, 5, 15) }
+
+    before do
+      create(:office_period, deputy: deputy, started_on: Date.new(2024, 1, 1), ended_on: nil)
+      deputy.update!(history_fetched_at: Time.current, propositions_fetched_at: Time.current)
+    end
+
+    it "is marked failed once the job gives up, and the deputy's other months carry on" do
+      job = FetchExpensesJob.new(deputy.external_id, 2024, 3, chain_deputy: deputy.external_id, chain_window: "current")
+
+      expect { job.give_up(Camara::Error.new("504")) }.to have_enqueued_job(FetchExpensesJob)
+        .with(deputy.external_id, satisfy { |y| y }, satisfy { |m| m }, chain_deputy: deputy.external_id, chain_window: "current")
+      expect(ExpenseMonth.find_by!(deputy: deputy, year: 2024, month: 3).failed_at).to be_present
+    end
+
+    it "is not picked again until the cool-down has passed, and not by the plan's next month either" do
+      ExpenseMonth.create!(deputy: deputy, year: 2026, month: 5, failed_at: 1.hour.ago)
+      expect(ExpensePlan.next_for(deputy, window: :current, today: today)).to have_attributes(year: 2026, month: 4)
+
+      ExpenseMonth.find_by!(deputy: deputy, year: 2026, month: 5).update!(failed_at: 7.hours.ago)
+      expect(ExpensePlan.next_for(deputy, window: :current, today: today)).to have_attributes(year: 2026, month: 5)
+    end
+
+    it "is cleared when the month is fetched after all" do
+      ExpenseMonth.create!(deputy: deputy, year: 2026, month: 5, failed_at: 7.hours.ago)
+      allow(client).to receive(:deputy_expenses).and_return("dados" => [])
+
+      FetchExpensesJob.perform_now(deputy.external_id, 2026, 5)
+
+      expect(ExpenseMonth.find_by!(deputy: deputy, year: 2026, month: 5)).to have_attributes(failed_at: nil, fetched_at: be_present)
+    end
+  end
+
   describe "as steps of the chain" do
     let!(:legislature) { create(:legislature, starts_on: Date.new(2023, 2, 1), ends_on: Date.new(2027, 1, 31)) }
 

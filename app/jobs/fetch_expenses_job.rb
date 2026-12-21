@@ -5,6 +5,19 @@ class FetchExpensesJob < ApplicationJob
 
   queue_as :default
 
+  # A month the API cannot answer (it times out for some) is that month's problem: it is marked
+  # failed, left alone for a while (ExpensePlan::RETRY_FAILED_AFTER), and the deputy's other
+  # months carry on.
+  def give_up(error)
+    year, month = arguments[1], arguments[2]
+    deputy = Deputy.find_by(external_id: arguments[0])
+    return super unless deputy
+
+    ExpenseMonth.find_or_initialize_by(deputy: deputy, year: year, month: month).update!(failed_at: Time.current)
+    Rails.logger.warn("expenses month gave up deputy=#{deputy.external_id} month=#{month}-#{year} error=#{error.class}")
+    (chained_deputy ? StatsChain.advance(chained_deputy, window: chained_window) : nil)
+  end
+
   def perform(deputy_external_id, year, month, page = 1, chain_deputy: nil, chain_window: nil)
     deputy = Deputy.find_by!(external_id: deputy_external_id)
     body = camara.deputy_expenses(deputy_external_id, year: year, month: month, page: page,
