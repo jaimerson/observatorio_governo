@@ -11,7 +11,7 @@ module CamaraApi
     # (not retry_on) so waiting never consumes retry attempts.
     rescue_from(Camara::Throttled, Camara::CircuitOpen) do |e|
       reserved = e.respond_to?(:reserved?) && e.reserved?
-      @reserved_slot = reserved
+      @reserved_slot = reserved ? Time.now.to_f + e.retry_after : nil
       retry_job(wait: e.retry_after + (reserved ? 0 : rand * 1.5))
     end
 
@@ -27,9 +27,16 @@ module CamaraApi
 
   private
 
-  # A reservation is good for one request: the client uses it up, and a later retry (say after a
-  # network error) takes its place in line again.
+  # A reservation is good for one request, and only around the time it was made for: a job that
+  # was held up (Sidekiq stopped, a backlog) and comes back long after its turn must take a new
+  # place in line, or all such jobs would go out at once. A later retry (say after a network
+  # error) takes its place in line again.
+  RESERVATION_GRACE = 2.0
+
   def camara
-    @camara ||= Camara::Client.new(reserved: @reserved_slot.present?).tap { @reserved_slot = false }
+    due = @reserved_slot
+    @reserved_slot = nil
+    usable = due.is_a?(Numeric) && Time.now.to_f.between?(due - RESERVATION_GRACE, due + RESERVATION_GRACE)
+    @camara ||= Camara::Client.new(reserved: usable ? true : false)
   end
 end

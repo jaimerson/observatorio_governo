@@ -77,7 +77,7 @@ RSpec.describe Camara::Client do
     end
 
     it "is not consulted when the throttle has no budget" do
-      allow(throttle).to receive(:acquire).and_return(1.0)
+      allow(throttle).to receive(:reserve).and_return([ 1.0, true ])
 
       expect { client.parties }.to raise_error(Camara::Throttled)
       expect(breaker).not_to have_received(:allow!)
