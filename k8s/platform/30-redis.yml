@@ -1,0 +1,46 @@
+# Applied by hand. Sidekiq queues, the API throttle and Action Cable live here.
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis
+  namespace: observatorio
+spec:
+  clusterIP: None
+  selector: { app: redis }
+  ports:
+    - port: 6379
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: redis
+  namespace: observatorio
+spec:
+  serviceName: redis
+  replicas: 1
+  selector:
+    matchLabels: { app: redis }
+  template:
+    metadata:
+      labels: { app: redis }
+    spec:
+      containers:
+        - name: redis
+          image: redis:7-alpine
+          args: [ "--appendonly", "yes", "--maxmemory", "100mb", "--maxmemory-policy", "noeviction" ]
+          ports:
+            - containerPort: 6379
+          resources:
+            requests: { memory: 64Mi, cpu: 50m }
+            limits: { memory: 160Mi }
+          readinessProbe:
+            exec: { command: [ "redis-cli", "ping" ] }
+          volumeMounts:
+            - { name: data, mountPath: /data }
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: [ ReadWriteOnce ]
+        resources:
+          requests: { storage: 1Gi }

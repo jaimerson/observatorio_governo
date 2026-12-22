@@ -1,0 +1,57 @@
+# Applied by hand (data stores are upgraded deliberately, not on every deploy).
+# Credentials come from the `postgres` Secret (see docs/deploy.md).
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  namespace: observatorio
+spec:
+  clusterIP: None
+  selector: { app: postgres }
+  ports:
+    - port: 5432
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres
+  namespace: observatorio
+spec:
+  serviceName: postgres
+  replicas: 1
+  selector:
+    matchLabels: { app: postgres }
+  template:
+    metadata:
+      labels: { app: postgres }
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:17
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRES_USER
+              value: observatorio_governo
+            - name: POSTGRES_DB
+              value: observatorio_governo_production
+            - name: POSTGRES_PASSWORD
+              valueFrom: { secretKeyRef: { name: postgres, key: password } }
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+          args: [ "-c", "shared_buffers=128MB", "-c", "max_connections=50" ]
+          resources:
+            requests: { memory: 256Mi, cpu: 100m }
+            limits: { memory: 512Mi }
+          readinessProbe:
+            exec: { command: [ "pg_isready", "-U", "observatorio_governo" ] }
+            periodSeconds: 10
+          volumeMounts:
+            - { name: data, mountPath: /var/lib/postgresql/data }
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: [ ReadWriteOnce ]
+        resources:
+          requests: { storage: 10Gi }

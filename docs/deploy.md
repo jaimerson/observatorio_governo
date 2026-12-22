@@ -1,0 +1,171 @@
+# Deployment (k3s on a single VPS)
+
+Merging to `main` runs CI, then `.github/workflows/deploy.yml`: build the image, push it
+to GHCR, copy `k8s/` + `script/deploy.sh` to the server over SSH and run the script.
+
+```
+k8s/platform/       applied BY HAND, once: namespace, RBAC, Postgres, Redis, network policy, ingress/TLS
+k8s/app/            applied by every deploy: config, web (2 replicas), sidekiq (1)
+k8s/templates/      migration Job, created per deploy
+k8s/elasticsearch/  applied last by every deploy
+script/deploy.sh    the deploy itself (runs on the server)
+```
+
+## How a deploy works
+
+1. **Elasticsearch is scaled to 0** to free ~1 GB: the rolling update (`maxSurge: 1`,
+   `maxUnavailable: 0`) briefly runs 3 web pods. Search falls back to Postgres
+   (`DeputySearch`); index updates that fail meanwhile are retried by Sidekiq.
+2. A **migration Job** runs `db:prepare` once. If it fails, nothing is rolled out.
+3. `web` and `sidekiq` are updated. If the new pods are not ready in 5 minutes both are
+   rolled back with `kubectl rollout undo`.
+4. **Elasticsearch is started again, always**, even after a failure.
+
+Rollbacks revert code, not the schema: keep migrations backward compatible with the
+previous release (add columns first, remove them in a later deploy).
+Manual rollback: `kubectl -n observatorio rollout undo deployment/web deployment/sidekiq`.
+
+## One-time server setup
+
+Run as root on the VPS (prefix with `sudo` if you log in as another admin user). Use a plain
+Ubuntu LTS image, not one with Docker or a control panel preinstalled.
+
+```sh
+# Basics
+apt update && apt -y upgrade && apt -y install ufw git gettext-base   # gettext-base: envsubst
+
+# Firewall. Confirm key-based SSH works before enabling it.
+ufw allow 22/tcp && ufw allow 80/tcp && ufw allow 443/tcp
+# k3s's pod and service networks (its defaults). Without these ufw drops pod -> DNS and
+# pod -> Kubernetes API traffic, and the cluster fails in confusing ways.
+ufw allow from 10.42.0.0/16 to any
+ufw allow from 10.43.0.0/16 to any
+ufw enable
+
+# Swap (safety net on 4 GB) and the sysctl Elasticsearch wants
+fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
+echo '/swapfile none swap sw 0 0' >> /etc/fstab
+echo 'vm.max_map_count=262144' > /etc/sysctl.d/99-elasticsearch.conf && sysctl --system
+
+# k3s (single node; bundles Traefik, which listens on 80/443)
+curl -sfL https://get.k3s.io | sh -
+
+# cert-manager (check the latest release first)
+kubectl apply -f https://github.com/cert-manager/cert-manager/releases/download/v1.16.2/cert-manager.yaml
+kubectl -n cert-manager rollout status deploy/cert-manager-webhook   # wait before applying the ClusterIssuer
+```
+
+If your provider has a firewall in its control panel, allow only 22/80/443 there as well.
+Prefer SSH keys only: set `PasswordAuthentication no` in `/etc/ssh/sshd_config` (and check `/etc/ssh/sshd_config.d/*.conf`, which can override it), then
+`systemctl reload ssh`. If you log in as root, `PermitRootLogin prohibit-password` keeps root
+key-only.
+
+### DNS
+
+Point `A` records for `observatoriodogoverno.com.br` and `www.observatoriodogoverno.com.br`
+at the server's IPv4 (and `AAAA` if you use IPv6) **before** applying the ingress, so
+Let's Encrypt can validate.
+
+### Secrets (never committed)
+
+```sh
+kubectl apply -f k8s/platform/00-namespace.yml
+kubectl -n observatorio create secret generic postgres --from-literal=password="$(openssl rand -hex 24)"
+kubectl -n observatorio create secret generic app \
+  --from-literal=RAILS_MASTER_KEY='<contents of config/master.key>' \
+  --from-literal=DATABASE_URL="postgres://observatorio_governo:$(kubectl -n observatorio get secret postgres -o jsonpath='{.data.password}' | base64 -d)@postgres:5432/observatorio_governo_production" \
+  --from-literal=SENTRY_DSN='<dsn>'   # optional; omit to leave error monitoring off
+```
+
+If the GHCR package stays private, also create a pull secret (PAT with `read:packages`):
+`kubectl -n observatorio create secret docker-registry ghcr --docker-server=ghcr.io --docker-username=<user> --docker-password=<PAT>`.
+Otherwise make the package public after the first push (GitHub → Packages → settings).
+
+### Platform resources
+
+```sh
+kubectl apply -f k8s/platform/
+# The Let's Encrypt contact email is personal data and this repo is public, so it is
+# not committed: pass it when applying the issuer (it is not a secret, just not in git).
+LETSENCRYPT_EMAIL=you@example.com envsubst < k8s/templates/cluster-issuer.yml | kubectl apply -f -
+```
+
+### The CI deploy user
+
+CI logs in over SSH as a normal user whose kubeconfig can only act inside the
+`observatorio` namespace (RBAC in `k8s/platform/10-rbac.yml`; no access to Secrets).
+
+```sh
+adduser --disabled-password deploy
+install -d -m 700 -o deploy -g deploy /home/deploy/.ssh
+# paste the PUBLIC half of a fresh key pair (ssh-keygen -t ed25519 -f deploy_key):
+echo 'ssh-ed25519 AAAA... ci' > /home/deploy/.ssh/authorized_keys
+chown deploy:deploy /home/deploy/.ssh/authorized_keys && chmod 600 /home/deploy/.ssh/authorized_keys
+
+# kubeconfig for the `deployer` ServiceAccount
+TOKEN=$(kubectl -n observatorio get secret deployer-token -o jsonpath='{.data.token}' | base64 -d)
+CA=$(kubectl -n observatorio get secret deployer-token -o jsonpath='{.data.ca\.crt}')
+install -d -m 700 -o deploy -g deploy /home/deploy/.kube
+cat > /home/deploy/.kube/config <<KUBE
+apiVersion: v1
+kind: Config
+clusters: [{name: k3s, cluster: {server: "https://127.0.0.1:6443", certificate-authority-data: "$CA"}}]
+users: [{name: deployer, user: {token: "$TOKEN"}}]
+contexts: [{name: k3s, context: {cluster: k3s, user: deployer, namespace: observatorio}}]
+current-context: k3s
+KUBE
+chown deploy:deploy /home/deploy/.kube/config && chmod 600 /home/deploy/.kube/config
+```
+
+Install `kubectl` for that user if it is not on the PATH (`ln -s /usr/local/bin/k3s /usr/local/bin/kubectl`
+is created by the k3s installer already).
+
+### GitHub
+
+Settings → Environments → `production` (optionally add required reviewers). Put these on
+the **environment**.
+
+**Variables** (not sensitive: visible to anyone who can edit the repo settings, shown in logs):
+
+| Variable | Required | Value |
+|---|---|---|
+| `DEPLOY_HOST` | yes | server IP or hostname |
+| `DEPLOY_USER` | yes | `deploy` |
+| `DEPLOY_KNOWN_HOSTS` | yes | output of `ssh-keyscan -t ed25519 <host>` (verify the fingerprint on the server). Public keys: integrity matters, not secrecy |
+| `APP_HOST` | yes | `observatoriodogoverno.com.br,www.observatoriodogoverno.com.br`. Enables Host header protection (`/up` is exempt) |
+| `LGPD_CONTROLLER_NAME` | yes | who runs the site, named in the privacy/cookie policies |
+| `LGPD_CONTACT_EMAIL` | yes | where people send data requests, also published on those pages |
+| `LGPD_DPO_NAME` | no | the data protection officer, if any |
+| `SENTRY_TRACES_SAMPLE_RATE` | no | default `0.1` in production |
+| `CSP_REPORT_ONLY` | no | `1` makes the Content-Security-Policy report instead of block (handy right after a CSP change) |
+
+The `LGPD_*` values are published on the site anyway, but they live in variables rather than
+in git because the repo is public. The app **refuses to boot** without the two required
+`LGPD_*` ones, and the deploy fails early if a required variable is empty.
+
+**Secrets** (confidential):
+
+| Secret | Value |
+|---|---|
+| `DEPLOY_SSH_KEY` | the **private** key (`deploy_key`) for the `deploy` user |
+
+`SENTRY_RELEASE` is set by the workflow to the commit SHA. The workflow turns the variables
+into `release.env`, and `script/deploy.sh` loads that as the `site-config` ConfigMap.
+
+**Not in GitHub at all** (created by hand on the cluster, so CI never sees them): the
+`app` Secret (`RAILS_MASTER_KEY`, `DATABASE_URL`, `SENTRY_DSN`), the `postgres` Secret,
+and the Let's Encrypt email (applied once with the issuer). Changing any of those is a
+`kubectl` command plus `kubectl -n observatorio rollout restart deploy/web deploy/sidekiq`.
+
+First run: merge to `main`, or run the steps of `script/deploy.sh` by hand after the first
+image is pushed (put a `release.env` next to it with the variables above).
+Then load data: `kubectl -n observatorio exec deploy/sidekiq -- bundle exec rails fetch:all`
+(or wait for the 03:00 chain).
+
+## Checks
+
+```sh
+kubectl -n observatorio get pods,ingress,certificate
+kubectl -n observatorio logs deploy/web --tail=50
+free -h     # memory headroom, especially mid-deploy
+```

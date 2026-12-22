@@ -1,0 +1,59 @@
+# Applied by script/deploy.sh as the LAST step. During a deploy the script scales this
+# StatefulSet to 0 to free memory for the extra web pod; applying this file (replicas: 1)
+# brings it back, whether the deploy succeeded or was rolled back. While it is down,
+# DeputySearch falls back to Postgres, and async index updates are retried by Sidekiq.
+# Kept in its own directory so the app's `kubectl apply` never resets replicas.
+apiVersion: v1
+kind: Service
+metadata:
+  name: elasticsearch
+  namespace: observatorio
+spec:
+  selector: { app: elasticsearch }  # a normal ClusterIP: with no endpoints, connections are refused at once
+  ports:
+    - port: 9200
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: elasticsearch
+  namespace: observatorio
+spec:
+  serviceName: elasticsearch
+  replicas: 1
+  selector:
+    matchLabels: { app: elasticsearch }
+  template:
+    metadata:
+      labels: { app: elasticsearch }
+    spec:
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 0
+        fsGroup: 1000
+      containers:
+        - name: elasticsearch
+          image: docker.elastic.co/elasticsearch/elasticsearch:8.19.26  # keep in step with .devcontainer/Dockerfile
+          ports:
+            - containerPort: 9200
+          env:
+            - { name: discovery.type, value: single-node }
+            - { name: xpack.security.enabled, value: "false" }  # reachable only from app pods (NetworkPolicy)
+            - { name: ES_JAVA_OPTS, value: "-Xms512m -Xmx512m" }
+          resources:
+            requests: { memory: 1Gi, cpu: 200m }
+            limits: { memory: 1Gi }
+          readinessProbe:
+            httpGet: { path: "/_cluster/health?local=true", port: 9200 }
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          volumeMounts:
+            - { name: data, mountPath: /usr/share/elasticsearch/data }
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: [ ReadWriteOnce ]
+        resources:
+          requests: { storage: 5Gi }

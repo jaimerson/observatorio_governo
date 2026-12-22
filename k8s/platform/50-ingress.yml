@@ -1,0 +1,58 @@
+# Traefik (bundled with k3s) terminates TLS and load-balances across the web pods.
+# Requires cert-manager and the `letsencrypt` ClusterIssuer (k8s/templates/cluster-issuer.yml).
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: redirect-https
+  namespace: observatorio
+spec:
+  redirectScheme:
+    scheme: https
+    permanent: true
+---
+# HTTPS: the real site.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: web
+  namespace: observatorio
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts: [ observatoriodogoverno.com.br, www.observatoriodogoverno.com.br ]
+      secretName: web-tls
+  rules:
+    - host: observatoriodogoverno.com.br
+      http: &http
+        paths:
+          - path: /
+            pathType: Prefix
+            backend: { service: { name: web, port: { number: 80 } } }
+    - host: www.observatoriodogoverno.com.br
+      http: *http
+---
+# Plain HTTP: redirect only. Kept separate because attaching the redirect to the HTTPS
+# router too would loop. (cert-manager's temporary ACME challenge ingress has a more
+# specific path, so it still wins for /.well-known/acme-challenge/.)
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: web-http-redirect
+  namespace: observatorio
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: web
+    traefik.ingress.kubernetes.io/router.middlewares: observatorio-redirect-https@kubernetescrd
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: observatoriodogoverno.com.br
+      http: &redirect
+        paths:
+          - path: /
+            pathType: Prefix
+            backend: { service: { name: web, port: { number: 80 } } }
+    - host: www.observatoriodogoverno.com.br
+      http: *redirect

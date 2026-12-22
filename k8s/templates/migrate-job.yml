@@ -1,0 +1,29 @@
+# Run once per deploy, before the rollout (script/deploy.sh substitutes ${IMAGE} and
+# ${RELEASE}). Migrations must stay backward compatible with the previous release,
+# because a rollback reverts the code but not the schema.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: migrate-${RELEASE}
+  namespace: observatorio
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels: { app: migrate, role: app }
+    spec:
+      restartPolicy: Never
+      imagePullSecrets:
+        - name: ghcr
+      containers:
+        - name: migrate
+          image: ${IMAGE}
+          command: [ "./bin/rails", "db:prepare" ]
+          envFrom:
+            - configMapRef: { name: app-config }
+            - configMapRef: { name: site-config }
+            - secretRef: { name: app }
+          resources:
+            requests: { memory: 256Mi, cpu: 100m }
+            limits: { memory: 512Mi }
