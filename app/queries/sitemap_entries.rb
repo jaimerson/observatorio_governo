@@ -1,0 +1,37 @@
+# Every deputy page that belongs in sitemap.xml, from ONE query: the deputy's own page, and (only
+# when there is something on them) the list of bills and the list of spending, each with the time
+# its data last changed. Reads only from our database. The sitemap protocol allows 50,000 URLs per
+# file, so the result is cut there (we are nowhere near).
+class SitemapEntries
+  Entry = Data.define(:kind, :deputy, :lastmod)
+
+  LIMIT = 50_000
+
+  SQL = <<~SQL.squish.freeze
+    SELECT d.id, d.name, 'show' AS kind, d.updated_at AS lastmod
+      FROM deputies d
+    UNION ALL
+    SELECT d.id, d.name, 'projects', GREATEST(d.updated_at, MAX(p.updated_at))
+      FROM deputies d
+      JOIN proposition_authorships a ON a.deputy_id = d.id
+      JOIN propositions p ON p.id = a.proposition_id AND p.type_code IN (:project_types)
+     GROUP BY d.id
+    UNION ALL
+    SELECT d.id, d.name, 'expenses', MAX(m.updated_at)
+      FROM deputies d
+      JOIN expense_months m ON m.deputy_id = d.id AND m.fetched_at IS NOT NULL
+     GROUP BY d.id
+    ORDER BY id, kind
+    LIMIT :limit
+  SQL
+
+  def self.call = new.call
+
+  # [Entry(kind: "show" | "projects" | "expenses", deputy: Deputy (id and name only), lastmod: Time)]
+  def call
+    sql = ActiveRecord::Base.sanitize_sql_array([ SQL, { project_types: Proposition::PROJECT_TYPES, limit: LIMIT } ])
+    ActiveRecord::Base.connection.select_all(sql).cast_values.map do |id, name, kind, lastmod|
+      Entry.new(kind: kind, deputy: Deputy.new(id: id, name: name), lastmod: lastmod)
+    end
+  end
+end
