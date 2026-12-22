@@ -38,6 +38,10 @@ echo "==> Stopping Elasticsearch for the duration of the deploy"
 k scale statefulset/elasticsearch --replicas=0 || echo "(no Elasticsearch yet)"
 k wait --for=delete pod -l app=elasticsearch --timeout=120s || true
 
+# The migration Job reads app-config too, so it must exist before the Job starts (on the
+# first deploy nothing has applied it yet).
+k apply -f k8s/app/00-config.yml
+
 echo "==> Migrating ($RELEASE)"
 envsubst '${IMAGE} ${RELEASE}' < k8s/templates/migrate-job.yml | k create -f -
 deadline=$((SECONDS + 300))
