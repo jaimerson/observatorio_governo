@@ -6,6 +6,10 @@ class Proposition < ApplicationRecord
   PROJECT_TYPES = %w[PL PLP PEC PDL PRC].freeze
   # "Transformado em Norma Jurídica": the bill became law (or another binding norm).
   BECAME_LAW = 1140
+  # "Aguardando Apreciação pelo Senado Federal": the Câmara approved it and sent it on.
+  AWAITING_SENATE = 926
+  # What counts as "approved": passed by the Câmara (and, for the first, the whole way).
+  APPROVED = [ BECAME_LAW, AWAITING_SENATE ].freeze
   STATUS_REFRESH_AFTER = 30.days
   # Bills older than this are not rechecked once their status is known.
   RECHECK_WINDOW = 5.years
@@ -17,6 +21,8 @@ class Proposition < ApplicationRecord
 
   scope :projects, -> { where(type_code: PROJECT_TYPES) }
   scope :became_law, -> { where(status_code: BECAME_LAW) }
+  scope :awaiting_senate, -> { where(status_code: AWAITING_SENATE) }
+  scope :approved, -> { where(status_code: APPROVED) }
   scope :presented_between, ->(range) { where(presented_on: range) }
 
   # Bills whose status is unknown, or that haven't become law and are recent enough to still change.

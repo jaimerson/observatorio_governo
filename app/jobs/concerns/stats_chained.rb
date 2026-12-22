@@ -1,5 +1,5 @@
 # For the jobs that make up StatsChain. They take `chain_deputy:` (the deputy's external id) and
-# `chain_window:` ("current" or "history") when run as a step of a chain, and then queue the next
+# `chain_window:` (a StatsChain::Scope: "current" or "history:<date>") when run as a step of a chain, and then queue the next
 # step; run on their own (console) they leave them out and nothing follows. A step that fails
 # for good doesn't stall the chain: it moves on.
 module StatsChained
@@ -16,13 +16,14 @@ module StatsChained
     Deputy.find_by(external_id: id) if id
   end
 
-  def chained_window = (chain_options[:chain_window] || "current").to_sym
+  # Where the chain is working (StatsChain::Scope, parsed from the "chain_window" string).
+  def chained_scope = StatsChain::Scope.parse(chain_options[:chain_window])
 
   # What to do when the step has failed for good. By default the deputy is skipped (the chain moves
   # on); a job whose failure is specific to a small piece of the work overrides this.
   def give_up(_error)
     deputy = chained_deputy
-    StatsChain.skip(deputy, window: chained_window) if deputy
+    StatsChain.skip(deputy, scope: chained_scope) if deputy
   end
 
   private
@@ -32,6 +33,6 @@ module StatsChained
   def continue_chain(chain_deputy, chain_window)
     return unless chain_deputy
 
-    StatsChain.advance(Deputy.find_by!(external_id: chain_deputy), window: (chain_window || "current").to_sym)
+    StatsChain.advance(Deputy.find_by!(external_id: chain_deputy), scope: StatsChain::Scope.parse(chain_window))
   end
 end

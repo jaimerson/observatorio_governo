@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_21_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_22_110000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -88,12 +88,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_130000) do
     t.index ["expense_month_id"], name: "index_expenses_on_expense_month_id"
   end
 
+  create_table "legislature_memberships", force: :cascade do |t|
+    t.bigint "deputy_id", null: false
+    t.bigint "legislature_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["deputy_id", "legislature_id"], name: "index_legislature_memberships_on_deputy_id_and_legislature_id", unique: true
+    t.index ["deputy_id"], name: "index_legislature_memberships_on_deputy_id"
+    t.index ["legislature_id"], name: "index_legislature_memberships_on_legislature_id"
+  end
+
   create_table "legislatures", force: :cascade do |t|
     t.integer "external_id", null: false
     t.date "starts_on", null: false
     t.date "ends_on", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "members_fetched_at"
     t.index ["external_id"], name: "index_legislatures_on_external_id", unique: true
   end
 
@@ -162,6 +173,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_130000) do
   add_foreign_key "deputies", "states", on_delete: :nullify
   add_foreign_key "expense_months", "deputies"
   add_foreign_key "expenses", "expense_months"
+  add_foreign_key "legislature_memberships", "deputies"
+  add_foreign_key "legislature_memberships", "legislatures"
   add_foreign_key "office_periods", "deputies"
   add_foreign_key "parties", "deputies", column: "leader_id", on_delete: :nullify
   add_foreign_key "proposition_authorships", "deputies"

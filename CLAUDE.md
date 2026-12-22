@@ -27,10 +27,12 @@ the purpose and the development environment.
    and one job should make **one API call**; enqueue a follow-up job for the next
    page (see `PaginatedFetch`). The daily refresh is a chain (states, legislatures,
    parties, deputies, details), each job enqueueing the next; add new resources to
-   the chain in dependency order rather than adding unordered cron entries. Statistics for the current legislature are such a chain
-   (`StatsChain`: deputy by deputy, each step derived from the database). Only their history is
-   too big for that pass: `FetchDeputyBackfillJob` does one deputy's past as the same kind of chain,
-   and `ScheduleStatsBackfillJob` (every 10 minutes) queues a few deputies at a time, a minute apart.
+   the chain in dependency order rather than adding unordered cron entries. Statistics for the current month are such a chain
+   (`StatsChain`: deputy by deputy, each step derived from the database). The history is too big
+   for that pass: `ScheduleStatsBackfillJob` (every 10 minutes) queues `FetchDeputyBackfillJob`, which
+   fetches one deputy's next older batch (`STATS_BATCH_MONTHS` months) and stops, until nothing older
+   is left and the deputy is marked done (`backfill_completed_at`). A data migration kicks off the
+   current-month pass on deploy (queued, never run inside the migration: the deploy gives it five minutes).
 5. Data we mirror is never deleted just because it vanished from the API unless a
    task is explicitly written for that.
 6. **Everything the user reads goes through I18n.** The UI is in pt-BR by default;

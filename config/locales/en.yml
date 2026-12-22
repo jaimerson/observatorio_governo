@@ -106,7 +106,7 @@ en:
         see_details: See details
         partial: Partial
         partial_months: "Partial: %{done} of %{expected} months loaded so far."
-        method: "Spending: the sum of the parliamentary allowance documents' values minus disallowed amounts. Approved: bills, complementary bills, constitutional amendments, legislative decrees and resolutions that became a legal norm. Authorship includes co-authorship. The data comes from the Chamber of Deputies and the history is loaded gradually, so some figures show as partial."
+        method: "Spending: the sum of the parliamentary allowance documents' values minus disallowed amounts. Approved: bills, complementary bills, constitutional amendments, legislative decrees and resolutions the Chamber approved: those that became a legal norm and those awaiting the Senate. Authorship includes co-authorship. The data comes from the Chamber of Deputies and the history is loaded gradually, so some figures show as partial."
         duration:
           years:
             one: "%{count} year"
@@ -118,6 +118,7 @@ en:
         years:
           title: Years in office
           hint: Will be calculated from the legislatures served.
+          at_least: "at least %{duration}"
           caption:
             one: "In office across %{count} legislature, since %{since}."
             other: "In office across %{count} legislatures, since %{since}."
@@ -136,7 +137,8 @@ en:
         approved:
           title: Approved bills
           hint: Authored bills that were approved.
-          caption: "Bills that became law or another norm in legislature %{number}."
+          caption: "Bills approved by the Chamber in legislature %{number}: they became law or await the Senate."
+          split: "Became law: %{law}. Awaiting the Senate: %{senate}."
           unchecked:
             one: "%{count} bill's status is still to be checked."
             other: "%{count} bills' statuses are still to be checked."

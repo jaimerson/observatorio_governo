@@ -6,7 +6,9 @@ RSpec.describe DeputyStats do
   let!(:legislature) { create(:legislature, external_id: 57, starts_on: Date.new(2023, 2, 1), ends_on: Date.new(2027, 1, 31)) }
   let(:stats) { described_class.new(deputy, today: today) }
 
-  before { create(:legislature, external_id: 56, starts_on: Date.new(2019, 2, 1), ends_on: Date.new(2023, 1, 31)) }
+  let!(:previous) { create(:legislature, external_id: 56, starts_on: Date.new(2019, 2, 1), ends_on: Date.new(2023, 1, 31)) }
+
+  def members_fetched = Legislature.update_all(members_fetched_at: Time.current)
 
   it "has nothing until the sources are fetched" do
     expect([ stats.service, stats.spending, stats.bills ]).to eq([ nil, nil, nil ])
@@ -17,10 +19,27 @@ RSpec.describe DeputyStats do
       create(:office_period, deputy: deputy, started_on: Date.new(2021, 2, 1), ended_on: Date.new(2022, 1, 31))
       create(:office_period, deputy: deputy, started_on: Date.new(2023, 2, 1), ended_on: nil)
 
+      members_fetched
       service = stats.service
 
       expect(service.days).to eq(365 + (today - Date.new(2023, 2, 1)).to_i + 1)
-      expect(service).to have_attributes(since: Date.new(2021, 2, 1), terms: 2)
+      expect(service).to have_attributes(since: Date.new(2019, 2, 1), terms: 2, days_complete: true) # since = start of his first legislature
+    end
+
+    it "waits until every legislature's members are known: the years would be wrong otherwise" do
+      create(:office_period, deputy: deputy, started_on: Date.new(2023, 2, 1))
+      legislature.update!(members_fetched_at: Time.current) # `previous` is still missing
+
+      expect(stats.service).to be_nil
+    end
+
+    it "counts the mandates the deputy's own history leaves out, and says the time is then a lower bound" do
+      create(:office_period, deputy: deputy, started_on: Date.new(2023, 2, 1), ended_on: nil)
+      older = create(:legislature, external_id: 50, starts_on: Date.new(1995, 2, 1), ends_on: Date.new(1999, 1, 31))
+      [ older, previous, legislature ].each { |l| deputy.legislature_memberships.create!(legislature: l) }
+      members_fetched
+
+      expect(stats.service).to have_attributes(terms: 3, since: Date.new(1995, 2, 1), days_complete: false)
     end
   end
 
@@ -62,6 +81,19 @@ RSpec.describe DeputyStats do
 
       expect(stats.bills).to have_attributes(proposed: 3, proposed_total: 4, approved: 1, approved_total: 2, unchecked: 1, unchecked_total: 1)
       expect(stats.bills).not_to be_approved_complete
+    end
+  end
+
+  describe "#bills, approved" do
+    before { deputy.update!(propositions_fetched_at: Time.current) }
+
+    it "counts bills that became law and bills awaiting the Senate, and keeps the two apart" do
+      [ Proposition::BECAME_LAW, Proposition::BECAME_LAW, Proposition::AWAITING_SENATE, 915 ].each do |code|
+        bill = create(:proposition, presented_on: Date.new(2025, 1, 1), status_code: code, status_fetched_at: 1.day.ago)
+        deputy.proposition_authorships.create!(proposition: bill)
+      end
+
+      expect(stats.bills).to have_attributes(approved: 3, became_law: 2, awaiting_senate: 1)
     end
   end
 end

@@ -1,22 +1,23 @@
-# Trickles the statistics history in, a deputy at a time. Every run (see the schedule) queues a few
-# deputies' FetchDeputyBackfillJob, a minute apart, so the long past of all 500+ deputies never
-# competes with the rest of the app for the API's budget. Deputies whose history is done are
-# left alone; ones queued recently (and maybe still running) are skipped. It makes no API call.
-# STATS_BACKFILL_DEPUTIES sets how many deputies per run (default 10, a minute apart).
+# Walks every deputy's history back, a batch at a time (see StatsChain). Every run queues the
+# next batch of the deputies furthest behind (the ones asked for longest ago), a few seconds apart so
+# they don't all hit the API at once. Deputies whose history is complete are left alone, as are ones
+# queued so recently that their batch may still be running. It makes no API call itself.
+# STATS_BACKFILL_DEPUTIES sets how many deputies per run (default 50).
 class ScheduleStatsBackfillJob < ApplicationJob
   queue_as :default
 
-  SPACING = 1.minute
-  CLAIM_FOR = 3.hours
+  SPACING = 5.seconds
+  CLAIM_FOR = 30.minutes
 
   def perform
-    self.class.queue_deputies(limit: ENV.fetch("STATS_BACKFILL_DEPUTIES", 10).to_i)
+    self.class.queue_deputies(limit: ENV.fetch("STATS_BACKFILL_DEPUTIES", 50).to_i)
   end
 
-  # Queues the next `limit` deputies still needing their history (nil = all of them), `spacing` apart.
+  # Queues the next batch of up to `limit` deputies still needing their history (nil = all), `spacing` apart.
   def self.queue_deputies(limit: nil, spacing: SPACING)
-    scope = Deputy.where.not(history_fetched_at: nil).where(backfill_completed_at: nil)
-                  .where("backfill_requested_at IS NULL OR backfill_requested_at < ?", CLAIM_FOR.ago).order(:id)
+    scope = Deputy.where(backfill_completed_at: nil)
+                  .where("backfill_requested_at IS NULL OR backfill_requested_at < ?", CLAIM_FOR.ago)
+                  .order(Arel.sql("backfill_requested_at ASC NULLS FIRST"), :id)
     deputies = (limit ? scope.limit(limit) : scope).to_a
     Deputy.where(id: deputies).update_all(backfill_requested_at: Time.current)
     deputies.each_with_index { |deputy, i| FetchDeputyBackfillJob.set(wait: (i * spacing).seconds).perform_later(deputy.external_id) }

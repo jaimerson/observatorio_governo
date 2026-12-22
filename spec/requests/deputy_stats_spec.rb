@@ -4,7 +4,7 @@ RSpec.describe "Deputy statistics", type: :request do
   let(:deputy) { create(:deputy) }
   let(:body) { CGI.unescapeHTML(response.body) }
 
-  before { create(:legislature, external_id: 57, starts_on: Date.new(2023, 2, 1), ends_on: Date.new(2027, 1, 31)) }
+  before { create(:legislature, external_id: 57, starts_on: Date.new(2023, 2, 1), ends_on: Date.new(2027, 1, 31), members_fetched_at: Time.current) }
 
   it "shows placeholders, with no numbers, while nothing is fetched" do
     get deputy_path(deputy)
@@ -22,7 +22,7 @@ RSpec.describe "Deputy statistics", type: :request do
 
     get deputy_path(deputy)
 
-    expect(body).to include("R$ 123.457", "Parcial", "meses já carregados", "Projetos que viraram lei", "Em exercício em 1 legislatura, desde 2023")
+    expect(body).to include("R$ 123.457", "Parcial", "meses já carregados", "Viraram lei: 1. Aguardam o Senado: 0.", "Em exercício em 1 legislatura, desde 2023")
   end
 
   it "is translated" do

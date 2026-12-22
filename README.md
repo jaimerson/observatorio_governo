@@ -98,8 +98,8 @@ bundle exec rails fetch:parties
 bundle exec rails fetch:deputies       # needs states, legislatures and parties first
 bundle exec rails fetch:party_details  # party leaders
 bundle exec rails fetch:deputy_details # FORCE=1 refetches everyone, not just stale ones
-bundle exec rails fetch:stats          # statistics of the current legislature, all deputies (also part of fetch:all)
-bundle exec rails fetch:stats_history  # the older history of the next LIMIT=n deputies (default 5)
+bundle exec rails fetch:stats          # this month's statistics, all deputies (also part of fetch:all)
+bundle exec rails fetch:stats_history  # the next batch of older history for LIMIT=n deputies (default 5)
 bundle exec rails searchkick:reindex CLASS=Deputy   # rebuild the search index
 ```
 
@@ -113,20 +113,21 @@ re-run, and the search index is updated asynchronously as records change.
 
 **Statistics** (years in office, spending, bills proposed and approved) come in two parts:
 
-- **The current legislature, for every deputy,** is part of the daily chain (and of `fetch:all`).
+- **This month, for every deputy,** is part of the daily chain (and of `fetch:stats` / `fetch:all`).
   `StatsChain` goes deputy by deputy, one job in flight at a time, each job making one API
   call and then asking for the next step, which it works out from what is already stored: the
   deputy's office periods (`/deputados/{id}/historico`), their authored bills (`/proposicoes`),
-  the status and full-text link of each bill of this legislature (`/proposicoes/{id}`; the list
-  can't be filtered by status) and spending month by month (`/deputados/{id}/despesas`). The
-  first run takes hours; after that only what changed is fetched, and recent months are
-  refreshed weekly.
+  the status and full-text link of each bill presented this month (`/proposicoes/{id}`; the list
+  can't be filtered by status) and this month's spending (`/deputados/{id}/despesas`). A data
+  migration starts this pass once on deploy, so a new release has the month's figures soon.
 - **The history before it** (older bills' statuses, spending back to 2009) is far too big to do in
-  one go, so it is fetched one deputy at a time: `FetchDeputyBackfillJob` runs the same kind of
-  chain for one deputy's past. `ScheduleStatsBackfillJob` runs every 10 minutes and queues the next
-  few deputies, a minute apart (`STATS_BACKFILL_DEPUTIES`, default 10). A deputy whose history is
-  done is not queued again. Queue them all by hand with `ScheduleStatsBackfillJob.queue_deputies`,
-  or do a few synchronously with `rake fetch:stats_history LIMIT=n`.
+  one go, so it is walked back a **batch** at a time (`STATS_BATCH_MONTHS` months, default 3):
+  `ScheduleStatsBackfillJob` runs every 10 minutes and queues `FetchDeputyBackfillJob` for the
+  deputies furthest behind (`STATS_BACKFILL_DEPUTIES` of them, default 50, a few seconds apart).
+  Each one fetches the newest months of spending not stored yet and the status of the bills
+  presented in them, then stops; the next run takes the next older batch. When nothing older is
+  left the deputy is marked as done (`backfill_completed_at`) and is not queued again. Do a few
+  by hand with `rake fetch:stats_history LIMIT=n`.
 
 Every call to the API is logged (`camara_api path=... outcome=200 ms=...`; the outcome is the HTTP
 status, `429` or `error`), which is how to see the real request rate and any trouble with its limits.

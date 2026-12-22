@@ -27,7 +27,7 @@ class DeputyStatsDecorator
     service = stats.service
     return Card.new(:years, nil, nil, [], false, nil) unless service
 
-    Card.new(:years, duration(service.days), t("years.caption", count: service.terms, since: service.since.year), [], false, nil)
+    Card.new(:years, (service.days_complete ? duration(service.days) : t("years.at_least", duration: duration(service.days))), t("years.caption", count: service.terms, since: service.since.year), [], false, nil)
   end
 
   def spending
@@ -54,6 +54,7 @@ class DeputyStatsDecorator
     return Card.new(:approved, nil, nil, [], false, nil) unless bills
 
     notes = []
+    notes << t("approved.split", law: bills.became_law, senate: bills.awaiting_senate) if bills.approved.positive?
     notes << t("approved.unchecked", count: bills.unchecked) unless bills.approved_complete?
     notes << t("approved.total", count: bills.approved_total) if bills.approved_total_complete? && bills.approved_total > bills.approved
     Card.new(:approved, view.number_with_delimiter(bills.approved), t("approved.caption", number: legislature_number), notes, !bills.approved_complete?, view.deputy_projects_path(stats.deputy, filtro: "aprovados"))

@@ -11,8 +11,8 @@ Rails.application.config.x.sidekiq_schedule = {
     "queue" => "default",
     "active_job" => true
   },
-  # The statistics of the current legislature are part of the daily chain (FetchCurrentStatsJob).
-  # Their history is far too big for one run, so it trickles in a few deputies at a time instead.
+  # This month's statistics are part of the daily chain (FetchCurrentStatsJob). Their history is
+  # far too big for one run, so it is walked back a batch (a few months) per deputy per run instead.
   "schedule_stats_backfill" => {
     "cron" => "*/10 * * * *",
     "class" => "ScheduleStatsBackfillJob",

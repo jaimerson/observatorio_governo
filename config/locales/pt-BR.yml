@@ -106,7 +106,7 @@ pt-BR:
         see_details: Ver detalhes
         partial: Parcial
         partial_months: "Parcial: %{done} de %{expected} meses já carregados."
-        method: "Gastos: soma dos valores dos documentos da cota parlamentar menos as glosas. Aprovados: projetos de lei, de lei complementar, propostas de emenda à Constituição, decretos legislativos e resoluções que viraram norma jurídica. Autoria inclui coautoria. Os dados vêm da Câmara dos Deputados e o histórico é carregado aos poucos, por isso alguns números aparecem como parciais."
+        method: "Gastos: soma dos valores dos documentos da cota parlamentar menos as glosas. Aprovados: projetos de lei, de lei complementar, propostas de emenda à Constituição, decretos legislativos e resoluções que a Câmara aprovou: os que viraram norma jurídica e os que aguardam apreciação do Senado. Autoria inclui coautoria. Os dados vêm da Câmara dos Deputados e o histórico é carregado aos poucos, por isso alguns números aparecem como parciais."
         duration:
           years:
             one: "%{count} ano"
@@ -118,6 +118,7 @@ pt-BR:
         years:
           title: Anos de mandato
           hint: Será calculado a partir das legislaturas em que exerceu o mandato.
+          at_least: "pelo menos %{duration}"
           caption:
             one: "Em exercício em %{count} legislatura, desde %{since}."
             other: "Em exercício em %{count} legislaturas, desde %{since}."
@@ -136,7 +137,8 @@ pt-BR:
         approved:
           title: Projetos aprovados
           hint: Proposições de sua autoria que foram aprovadas.
-          caption: "Projetos que viraram lei ou outra norma na %{number}ª legislatura."
+          caption: "Projetos aprovados pela Câmara na %{number}ª legislatura: viraram lei ou aguardam o Senado."
+          split: "Viraram lei: %{law}. Aguardam o Senado: %{senate}."
           unchecked:
             one: "Falta conferir a situação de %{count} projeto."
             other: "Falta conferir a situação de %{count} projetos."

@@ -15,7 +15,7 @@ class FetchExpensesJob < ApplicationJob
 
     ExpenseMonth.find_or_initialize_by(deputy: deputy, year: year, month: month).update!(failed_at: Time.current)
     Rails.logger.warn("expenses month gave up deputy=#{deputy.external_id} month=#{month}-#{year} error=#{error.class}")
-    (chained_deputy ? StatsChain.advance(chained_deputy, window: chained_window) : nil)
+    (chained_deputy ? StatsChain.advance(chained_deputy, scope: chained_scope) : nil)
   end
 
   def perform(deputy_external_id, year, month, page = 1, chain_deputy: nil, chain_window: nil)

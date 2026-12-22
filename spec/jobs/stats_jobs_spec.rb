@@ -80,7 +80,7 @@ RSpec.describe "Statistics fetch jobs" do
 
     it "is not picked again until the cool-down has passed, and not by the plan's next month either" do
       ExpenseMonth.create!(deputy: deputy, year: 2026, month: 5, failed_at: 1.hour.ago)
-      expect(ExpensePlan.next_for(deputy, window: :current, today: today)).to have_attributes(year: 2026, month: 4)
+      expect(ExpensePlan.next_for(deputy, window: :current, today: today)).to be_nil
 
       ExpenseMonth.find_by!(deputy: deputy, year: 2026, month: 5).update!(failed_at: 7.hours.ago)
       expect(ExpensePlan.next_for(deputy, window: :current, today: today)).to have_attributes(year: 2026, month: 5)
@@ -129,23 +129,22 @@ RSpec.describe "Statistics fetch jobs" do
   describe ScheduleStatsBackfillJob do
     def waits = enqueued_jobs.select { |j| j["job_class"] == "FetchDeputyBackfillJob" }.map { |j| [ j["arguments"].first, j["scheduled_at"] ] }
 
-    let(:deputies) { create_list(:deputy, 3, history_fetched_at: 1.day.ago) }
+    let!(:deputies) { create_list(:deputy, 3) }
 
-    it "queues the next few deputies whose history isn't done, a minute apart" do
-      deputies
-      create(:deputy) # office periods not fetched yet: not ready
-      create(:deputy, history_fetched_at: 1.day.ago, backfill_completed_at: 1.hour.ago) # done
+    before { Deputy.where.not(id: deputies).destroy_all }
+
+    it "queues the next batch of a few deputies whose history isn't done, a few seconds apart" do
+      create(:deputy, backfill_completed_at: 1.hour.ago) # done
 
       expect(described_class.queue_deputies(limit: 2)).to eq(2)
 
       queued = waits
       expect(queued.map(&:first)).to eq(deputies.first(2).map(&:external_id))
       first, second = queued.map { |_, at| Time.zone.parse(at) }
-      expect(second - first).to be_within(1).of(60)
+      expect(second - first).to be_within(1).of(described_class::SPACING)
     end
 
     it "marks them, so the next run takes the following ones" do
-      deputies
       described_class.queue_deputies(limit: 2)
       clear_enqueued_jobs
 
@@ -154,14 +153,17 @@ RSpec.describe "Statistics fetch jobs" do
       expect(waits.map(&:first)).to eq([ deputies.last.external_id ])
     end
 
-    it "tries a deputy again if its job seems lost" do
-      deputies.first.update!(backfill_requested_at: 5.hours.ago)
-      described_class.queue_deputies(limit: 1)
-      expect(waits.map(&:first)).to eq([ deputies.first.external_id ])
+    it "comes back to a deputy once its claim has run out, the one asked for longest ago first" do
+      deputies.first.update!(backfill_requested_at: 2.hours.ago)
+      deputies.second.update!(backfill_requested_at: 5.hours.ago)
+      deputies.last.update!(backfill_requested_at: 5.minutes.ago)
+
+      described_class.queue_deputies(limit: 5)
+
+      expect(waits.map(&:first)).to eq([ deputies.second, deputies.first ].map(&:external_id))
     end
 
     it "can itself be queued, as the cron entry does (perform_later), and honours STATS_BACKFILL_DEPUTIES" do
-      deputies
       stub_const("ENV", ENV.to_h.merge("STATS_BACKFILL_DEPUTIES" => "1"))
 
       expect { described_class.perform_later }.to have_enqueued_job(described_class)
@@ -171,24 +173,26 @@ RSpec.describe "Statistics fetch jobs" do
   end
 
   describe FetchDeputyBackfillJob do
-    before { create(:legislature, starts_on: Date.new(2023, 2, 1), ends_on: Date.new(2027, 1, 31)) }
+    let(:today) { Date.current }
 
-    it "starts the deputy's history chain: older bills first, then months before this legislature, and stops at the deputy" do
-      deputy.update!(history_fetched_at: 1.day.ago, propositions_fetched_at: 1.day.ago)
-      old = create(:proposition, presented_on: Date.new(2021, 1, 1))
+    before { deputy.update!(history_fetched_at: 1.day.ago, propositions_fetched_at: 1.day.ago) }
+
+    it "starts a batch: the status of the bills presented in the newest months, then those months' spending" do
+      first_of_month = today.beginning_of_month
+      create(:office_period, deputy: deputy, started_on: first_of_month << 12)
+      old = create(:proposition, presented_on: first_of_month << 1)
       deputy.proposition_authorships.create!(proposition: old)
-      create(:office_period, deputy: deputy, started_on: Date.new(2022, 12, 1))
+      floor = (first_of_month << 3).iso8601
 
       expect { described_class.perform_now(deputy.external_id) }
-        .to have_enqueued_job(FetchPropositionStatusJob).with(old.external_id, chain_deputy: deputy.external_id, chain_window: "history")
+        .to have_enqueued_job(FetchPropositionStatusJob).with(old.external_id, chain_deputy: deputy.external_id, chain_window: "history:#{floor}")
 
       old.update!(status_code: 915, status_fetched_at: Time.current)
       expect { described_class.perform_now(deputy.external_id) }
-        .to have_enqueued_job(FetchExpensesJob).with(deputy.external_id, 2023, 1, chain_deputy: deputy.external_id, chain_window: "history")
+        .to have_enqueued_job(FetchExpensesJob).with(deputy.external_id, (first_of_month << 1).year, (first_of_month << 1).month, chain_deputy: deputy.external_id, chain_window: a_string_starting_with("history:"))
     end
 
     it "marks the deputy done, and never moves on to another deputy, when nothing older is left" do
-      deputy.update!(history_fetched_at: 1.day.ago, propositions_fetched_at: 1.day.ago)
       create(:deputy)
 
       expect { described_class.perform_now(deputy.external_id) }.not_to have_enqueued_job
