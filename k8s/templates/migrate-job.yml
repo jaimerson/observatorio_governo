@@ -6,6 +6,7 @@ kind: Job
 metadata:
   name: migrate-${RELEASE}
   namespace: observatorio
+  labels: { app: migrate }
 spec:
   backoffLimit: 0
   ttlSecondsAfterFinished: 86400
