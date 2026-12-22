@@ -18,6 +18,8 @@ module Camara
       fetch_deputies
       fetch_party_details
       fetch_deputy_details
+      fetch_legislature_members
+      fetch_current_stats
     end
 
     def fetch_states
@@ -51,6 +53,45 @@ module Camara
       end
     end
 
+    # Who sat in each legislature (needs the legislatures and deputies): for the years in service.
+    def fetch_legislature_members
+      each_with_progress("legislature members", FetchLegislatureMembersJob.pending.to_a) do |legislature|
+        page = 0
+        each_page_of(->(number) { @client.deputies(page: number, legislature: legislature.external_id) }) do |body|
+          MembershipImporter.page(legislature, body)
+          page += 1
+        end
+        MembershipImporter.finish(legislature)
+      end
+    end
+
+    # This month's statistics for every deputy (the same steps as StatsChain, worked out from the
+    # database, so it resumes where it stopped): office periods, bills, the status of this month's
+    # bills, this month's spending.
+    def fetch_current_stats
+      each_with_progress("current month stats", Deputy.order(:id)) do |deputy|
+        while (step = StatsChain.next_step(deputy))
+          run_stats_step(step, deputy)
+        end
+      end
+    end
+
+    # The next batch of history (see StatsChain::BATCH_MONTHS) of the next `limit` deputies that
+    # still need it, what FetchDeputyBackfillJob does a deputy at a time.
+    def fetch_stats_history(limit: 5)
+      scope = Deputy.where(backfill_completed_at: nil).order(Arel.sql("backfill_requested_at ASC NULLS FIRST"),
+                                                             :id).limit(limit)
+      each_with_progress("history batch", scope) do |deputy|
+        deputy.update_columns(backfill_requested_at: Time.current)
+        scope_of_batch = StatsChain::Scope.new(:history, :auto)
+        while (step = StatsChain.next_step(deputy, scope: scope_of_batch))
+          run_stats_step(step, deputy)
+          scope_of_batch = StatsChain.resolve(deputy, scope_of_batch)
+        end
+        StatsChain.finish(deputy, :history)
+      end
+    end
+
     private
 
     def patiently(&) = Patiently.call(&)
@@ -75,6 +116,39 @@ module Camara
         @out.puts "#{label}: #{i + 1}/#{records.size}" if ((i + 1) % PROGRESS_EVERY).zero? || i + 1 == records.size
       end
       @out.puts "#{label}: nothing to do" if records.empty?
+    end
+
+    # One StatsChain step, done now instead of queued.
+    def run_stats_step(step, deputy)
+      id, year, month = step.arguments
+      case step.kind
+      when :history
+        OfficePeriodImporter.history(deputy, patiently { @client.deputy_history(id) })
+      when :propositions
+        each_page_of(->(page) {
+ @client.deputy_propositions(id, page: page) }) { |body| PropositionImporter.listing(deputy, body) }
+        deputy.update_columns(propositions_fetched_at: Time.current)
+      when :status
+        PropositionImporter.status(Proposition.find_by!(external_id: id), patiently { @client.proposition(id) })
+      when :expenses
+        page = 0
+        each_page_of(->(number) {
+ @client.deputy_expenses(id, year: year, month: month, page: number,
+                             legislature: Legislature.external_id_on(Date.new(year, month, 1))) }) do |body|
+          ExpenseImporter.page(deputy, year, month, page += 1, body)
+        end
+      end
+    end
+
+    def each_page_of(fetch)
+      page = 1
+      loop do
+        body = patiently { fetch.call(page) }
+        yield body
+        break unless Client.next_page?(body)
+
+        page += 1
+      end
     end
   end
 end

@@ -19,5 +19,11 @@ class FetchDeputiesJob < ApplicationJob
     ids.each_with_index do |(job, id), i|
       job.set(wait: (i * step).seconds).perform_later(id)
     end
+
+    # Who sat in each legislature (for the years in service), alongside the details.
+    FetchLegislatureMembersJob.set(wait: (ids.size * step).seconds).perform_later
+
+    # Then the statistics of the current legislature, for everyone (a chain, see StatsChain).
+    FetchCurrentStatsJob.set(wait: (ids.size * step).seconds).perform_later
   end
 end

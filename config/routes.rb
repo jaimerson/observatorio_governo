@@ -8,6 +8,9 @@ Rails.application.routes.draw do
   # Public URLs are in Portuguese; code and routes helpers stay in English.
   resources :deputies, path: "deputados", only: %i[index show] do
     get :suggestions, path: "sugestoes", on: :collection
+    # What the statistics on a deputy's page are made of.
+    resources :projects, path: "projetos", only: :index, controller: "deputy_projects"
+    resources :expenses, path: "gastos", only: :index, controller: "deputy_expenses"
   end
 
   # Policies and cookie consent. Public URLs are in Portuguese.

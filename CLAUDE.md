@@ -14,7 +14,7 @@ the purpose and the development environment.
 2. **Always fetch their data asynchronously.** Never call the Câmara API inside a
    web request, view, or controller; those read only from our database. Fetching
    happens in Sidekiq jobs (Active Job), for speed and fault tolerance.
-3. **Always go through `Camara::Client`**, which takes a slot from the shared
+3. **Always go through `Camara::Client`** (throttling and API gotchas: `docs/camara_api.md`), which takes a slot from the shared
    `Camara::Throttle` before each call. Don't use Net::HTTP/other clients directly
    against their API. The client raises `Camara::Throttled` instead of sleeping,
    so only call it from jobs that `include CamaraApi` (handles throttling
@@ -27,7 +27,12 @@ the purpose and the development environment.
    and one job should make **one API call**; enqueue a follow-up job for the next
    page (see `PaginatedFetch`). The daily refresh is a chain (states, legislatures,
    parties, deputies, details), each job enqueueing the next; add new resources to
-   the chain in dependency order rather than adding unordered cron entries.
+   the chain in dependency order rather than adding unordered cron entries. Statistics for the current month are such a chain
+   (`StatsChain`: deputy by deputy, each step derived from the database). The history is too big
+   for that pass: `ScheduleStatsBackfillJob` (every 10 minutes) queues `FetchDeputyBackfillJob`, which
+   fetches one deputy's next older batch (`STATS_BATCH_MONTHS` months) and stops, until nothing older
+   is left and the deputy is marked done (`backfill_completed_at`). A data migration kicks off the
+   current-month pass on deploy (queued, never run inside the migration: the deploy gives it five minutes).
 5. Data we mirror is never deleted just because it vanished from the API unless a
    task is explicitly written for that.
 6. **Everything the user reads goes through I18n.** The UI is in pt-BR by default;
@@ -38,7 +43,9 @@ the purpose and the development environment.
 7. **Don't store personal data we don't need.** The one deliberate exception is the
    deputies' CPF, which the API publishes and we keep (`deputies.cpf`, 11 digits) for
    future use: never render it, index it (`search_data`), log it (it is in
-   `filter_parameters`) or put it in URLs. Third-party URLs are stored only if http(s) (`HttpUrl.sanitize`) and
+   `filter_parameters`) or put it in URLs. Spending lines keep the supplier's name and CNPJ/CPF
+   (`expenses.supplier_tax_id`, digits only; published with each document): like the deputies' CPF, never render, index or log it,
+   since it can be a private person's. Third-party URLs are stored only if http(s) (`HttpUrl.sanitize`) and
    rendered through `external_link`.
 8. **Nothing is stored in the browser before the visitor consents**, except what is
    strictly necessary. Cookies and `localStorage` count alike: the only cookies are
@@ -55,6 +62,13 @@ the purpose and the development environment.
    `DeputySearch`**, which falls back to Postgres if Elasticsearch is unreachable.
    `upsert_all` skips callbacks, so imports must call the model's `reindex_records`
    (see `DeputyImporter.page`). Indexing is async (`callbacks: :async`).
+
+## Reporting problems
+
+Use `IssueReporter.warn` / `.error` (`app/lib/issue_reporter.rb`) instead of a bare `Rails.logger.warn/error` for
+anything worth somebody's attention: it logs and reports to Sentry with the same severity. Pass a `fingerprint:` to
+group messages that differ only in numbers or ids, and never put personal data in the message or `extra`. Plain
+`Rails.logger` stays for debug/info noise.
 
 ## Git workflow
 
@@ -89,6 +103,10 @@ the purpose and the development environment.
   breve") with no numbers: never display fake data about real people.
 - Policies, the banner and error pages are translated like everything else
   (`config/locales/site.*.yml`). Who runs the site comes from `LGPD_*` env vars, never hard-coded.
+- Controllers stay thin: build one **view model** (`app/view_models/`, e.g. `DeputyExpensesViewModel.new(deputy,
+  params.slice(:ano, :mes, :pagina))`) from the whitelisted params and assign it to `@view_model`; the view reads
+  everything from it (queries, pagination, derived figures) instead of a pile of instance variables and logic in the
+  controller or view. Lines stay within 120 columns (RuboCop enforces it).
 - Models hold persistence (associations, validations, scopes) and the search index only. Parsing and importing API responses lives in `app/importers/` (`DeputyImporter.page`, `.detail`...), view-shaped data in plain objects built from permitted params (`DeputiesIndex`). `Camara::SyncFetch` methods are `fetch_*`.
 - Static assets (flags, images) go in `app/assets/images/`, not inline in helpers or views. The layout of the home photo cloud is a frontend concern (`lib/cloud_layout.js`); the server only supplies photo URLs.
 - Layout: `app/lib/clients/camara/` (API client + throttle; a nested autoload root, so the namespace is `Camara::`, not `Clients::Camara::`), `app/jobs/` (+ `concerns/camara_api.rb`, `concerns/paginated_fetch.rb`), `app/models/deputy_search.rb`.

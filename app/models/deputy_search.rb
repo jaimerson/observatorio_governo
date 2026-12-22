@@ -30,7 +30,7 @@ class DeputySearch
   def results
     @results ||= search_elasticsearch
   rescue *SEARCH_ERRORS => e
-    Rails.logger.warn("DeputySearch: falling back to SQL (#{e.class}: #{e.message})")
+    IssueReporter.warn("DeputySearch: falling back to SQL (#{e.class}: #{e.message})", fingerprint: "search-fallback")
     search_sql
   end
 
@@ -40,9 +40,10 @@ class DeputySearch
     return [] if query.blank?
 
     Deputy.search(query, fields: FIELDS, match: :word_start, misspellings: false,
-                  limit: limit, includes: %i[party state]).to_a
+                         limit: limit, includes: %i[party state]).to_a
   rescue *SEARCH_ERRORS => e
-    Rails.logger.warn("DeputySearch.suggest: falling back to SQL (#{e.class}: #{e.message})")
+    IssueReporter.warn("DeputySearch.suggest: falling back to SQL (#{e.class}: #{e.message})",
+                         fingerprint: "search-fallback")
     new(query: query).send(:sql_scope).limit(limit).to_a
   end
 

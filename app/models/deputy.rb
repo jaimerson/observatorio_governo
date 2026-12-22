@@ -20,6 +20,12 @@ class Deputy < ApplicationRecord
   # The party this deputy currently leads, if any.
   has_one :led_party, class_name: "Party", foreign_key: :leader_id, inverse_of: :leader, dependent: :nullify
 
+  has_many :office_periods, dependent: :destroy
+  has_many :legislature_memberships, dependent: :delete_all
+  has_many :expense_months, dependent: :destroy
+  has_many :proposition_authorships, dependent: :destroy
+  has_many :propositions, through: :proposition_authorships
+
   validates :external_id, presence: true, uniqueness: true
   validates :name, presence: true
 
@@ -39,6 +45,8 @@ class Deputy < ApplicationRecord
 
     where(external_id: external_ids).reindex(mode: :async)
   end
+
+  REFRESH_AFTER = 7.days
 
   # Details are refreshed weekly; the list is refreshed daily.
   def self.needing_details(older_than: 7.days)

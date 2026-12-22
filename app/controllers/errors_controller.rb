@@ -10,7 +10,8 @@ class ErrorsController < ActionController::Base
   CODES = [ 400, 404, 406, 422, 429, 500 ].freeze
 
   rescue_from(StandardError) do |error|
-    Rails.logger.error("Error page failed to render: #{error.class}: #{error.message}")
+    IssueReporter.error("Error page failed to render: #{error.class}: #{error.message}",
+                        fingerprint: "error-page")
     render file: Rails.public_path.join("500.html"), layout: false, status: :internal_server_error
   end
 

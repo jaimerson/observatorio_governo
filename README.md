@@ -30,10 +30,13 @@ Senate and other levels of government may follow.
   database; background jobs keep it fresh. That keeps pages fast and keeps us up
   when their API is slow or down.
 - **We are polite.** All API calls pass through a Redis-backed, fleet-wide
-  rate limiter (`Camara::Throttle`, GCRA algorithm). Defaults: 2 requests/second,
-  burst of 2 (`CAMARA_RATE_PER_SECOND`, `CAMARA_BURST`). When the budget is spent
-  the client raises `Camara::Throttled` rather than sleeping, and the job
-  re-enqueues itself for when a slot is free.
+  rate limiter (`Camara::Throttle`, GCRA algorithm). Defaults: 10 requests/second,
+  burst of 10 (`CAMARA_RATE_PER_SECOND`, `CAMARA_BURST`), which the API handled without a single error
+  or 429 in our tests (details and gotchas in `docs/camara_api.md`). When the
+  budget is spent the client raises `Camara::Throttled` rather than sleeping. The throttle
+  puts the caller in line and says when its turn is: the job re-enqueues itself for exactly
+  then and goes straight through, instead of retrying over and over. Sidekiq runs 10 threads
+  (`SIDEKIQ_CONCURRENCY`) to keep up. Every API call is logged with its outcome.
 
 ## What's in it so far
 
@@ -95,6 +98,8 @@ bundle exec rails fetch:parties
 bundle exec rails fetch:deputies       # needs states, legislatures and parties first
 bundle exec rails fetch:party_details  # party leaders
 bundle exec rails fetch:deputy_details # FORCE=1 refetches everyone, not just stale ones
+bundle exec rails fetch:stats          # this month's statistics, all deputies (also part of fetch:all)
+bundle exec rails fetch:stats_history  # the next batch of older history for LIMIT=n deputies (default 5)
 bundle exec rails searchkick:reindex CLASS=Deputy   # rebuild the search index
 ```
 
@@ -105,6 +110,34 @@ next: states, legislatures, parties, deputies, then party leaders and the detail
 deputies not refreshed in a week (spread out to match the throttle). Everything is
 an idempotent upsert keyed by the API's own id (`external_id`), so it is safe to
 re-run, and the search index is updated asynchronously as records change.
+
+**Statistics** (years in office, spending, bills proposed and approved) come in two parts:
+
+- **This month, for every deputy,** is part of the daily chain (and of `fetch:stats` / `fetch:all`).
+  `StatsChain` goes deputy by deputy, one job in flight at a time, each job making one API
+  call and then asking for the next step, which it works out from what is already stored: the
+  deputy's office periods (`/deputados/{id}/historico`), their authored bills (`/proposicoes`),
+  the status and full-text link of each bill presented this month (`/proposicoes/{id}`; the list
+  can't be filtered by status) and this month's spending (`/deputados/{id}/despesas`). A data
+  migration starts this pass once on deploy, so a new release has the month's figures soon.
+- **The history before it** (older bills' statuses, spending back to 2009) is far too big to do in
+  one go, so it is walked back a **batch** at a time (`STATS_BATCH_MONTHS` months, default 3):
+  `ScheduleStatsBackfillJob` runs every 10 minutes and queues `FetchDeputyBackfillJob` for the
+  deputies furthest behind (`STATS_BACKFILL_DEPUTIES` of them, default 50, a few seconds apart).
+  Each one fetches the newest months of spending not stored yet and the status of the bills
+  presented in them, then stops; the next run takes the next older batch. When nothing older is
+  left the deputy is marked as done (`backfill_completed_at`) and is not queued again. Do a few
+  by hand with `rake fetch:stats_history LIMIT=n`.
+
+Every call to the API is logged (`camara_api path=... outcome=200 ms=...`; the outcome is the HTTP
+status, `429` or `error`), which is how to see the real request rate and any trouble with its limits.
+
+Every spending line is stored (type, supplier name and CNPJ/CPF, date, amount, link to the document) so the
+numbers can be listed: click a figure on a deputy's page for the bills (with a link to each
+one's full text on camara.leg.br) or the documents behind the spending. Supplier CNPJ/CPF
+numbers are kept but never shown. Until a figure is complete the page marks it "Parcial" and says how much
+is in. Spending is `valorDocumento - valorGlosa`: the API's `valorLiquido` has the sign flipped.
+"Approved" means the bill became law or another norm ("Transformado em Norma Jurídica").
 
 ## Stack and setup
 

@@ -14,7 +14,8 @@ settings = {
 }
 
 if Rails.env.production? && ENV["SECRET_KEY_BASE_DUMMY"].blank?
-  missing = { "LGPD_CONTROLLER_NAME" => :controller_name, "LGPD_CONTACT_EMAIL" => :contact_email }.reject { |_, key| settings[key] }.keys
+  missing = { "LGPD_CONTROLLER_NAME" => :controller_name, "LGPD_CONTACT_EMAIL" => :contact_email }.reject { |_, key|
+ settings[key] }.keys
   raise "Set #{missing.join(' and ')}: the privacy and cookie policies must name who runs the site" if missing.any?
 elsif !Rails.env.production?
   settings[:controller_name] ||= "Example Controller (development)"

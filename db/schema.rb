@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_110000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_22_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -45,6 +45,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_110000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "cpf", limit: 11
+    t.datetime "history_fetched_at"
+    t.datetime "propositions_fetched_at"
+    t.datetime "backfill_requested_at"
+    t.datetime "backfill_completed_at"
     t.index ["birth_state_id"], name: "index_deputies_on_birth_state_id"
     t.index ["cpf"], name: "index_deputies_on_cpf"
     t.index ["external_id"], name: "index_deputies_on_external_id", unique: true
@@ -55,13 +59,63 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_110000) do
     t.index ["state_id"], name: "index_deputies_on_state_id"
   end
 
+  create_table "expense_months", force: :cascade do |t|
+    t.bigint "deputy_id", null: false
+    t.integer "year", limit: 2, null: false
+    t.integer "month", limit: 2, null: false
+    t.bigint "total_cents", default: 0, null: false
+    t.integer "items_count", default: 0, null: false
+    t.datetime "fetched_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.datetime "failed_at"
+    t.index ["deputy_id", "year", "month"], name: "index_expense_months_on_deputy_id_and_year_and_month", unique: true
+    t.index ["deputy_id"], name: "index_expense_months_on_deputy_id"
+  end
+
+  create_table "expenses", force: :cascade do |t|
+    t.bigint "expense_month_id", null: false
+    t.integer "page", limit: 2, null: false
+    t.string "kind"
+    t.string "supplier_name"
+    t.date "issued_on"
+    t.bigint "document_cents", default: 0, null: false
+    t.bigint "disallowed_cents", default: 0, null: false
+    t.string "document_url"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "supplier_tax_id"
+    t.index ["expense_month_id", "page"], name: "index_expenses_on_expense_month_id_and_page"
+    t.index ["expense_month_id"], name: "index_expenses_on_expense_month_id"
+  end
+
+  create_table "legislature_memberships", force: :cascade do |t|
+    t.bigint "deputy_id", null: false
+    t.bigint "legislature_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["deputy_id", "legislature_id"], name: "index_legislature_memberships_on_deputy_id_and_legislature_id", unique: true
+    t.index ["deputy_id"], name: "index_legislature_memberships_on_deputy_id"
+    t.index ["legislature_id"], name: "index_legislature_memberships_on_legislature_id"
+  end
+
   create_table "legislatures", force: :cascade do |t|
     t.integer "external_id", null: false
     t.date "starts_on", null: false
     t.date "ends_on", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "members_fetched_at"
     t.index ["external_id"], name: "index_legislatures_on_external_id", unique: true
+  end
+
+  create_table "office_periods", force: :cascade do |t|
+    t.bigint "deputy_id", null: false
+    t.date "started_on", null: false
+    t.date "ended_on"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["deputy_id"], name: "index_office_periods_on_deputy_id"
   end
 
   create_table "parties", force: :cascade do |t|
@@ -74,6 +128,34 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_110000) do
     t.bigint "leader_id"
     t.index ["external_id"], name: "index_parties_on_external_id", unique: true
     t.index ["leader_id"], name: "index_parties_on_leader_id"
+  end
+
+  create_table "proposition_authorships", force: :cascade do |t|
+    t.bigint "deputy_id", null: false
+    t.bigint "proposition_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["deputy_id", "proposition_id"], name: "index_proposition_authorships_on_deputy_id_and_proposition_id", unique: true
+    t.index ["deputy_id"], name: "index_proposition_authorships_on_deputy_id"
+    t.index ["proposition_id"], name: "index_proposition_authorships_on_proposition_id"
+  end
+
+  create_table "propositions", force: :cascade do |t|
+    t.integer "external_id", null: false
+    t.string "type_code", null: false
+    t.integer "number"
+    t.integer "year"
+    t.date "presented_on"
+    t.text "summary"
+    t.integer "status_code"
+    t.string "status_description"
+    t.datetime "status_fetched_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "full_text_url"
+    t.index ["external_id"], name: "index_propositions_on_external_id", unique: true
+    t.index ["presented_on"], name: "index_propositions_on_presented_on"
+    t.index ["status_code"], name: "index_propositions_on_status_code"
   end
 
   create_table "states", force: :cascade do |t|
@@ -90,5 +172,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_110000) do
   add_foreign_key "deputies", "parties", on_delete: :nullify
   add_foreign_key "deputies", "states", column: "birth_state_id", on_delete: :nullify
   add_foreign_key "deputies", "states", on_delete: :nullify
+  add_foreign_key "expense_months", "deputies"
+  add_foreign_key "expenses", "expense_months"
+  add_foreign_key "legislature_memberships", "deputies"
+  add_foreign_key "legislature_memberships", "legislatures"
+  add_foreign_key "office_periods", "deputies"
   add_foreign_key "parties", "deputies", column: "leader_id", on_delete: :nullify
+  add_foreign_key "proposition_authorships", "deputies"
+  add_foreign_key "proposition_authorships", "propositions"
 end

@@ -1,6 +1,14 @@
 # Omakase Ruby styling for Rails
 inherit_gem: { rubocop-rails-omakase: rubocop.yml }
 
+# Keep lines readable: wrap anything past 120 columns.
+Layout/LineLength:
+  Enabled: true
+  Max: 120
+  Exclude:
+    - "spec/**/*" # fixtures and expectations read better on one line
+    - "db/schema.rb"
+
 # Overwrite or add rules to create your own house style
 #
 # # Use `[a, [b, c]]` not `[ a, [ b, c ] ]`

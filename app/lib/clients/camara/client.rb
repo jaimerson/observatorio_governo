@@ -21,8 +21,8 @@ module Camara
 
     def self.default_throttle
       @default_throttle ||= Throttle.new(
-        rate: ENV.fetch("CAMARA_RATE_PER_SECOND", 2).to_f,
-        burst: ENV.fetch("CAMARA_BURST", 2).to_i
+        rate: ENV.fetch("CAMARA_RATE_PER_SECOND", 10).to_f,
+        burst: ENV.fetch("CAMARA_BURST", 10).to_i
       )
     end
 
@@ -45,10 +45,14 @@ module Camara
       )
     end
 
-    def initialize(throttle: self.class.default_throttle, breaker: self.class.default_breaker, base_url: BASE_URL)
+    # reserved: a slot was already set aside for this client by an earlier Throttled (see
+    # Throttle#reserve), so its first request goes out without asking the throttle again.
+    def initialize(throttle: self.class.default_throttle, breaker: self.class.default_breaker, base_url: BASE_URL,
+                   reserved: false)
       @throttle = throttle
       @breaker = breaker
       @base_url = base_url
+      @reserved = reserved
     end
 
     # GET /partidos -> parsed body: {"dados" => [...], "links" => [...]}
@@ -68,29 +72,82 @@ module Camara
     def party(id) = get("/partidos/#{Integer(id)}")
 
     # GET /deputados -> deputies of the current legislature
-    def deputies(page: 1, per_page: 100)
-      get("/deputados", pagina: page, itens: per_page, ordem: "ASC", ordenarPor: "id")
+    def deputies(page: 1, per_page: 100, legislature: nil)
+      get("/deputados",
+          { idLegislatura: legislature, pagina: page, itens: per_page, ordem: "ASC", ordenarPor: "id" }.compact)
     end
 
     # GET /deputados/{id}
     def deputy(id) = get("/deputados/#{Integer(id)}")
 
+    # GET /deputados/{id}/historico: every status change of the mandate
+    def deputy_history(id) = get("/deputados/#{Integer(id)}/historico")
+
+    # GET /deputados/{id}/despesas for one month (quota spending); at most 100 items a page.
+    # The API only answers for the current legislature unless told which one (idLegislatura);
+    # an older month without it comes back empty, as if there were no spending.
+    def deputy_expenses(id, year:, month:, legislature: nil, page: 1)
+      get("/deputados/#{Integer(id)}/despesas",
+          { ano: Integer(year), mes: Integer(month), idLegislatura: legislature, pagina: page, itens: 100,
+            ordem: "ASC", ordenarPor: "dataDocumento" }.compact)
+    end
+
+    # GET /proposicoes authored by a deputy (co-authorship included), projects only, newest first.
+    # The list has no status, and its codSituacao filter doesn't work, hence #proposition.
+    def deputy_propositions(id, page: 1)
+      get("/proposicoes", idDeputadoAutor: Integer(id), siglaTipo: Proposition::PROJECT_TYPES.join(","),
+                          pagina: page, itens: 100, ordem: "DESC", ordenarPor: "id")
+    end
+
+    # GET /proposicoes/{id}: includes statusProposicao
+    def proposition(id) = get("/proposicoes/#{Integer(id)}")
+
     def get(path, params = {})
-      wait = @throttle.acquire
-      raise Throttled.new(wait) if wait.positive?
+      take_slot
 
       @breaker.allow!
       uri = URI("#{@base_url}#{path}")
       uri.query = URI.encode_www_form(params) unless params.empty?
-      handle(perform(uri))
+      instrumented(uri) { handle(perform(uri)) }
     end
 
     private
 
+    # A request slot from the throttle, or Throttled. A caller that has to wait is put in line
+    # (its slot is reserved for when it is due), so waiting callers don't all keep asking.
+    def take_slot
+      return @reserved = false if @reserved
+
+      wait, reserved = @throttle.reserve
+      return if wait.zero? && reserved
+
+      @reserved = reserved
+      raise Throttled.new(wait, reserved: reserved)
+    end
+
+    # Publishes "request.camara" (path without the query, outcome, duration) for every call
+    # that got past the throttle: the log line in config/initializers/camara_instrumentation.rb
+    # is how we see the real request rate and any trouble with the API's limits.
+    def instrumented(uri)
+      started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+      outcome = "error"
+      yield.tap { outcome = "200" }
+    rescue Throttled
+      outcome = "429"
+      raise
+    rescue Error => e
+      outcome = e.message[/HTTP (\d+)/, 1] || "error"
+      raise
+    ensure
+      elapsed = Process.clock_gettime(Process::CLOCK_MONOTONIC) - started
+      ActiveSupport::Notifications.instrument("request.camara", path: uri.path, outcome: outcome,
+                                                                duration_ms: (elapsed * 1000).round)
+    end
+
     def perform(uri)
       request = Net::HTTP::Get.new(uri, "Accept" => "application/json", "User-Agent" => "observatorio-governo")
-      Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == "https",
-                      open_timeout: OPEN_TIMEOUT, read_timeout: READ_TIMEOUT) { |http| http.request(request) }
+      options = { use_ssl: uri.scheme == "https", open_timeout: OPEN_TIMEOUT, read_timeout: READ_TIMEOUT }
+      Net::HTTP.start(uri.host, uri.port, **options) { |http| http.request(request) }
     rescue Timeout::Error, SystemCallError, SocketError, IOError, OpenSSL::SSL::SSLError => e
       @breaker.failure(reason: e.class.name)
       raise Error, "#{e.class}: #{e.message}"

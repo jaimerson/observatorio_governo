@@ -89,9 +89,10 @@ module Camara
     PROBE_RETRY_MS = 5_000     # how long callers wait while someone else is probing
 
     DEFAULT_NOTIFIER = lambda do |info|
-      Sentry.capture_message(
-        "Câmara API unavailable: #{info[:failures]} consecutive failures over #{info[:outage_seconds]}s (#{info[:reason]})",
-        level: :error, fingerprint: [ "camara-api-unavailable" ], extra: info
+      IssueReporter.error(
+        "Câmara API unavailable: #{info[:failures]} consecutive failures " \
+        "over #{info[:outage_seconds]}s (#{info[:reason]})",
+        fingerprint: "camara-api-unavailable", **info
       )
     end
 
@@ -132,11 +133,17 @@ module Camara
     # Returns the cooldown in seconds (0 for a straggler that changed nothing).
     def failure(reason:, retry_after: nil)
       failures, cooldown_ms, alert, outage_ms = @redis.eval(
-        FAILURE, keys: [ @key ], argv: [ @base_ms, @max_ms, ((retry_after || 0) * 1000).to_i, @alert_after, reason.to_s.first(100) ]
+        FAILURE, keys: [ @key ],
+                 argv: [ @base_ms, @max_ms, ((retry_after || 0) * 1000).to_i, @alert_after, reason.to_s.first(100) ]
       )
       cooldown = cooldown_ms / 1000.0
-      Rails.logger.warn("Camara API failure ##{failures} (#{reason}); pausing requests for #{cooldown.round(1)}s") if cooldown_ms.positive?
-      notify(failures: failures, outage_seconds: (outage_ms / 1000.0).round, reason: reason.to_s, cooldown_seconds: cooldown) if alert == 1
+      if cooldown_ms.positive?
+        Rails.logger.warn("Camara API failure ##{failures} (#{reason}); pausing requests for #{cooldown.round(1)}s")
+      end
+      if alert == 1
+        notify(failures: failures, outage_seconds: (outage_ms / 1000.0).round, reason: reason.to_s,
+               cooldown_seconds: cooldown)
+      end
       cooldown
     rescue Redis::BaseError => e
       log_unavailable(e)
@@ -148,11 +155,13 @@ module Camara
     def notify(info)
       @notifier.call(info)
     rescue StandardError => e
-      Rails.logger.error("Camara circuit breaker: notifier failed (#{e.class}: #{e.message})")
+      IssueReporter.error("Camara circuit breaker: notifier failed (#{e.class}: #{e.message})",
+                          fingerprint: "camara-breaker-notifier")
     end
 
     def log_unavailable(error)
-      Rails.logger.error("Camara circuit breaker: Redis unavailable (#{error.class}: #{error.message})")
+      IssueReporter.error("Camara circuit breaker: Redis unavailable (#{error.class}: #{error.message})",
+                          fingerprint: "camara-breaker-redis")
     end
   end
 end

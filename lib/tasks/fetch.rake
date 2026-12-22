@@ -32,6 +32,23 @@ namespace :fetch do
     Camara::SyncFetch.new.fetch_deputy_details(force: ENV["FORCE"].present?)
   end
 
+  desc "Fetch who sat in each legislature (needs legislatures and deputies; feeds the years in service)"
+  task legislature_members: :environment do
+    Camara::SyncFetch.new.fetch_legislature_members
+  end
+
+  desc "Fetch this month's statistics for every deputy: office periods, bills, " \
+       "the status of this month's bills, spending (resumes where it stopped)"
+  task stats: :environment do
+    Camara::SyncFetch.new.fetch_current_stats
+  end
+
+  desc "Fetch the next batch of statistics history (older bill statuses and spending, " \
+       "back to 2009) of LIMIT=n deputies (default 5)"
+  task stats_history: :environment do
+    Camara::SyncFetch.new.fetch_stats_history(limit: (ENV["LIMIT"] || 5).to_i)
+  end
+
   desc "Fetch everything above, in dependency order (takes several minutes)"
   task all: :environment do
     Camara::SyncFetch.new.fetch_all

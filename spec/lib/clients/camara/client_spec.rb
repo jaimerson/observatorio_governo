@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe Camara::Client do
-  let(:throttle) { instance_double(Camara::Throttle, acquire: 0) }
+  let(:throttle) { instance_double(Camara::Throttle, reserve: [ 0, true ]) }
   let(:breaker) { instance_double(Camara::CircuitBreaker, allow!: nil, success: nil, failure: 0) }
   let(:client) { described_class.new(throttle: throttle, breaker: breaker, base_url: "https://api.test/v2") }
   let(:body) { { dados: [ { id: 1, sigla: "AAA", nome: "Aaa", uri: "u" } ], links: [] } }
@@ -16,10 +16,39 @@ RSpec.describe Camara::Client do
   end
 
   it "raises Throttled without calling the API when out of budget" do
-    allow(throttle).to receive(:acquire).and_return(1.5)
+    allow(throttle).to receive(:reserve).and_return([ 1.5, true ])
 
     expect { client.parties }.to raise_error(Camara::Throttled) { |e| expect(e.retry_after).to eq(1.5) }
     expect(a_request(:any, /api.test/)).not_to have_been_made
+  end
+
+  it "keeps the place in line it was given: its next request goes straight out" do
+    allow(throttle).to receive(:reserve).and_return([ 1.5, true ])
+    expect { client.parties }.to raise_error(Camara::Throttled) { |e| expect(e).to be_reserved }
+
+    stub_request(:get, /partidos/).to_return(body: { dados: [] }.to_json)
+    allow(throttle).to receive(:reserve).and_raise("must not ask again")
+    expect { client.parties }.not_to raise_error
+  end
+
+  it "is not given a place when the line is too long, and asks again next time" do
+    allow(throttle).to receive(:reserve).and_return([ 300.0, false ])
+    expect { client.parties }.to raise_error(Camara::Throttled) { |e| expect(e).not_to be_reserved }
+    expect { client.parties }.to raise_error(Camara::Throttled)
+  end
+
+  it "can start out with a reserved slot (a job that was told to come back at its turn)" do
+    stub_request(:get, /partidos/).to_return(body: { dados: [] }.to_json)
+    allow(throttle).to receive(:reserve).and_raise("must not ask")
+
+    expect { described_class.new(throttle: throttle, reserved: true).parties }.not_to raise_error
+  end
+
+  it "asks for a deputy's expenses of an older legislature by its id (without it the API answers empty)" do
+    stub = stub_request(:get, %r{/deputados/1/despesas}).with(query: hash_including("idLegislatura" => "56", "ano" => "2022", "mes" => "3"))
+                                                           .to_return(body: { dados: [] }.to_json)
+    client.deputy_expenses(1, year: 2022, month: 3, legislature: 56)
+    expect(stub).to have_been_requested
   end
 
   it "turns a 429 into Throttled, honouring Retry-After" do
@@ -48,7 +77,7 @@ RSpec.describe Camara::Client do
     end
 
     it "is not consulted when the throttle has no budget" do
-      allow(throttle).to receive(:acquire).and_return(1.0)
+      allow(throttle).to receive(:reserve).and_return([ 1.0, true ])
 
       expect { client.parties }.to raise_error(Camara::Throttled)
       expect(breaker).not_to have_received(:allow!)
