@@ -44,4 +44,4 @@ retried with backoff (6 attempts), then the job's `give_up` runs.
   `/deputados?idLegislatura=N`, which lists every deputy of a legislature (ids are consistent across legislatures),
   to know when someone served: that is `legislature_memberships`.
 - The deputies' CPF is published and stored, but never rendered, indexed or logged. Spending lines keep the
-  supplier's name, never the CNPJ/CPF.
+  supplier's name and CNPJ/CPF (`cnpjCpfFornecedor`, digits only); the number is never rendered, indexed or logged.

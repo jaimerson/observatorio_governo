@@ -3,8 +3,8 @@
 #
 # An item's amount is valorDocumento - valorGlosa (the document's value minus what was
 # disallowed). valorLiquido is not used: in the data the API serves it is the document's value
-# with the sign flipped. Supplier names are kept (they are published with each document, and
-# are what makes the list meaningful); supplier CNPJ/CPF numbers are not.
+# with the sign flipped. Supplier names and CNPJ/CPF numbers are kept (both are published with each
+# document). The number can identify a private person: it is stored but never rendered, indexed or logged.
 class ExpenseImporter
   # Idempotent: the lines have no id of their own, so a page of a month is replaced as a whole.
   # The month is marked fetched when its last page arrives, and pages beyond it (left from an
@@ -34,6 +34,7 @@ class ExpenseImporter
     {
       kind: item["tipoDespesa"],
       supplier_name: item["nomeFornecedor"],
+      supplier_tax_id: item["cnpjCpfFornecedor"].to_s.gsub(/\D/, "").presence,
       issued_on: parse_date(item["dataDocumento"]),
       document_cents: cents(item["valorDocumento"]),
       disallowed_cents: cents(item["valorGlosa"]),

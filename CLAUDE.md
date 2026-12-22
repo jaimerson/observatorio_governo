@@ -43,8 +43,9 @@ the purpose and the development environment.
 7. **Don't store personal data we don't need.** The one deliberate exception is the
    deputies' CPF, which the API publishes and we keep (`deputies.cpf`, 11 digits) for
    future use: never render it, index it (`search_data`), log it (it is in
-   `filter_parameters`) or put it in URLs. Spending lines keep the supplier's name (published
-   with each document) but never the supplier's CNPJ/CPF, which can be a private person's. Third-party URLs are stored only if http(s) (`HttpUrl.sanitize`) and
+   `filter_parameters`) or put it in URLs. Spending lines keep the supplier's name and CNPJ/CPF
+   (`expenses.supplier_tax_id`, digits only; published with each document): like the deputies' CPF, never render, index or log it,
+   since it can be a private person's. Third-party URLs are stored only if http(s) (`HttpUrl.sanitize`) and
    rendered through `external_link`.
 8. **Nothing is stored in the browser before the visitor consents**, except what is
    strictly necessary. Cookies and `localStorage` count alike: the only cookies are

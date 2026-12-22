@@ -132,10 +132,10 @@ re-run, and the search index is updated asynchronously as records change.
 Every call to the API is logged (`camara_api path=... outcome=200 ms=...`; the outcome is the HTTP
 status, `429` or `error`), which is how to see the real request rate and any trouble with its limits.
 
-Every spending line is stored (type, supplier name, date, amount, link to the document) so the
+Every spending line is stored (type, supplier name and CNPJ/CPF, date, amount, link to the document) so the
 numbers can be listed: click a figure on a deputy's page for the bills (with a link to each
 one's full text on camara.leg.br) or the documents behind the spending. Supplier CNPJ/CPF
-numbers are not kept. Until a figure is complete the page marks it "Parcial" and says how much
+numbers are kept but never shown. Until a figure is complete the page marks it "Parcial" and says how much
 is in. Spending is `valorDocumento - valorGlosa`: the API's `valorLiquido` has the sign flipped.
 "Approved" means the bill became law or another norm ("Transformado em Norma Jurídica").
 

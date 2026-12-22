@@ -19,7 +19,7 @@ RSpec.describe ExpenseImporter do
     expect(month).to have_attributes(total_cents: 1010 + 10 - 500, items_count: 3)
     expect(month.fetched_at).to be_present
     expect(month.expenses.order(:id).first).to have_attributes(
-      kind: "TELEFONIA", supplier_name: "OPERADORA SA", issued_on: Date.new(2026, 3, 4), document_cents: 1010, disallowed_cents: 0,
+      kind: "TELEFONIA", supplier_name: "OPERADORA SA", supplier_tax_id: "12345678000199", issued_on: Date.new(2026, 3, 4), document_cents: 1010, disallowed_cents: 0,
       document_url: "https://www.camara.leg.br/doc/1.pdf", page: 1
     )
   end
@@ -48,10 +48,9 @@ RSpec.describe ExpenseImporter do
     expect([ april.total_cents, april.fetched_at.present? ]).to eq([ 0, true ])
   end
 
-  it "keeps only http(s) document links and never the supplier's CNPJ/CPF" do
+  it "keeps only http(s) document links" do
     described_class.page(deputy, 2026, 3, 1, "dados" => [ item(1.0, "urlDocumento" => "javascript:alert(1)") ], "links" => last_page)
 
     expect(month.expenses.first.document_url).to be_nil
-    expect(Expense.column_names.grep(/cnpj|cpf/i)).to be_empty
   end
 end
