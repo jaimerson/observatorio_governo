@@ -1,0 +1,5 @@
+# Applied by hand, once (see docs/deploy.md). Not touched by CI.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: observatorio

@@ -1,0 +1,14 @@
+# Fixed, non-secret settings. Per-site settings (APP_HOST, LGPD_*, ...) come from GitHub
+# variables via the `site-config` ConfigMap that script/deploy.sh builds; secrets
+# (RAILS_MASTER_KEY, DATABASE_URL, SENTRY_DSN) live in the `app` Secret, created by
+# hand. See docs/deploy.md.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  namespace: observatorio
+data:
+  RAILS_ENV: production
+  RAILS_LOG_LEVEL: info
+  REDIS_URL: redis://redis:6379/0
+  ELASTICSEARCH_URL: http://elasticsearch:9200

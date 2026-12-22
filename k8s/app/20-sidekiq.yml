@@ -1,0 +1,35 @@
+# Exactly one replica: sidekiq-cron would otherwise enqueue the daily chain twice, and
+# the Camara::Throttle budget is shared anyway. `Recreate` avoids two overlapping pods.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sidekiq
+  namespace: observatorio
+spec:
+  replicas: 1
+  revisionHistoryLimit: 5
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: { app: sidekiq }
+  template:
+    metadata:
+      labels: { app: sidekiq, role: app }
+    spec:
+      imagePullSecrets:
+        - name: ghcr
+      terminationGracePeriodSeconds: 40  # Sidekiq's own shutdown timeout is 25s
+      containers:
+        - name: sidekiq
+          image: ${IMAGE}
+          command: [ "bundle", "exec", "sidekiq", "-C", "config/sidekiq.yml" ]
+          envFrom:
+            - configMapRef: { name: app-config }
+            - configMapRef: { name: site-config }
+            - secretRef: { name: app }
+          env:
+            # database.yml sizes the AR pool from this; it must cover SIDEKIQ_CONCURRENCY (5).
+            - { name: RAILS_MAX_THREADS, value: "5" }
+          resources:
+            requests: { memory: 256Mi, cpu: 100m }
+            limits: { memory: 512Mi }

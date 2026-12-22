@@ -1,0 +1,71 @@
+# ${IMAGE} is substituted by script/deploy.sh.
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+  namespace: observatorio
+spec:
+  selector: { app: web }
+  ports:
+    - port: 80
+      targetPort: 3000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  namespace: observatorio
+spec:
+  replicas: 2
+  revisionHistoryLimit: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1        # one extra pod while rolling (hence stopping Elasticsearch for deploys)
+      maxUnavailable: 0  # never drop below the desired replicas
+  selector:
+    matchLabels: { app: web }
+  template:
+    metadata:
+      labels: { app: web, role: app }
+    spec:
+      imagePullSecrets:
+        - name: ghcr  # only needed while the GHCR package is private; harmless otherwise
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: web
+          image: ${IMAGE}
+          # Not `./bin/rails server` as the last two args: bin/docker-entrypoint would
+          # then run db:prepare in every pod. Migrations run once, in the migrate Job.
+          command: [ "./bin/rails", "server", "-b", "0.0.0.0" ]
+          ports:
+            - containerPort: 3000
+          envFrom:
+            - configMapRef: { name: app-config }
+            - configMapRef: { name: site-config }
+            - secretRef: { name: app }
+          resources:
+            requests: { memory: 256Mi, cpu: 100m }
+            limits: { memory: 512Mi }
+          readinessProbe:
+            httpGet: { path: /up, port: 3000 }
+            periodSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet: { path: /up, port: 3000 }
+            initialDelaySeconds: 30
+            periodSeconds: 15
+            failureThreshold: 4
+          lifecycle:
+            preStop:
+              exec: { command: [ "sleep", "5" ] }  # let Traefik drop the pod before SIGTERM
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: web
+  namespace: observatorio
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: { app: web }
