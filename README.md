@@ -31,8 +31,8 @@ Senate and other levels of government may follow.
   when their API is slow or down.
 - **We are polite.** All API calls pass through a Redis-backed, fleet-wide
   rate limiter (`Camara::Throttle`, GCRA algorithm). Defaults: 10 requests/second,
-  burst of 10 (`CAMARA_RATE_PER_SECOND`, `CAMARA_BURST`), which the API handled without a
-  single error or 429 in our tests (average latency rises from about 0.3 to 0.45 s). When the
+  burst of 10 (`CAMARA_RATE_PER_SECOND`, `CAMARA_BURST`), which the API handled without a single error
+  or 429 in our tests (details and gotchas in `docs/camara_api.md`). When the
   budget is spent the client raises `Camara::Throttled` rather than sleeping. The throttle
   puts the caller in line and says when its turn is: the job re-enqueues itself for exactly
   then and goes straight through, instead of retrying over and over. Sidekiq runs 10 threads

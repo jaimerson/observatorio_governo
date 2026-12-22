@@ -14,7 +14,7 @@ the purpose and the development environment.
 2. **Always fetch their data asynchronously.** Never call the Câmara API inside a
    web request, view, or controller; those read only from our database. Fetching
    happens in Sidekiq jobs (Active Job), for speed and fault tolerance.
-3. **Always go through `Camara::Client`**, which takes a slot from the shared
+3. **Always go through `Camara::Client`** (throttling and API gotchas: `docs/camara_api.md`), which takes a slot from the shared
    `Camara::Throttle` before each call. Don't use Net::HTTP/other clients directly
    against their API. The client raises `Camara::Throttled` instead of sleeping,
    so only call it from jobs that `include CamaraApi` (handles throttling
@@ -61,6 +61,13 @@ the purpose and the development environment.
    `DeputySearch`**, which falls back to Postgres if Elasticsearch is unreachable.
    `upsert_all` skips callbacks, so imports must call the model's `reindex_records`
    (see `DeputyImporter.page`). Indexing is async (`callbacks: :async`).
+
+## Reporting problems
+
+Use `IssueReporter.warn` / `.error` (`app/lib/issue_reporter.rb`) instead of a bare `Rails.logger.warn/error` for
+anything worth somebody's attention: it logs and reports to Sentry with the same severity. Pass a `fingerprint:` to
+group messages that differ only in numbers or ids, and never put personal data in the message or `extra`. Plain
+`Rails.logger` stays for debug/info noise.
 
 ## Git workflow
 

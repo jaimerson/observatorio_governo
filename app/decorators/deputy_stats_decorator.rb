@@ -73,12 +73,13 @@ class DeputyStatsDecorator
 
   # "8 anos e 3 meses", "5 meses", "2 anos".
   def duration(days)
-    months = (days / 30.4375).floor
-    years, months = months.divmod(12)
-    parts = []
-    parts << t("duration.years", count: years) if years.positive?
-    parts << t("duration.months", count: months) if months.positive? || parts.empty?
-    parts.join(t("duration.and"))
+    parts = ActiveSupport::Duration.build(days.days.to_i).parts
+    years = parts.fetch(:years, 0)
+    months = parts.fetch(:months, 0)
+    texts = []
+    texts << t("duration.years", count: years) if years.positive?
+    texts << t("duration.months", count: months) if months.positive? || texts.empty?
+    texts.join(t("duration.and"))
   end
 
   def money(cents)

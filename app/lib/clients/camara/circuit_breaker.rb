@@ -89,10 +89,10 @@ module Camara
     PROBE_RETRY_MS = 5_000     # how long callers wait while someone else is probing
 
     DEFAULT_NOTIFIER = lambda do |info|
-      Sentry.capture_message(
+      IssueReporter.error(
         "Câmara API unavailable: #{info[:failures]} consecutive failures " \
         "over #{info[:outage_seconds]}s (#{info[:reason]})",
-        level: :error, fingerprint: [ "camara-api-unavailable" ], extra: info
+        fingerprint: "camara-api-unavailable", **info
       )
     end
 
@@ -155,11 +155,13 @@ module Camara
     def notify(info)
       @notifier.call(info)
     rescue StandardError => e
-      Rails.logger.error("Camara circuit breaker: notifier failed (#{e.class}: #{e.message})")
+      IssueReporter.error("Camara circuit breaker: notifier failed (#{e.class}: #{e.message})",
+                          fingerprint: "camara-breaker-notifier")
     end
 
     def log_unavailable(error)
-      Rails.logger.error("Camara circuit breaker: Redis unavailable (#{error.class}: #{error.message})")
+      IssueReporter.error("Camara circuit breaker: Redis unavailable (#{error.class}: #{error.message})",
+                          fingerprint: "camara-breaker-redis")
     end
   end
 end
