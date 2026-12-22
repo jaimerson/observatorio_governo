@@ -165,7 +165,6 @@ en:
         other: "%{count} bills"
       search_label: Search bills
       search_placeholder: "Number (PL 5/2024) or a word of the description"
-      search: Search
       on_camara: See on the Câmara's site
       none: No bills found.
     show:

@@ -165,7 +165,6 @@ pt-BR:
         other: "%{count} proposições"
       search_label: Buscar proposições
       search_placeholder: "Número (PL 5/2024) ou trecho da ementa"
-      search: Buscar
       on_camara: Ver na Câmara
       none: Nenhuma proposição encontrada.
     show:

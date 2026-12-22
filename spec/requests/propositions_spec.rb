@@ -72,6 +72,13 @@ RSpec.describe "A bill's page", type: :request do
       expect(response.body.index(proposition_path(newer))).to be < response.body.index(proposition_path(bill))
     end
 
+    it "searches as you type: no button, the form submits itself and only the results frame is replaced" do
+      get propositions_path
+
+      expect(response.body).to include('data-controller="auto-submit"', 'id="propositions_results"')
+      expect(Nokogiri::HTML(response.body).css('form[data-controller="auto-submit"] [type="submit"]')).to be_empty
+    end
+
     it "searches by number or description and ignores wildcards" do
       get propositions_path(q: "pl 5/2024")
       expect(response.body).to include(proposition_path(bill))
