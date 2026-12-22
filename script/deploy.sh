@@ -42,6 +42,10 @@ k wait --for=delete pod -l app=elasticsearch --timeout=120s || true
 # first deploy nothing has applied it yet).
 k apply -f k8s/app/00-config.yml
 
+# Drop earlier migration Jobs (and their pods). The last run stays around until the next
+# deploy, so its logs remain available for debugging.
+k delete job -l app=migrate --ignore-not-found
+
 echo "==> Migrating ($RELEASE)"
 envsubst '${IMAGE} ${RELEASE}' < k8s/templates/migrate-job.yml | k create -f -
 deadline=$((SECONDS + 300))
