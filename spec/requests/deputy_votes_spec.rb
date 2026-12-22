@@ -35,6 +35,19 @@ RSpec.describe "A deputy's votes", type: :request do
     expect(response.body).not_to include(t_more)
   end
 
+  it "lists a bill once, with the deputy's latest vote on it" do
+    bill = Proposition.create!(external_id: 5, type_code: "PL", number: 9, year: 2025, summary: "Cria algo.")
+    first = vote_on(Date.new(2026, 1, 1), choice: "Não")
+    last = vote_on(Date.new(2026, 1, 5), choice: "Sim")
+    [ first, last ].each { |voting| VotingProposition.create!(voting: voting, proposition: bill) }
+
+    get deputy_path(deputy)
+
+    expect(response.body.scan("PL 9/2025").size).to eq(1)
+    expect(response.body).to include(%(>Sim</span>))
+    expect(response.body).not_to include(%(>Não</span>))
+  end
+
   it "says so when there are no votes" do
     get deputy_path(deputy)
 
