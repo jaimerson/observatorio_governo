@@ -1,5 +1,5 @@
 # GET /votacoes/{id}/votos: how every deputy voted in one voting. Only nominal votings have votes; when
-# there are some, the bills voted on are fetched next (FetchVotingDetailJob).
+# there are some of ours, the bills voted on are fetched next (FetchVotingDetailJob).
 class FetchVotingVotesJob < ApplicationJob
   include CamaraApi
 
@@ -9,8 +9,8 @@ class FetchVotingVotesJob < ApplicationJob
 
   def perform(external_id)
     voting = Voting.find_by!(external_id: external_id)
-    count = VotingImporter.votes(voting, camara.voting_votes(external_id))
-    FetchVotingDetailJob.perform_later(external_id) if count.positive? && voting.detail_fetched_at.nil?
+    stored = VotingImporter.votes(voting, camara.voting_votes(external_id))
+    FetchVotingDetailJob.perform_later(external_id) if stored.positive? && voting.detail_fetched_at.nil?
     VotingMonth.for(voting.voted_on.year, voting.voted_on.month).settle!
   end
 

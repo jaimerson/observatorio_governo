@@ -16,7 +16,8 @@ class PropositionViewModel
 
   # The votings where deputies voted by name, newest first, each with its results.
   def votings
-    @votings ||= proposition.votings.where("EXISTS (SELECT 1 FROM votes WHERE votes.voting_id = votings.id)")
-                            .newest_first.map { |voting| VotingResults.new(voting) }
+    @votings ||= VotingResults.batch(
+      proposition.votings.where("EXISTS (SELECT 1 FROM votes WHERE votes.voting_id = votings.id)").newest_first.to_a
+    )
   end
 end

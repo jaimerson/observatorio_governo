@@ -117,6 +117,63 @@ RSpec.describe "Votings fetch jobs" do
     end
   end
 
+  describe "completeness" do
+    let!(:voting) { create(:voting, external_id: "1-1", voted_on: Date.new(2020, 5, 5)) }
+
+    it "rechecks the votes of a voting once, a day after it, in case they were still coming in" do
+      voting.update!(registered_at: 3.days.ago, voted_on: 3.days.ago.to_date, votes_fetched_at: 3.days.ago + 1.hour)
+      expect(Voting.votes_pending).to include(voting)
+
+      voting.update!(votes_fetched_at: 1.day.ago)
+      expect(Voting.votes_pending).not_to include(voting)
+
+      voting.update!(registered_at: 2.hours.ago, voted_on: Date.current, votes_fetched_at: 1.hour.ago)
+      expect(Voting.votes_pending).not_to include(voting) # too soon to say it is final: waits for the day to pass
+    end
+
+    it "records how many votes the API lists, and stores only our deputies'" do
+      allow(client).to receive(:voting_votes).and_return(
+        "dados" => [ { "tipoVoto" => "Sim", "deputado_" => { "id" => deputy.external_id } },
+                     { "tipoVoto" => "Não", "deputado_" => { "id" => 999_999_999 } } ]
+      )
+
+      FetchVotingVotesJob.perform_now("1-1")
+
+      expect(voting.reload.votes_total).to eq(2)
+      expect(Vote.count).to eq(1)
+    end
+
+    it "queues the bills of roll calls that lack them when the month is listed again, until they are in" do
+      Vote.create!(voting: voting, deputy: deputy, choice: "Sim")
+      voting.update!(votes_fetched_at: 3.days.ago)
+      allow(client).to receive(:votings).and_return("dados" => [ item("1-1", date: "2020-05-05") ], "links" => last_page)
+
+      expect { FetchVotingsJob.perform_now(2020, 5) }.to have_enqueued_job(FetchVotingDetailJob).with("1-1")
+      expect(VotingMonth.find_by(year: 2020, month: 5)).not_to be_complete
+    end
+
+    it "keeps a failed detail aside for a while, then tries it again" do
+      Vote.create!(voting: voting, deputy: deputy, choice: "Sim")
+      voting.update!(votes_fetched_at: 3.days.ago)
+      FetchVotingDetailJob.new("1-1").give_up
+      allow(client).to receive(:votings).and_return("dados" => [ item("1-1", date: "2020-05-05") ], "links" => last_page)
+
+      expect { FetchVotingsJob.perform_now(2020, 5) }.not_to have_enqueued_job(FetchVotingDetailJob)
+
+      voting.update!(detail_failed_at: 7.hours.ago)
+      expect { FetchVotingsJob.perform_now(2020, 5) }.to have_enqueued_job(FetchVotingDetailJob)
+    end
+
+    it "fetches the status of a project that only a vote brought in" do
+      allow(client).to receive(:voting).and_return(
+        "dados" => { "proposicoesAfetadas" => [ { "id" => 77, "siglaTipo" => "PL", "numero" => 5, "ano" => 2024 },
+                                                { "id" => 78, "siglaTipo" => "REQ", "numero" => 1, "ano" => 2024 } ] }
+      )
+
+      expect { FetchVotingDetailJob.perform_now("1-1") }.to have_enqueued_job(FetchPropositionStatusJob).with(77).once
+    end
+  end
+
   describe ScheduleVotingsBackfillJob do
     it "queues the newest months that are not done, skipping those in work, up to the limit" do
       travel_to Date.new(2026, 5, 15) do

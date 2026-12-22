@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe VotingResults do
-  let(:voting) { create(:voting, voted_on: Date.new(2026, 3, 10)) }
+  let(:voting) { create(:voting, voted_on: Date.new(2026, 3, 10), votes_total: 3) }
   let(:pt) { create(:party, identifier: "PT") }
   let(:pl) { create(:party, identifier: "PL") }
 
@@ -37,5 +37,29 @@ RSpec.describe VotingResults do
 
   it "lists everyone by name" do
     expect(results.rows.map { |row| row.deputy.name }).to eq(%w[Ana Bia Cau Duda])
+  end
+
+  context "when the API lists votes of deputies we do not have" do
+    let(:voting) { create(:voting, voted_on: Date.new(2026, 3, 10), votes_total: 300) }
+
+    it "does not guess who was absent, and says the results are partial" do
+      expect(results).not_to be_complete
+      expect(results.totals).to have_attributes(yes: 1, no: 1, other: 1, absent: 0, total: 3)
+      expect(results.rows.map(&:kind)).not_to include(:absent)
+    end
+  end
+
+  it "builds the results of many votings with a fixed number of queries" do
+    votings = Array.new(8) do |i|
+      create(:voting, voted_on: Date.new(2026, 3, 10), votes_total: 0, external_id: "9#{i}-1")
+    end
+    queries = 0
+    counter = ->(*, payload) { queries += 1 unless payload[:name] == "SCHEMA" || payload[:sql].match?(/\A(BEGIN|COMMIT|SAVEPOINT|RELEASE)/) }
+
+    ActiveSupport::Notifications.subscribed(counter, "sql.active_record") do
+      described_class.batch(votings).each { |result| result.totals && result.parties }
+    end
+
+    expect(queries).to be <= 6
   end
 end

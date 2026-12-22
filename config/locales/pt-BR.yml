@@ -195,6 +195,8 @@ pt-BR:
       party: Partido
       no_party: Sem partido
       ratio: Proporção de votos
+      partial: "Mostrando %{shown} dos %{of} votos: só os deputados que temos neste site."
+      partial_unknown: "Mostrando %{shown} votos: só os deputados que temos neste site."
       absent_note: "Ausente: deputado em exercício na data que não registrou voto (listado pelo partido atual). Os demais aparecem pelo partido que tinham ao votar."
       all_votes:
         one: "Ver o voto de %{count} deputado"

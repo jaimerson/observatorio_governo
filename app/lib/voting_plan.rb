@@ -3,6 +3,7 @@
 # The oldest month worth having is the start of the oldest legislature any of our deputies sat in.
 module VotingPlan
   EARLIEST = Date.new(1999, 2, 1) # the API's votings start around here
+  COMPLETE_CACHE_FOR = 10.minutes
 
   module_function
 
@@ -20,9 +21,10 @@ module VotingPlan
     done = VotingMonth.where.not(completed_at: nil).pluck(:year, :month).to_set
     busy = VotingMonth.where("requested_at > ? OR failed_at > ?", VotingMonth::CLAIM_FOR.ago,
                              VotingMonth::RETRY_FAILED_AFTER.ago).pluck(:year, :month).to_set
-    months = []
+    oldest = floor
     day = today.beginning_of_month.prev_month
-    while day >= floor && months.size < limit
+    months = []
+    while day >= oldest && months.size < limit
       key = [ day.year, day.month ]
       months << key unless done.include?(key) || busy.include?(key)
       day = day.prev_month
@@ -30,14 +32,16 @@ module VotingPlan
     months
   end
 
-  # No month between the floor and last month is left.
+  # Every month from the floor to last month is complete. Asked on every deputy page, so it is one query,
+  # remembered for a few minutes.
   def complete?(today: Date.current)
-    day = today.beginning_of_month.prev_month
-    months = []
-    while day >= floor
-      months << [ day.year, day.month ]
-      day = day.prev_month
+    Rails.cache.fetch("voting_plan/complete/#{today}", expires_in: COMPLETE_CACHE_FOR) do
+      oldest = floor
+      newest = today.beginning_of_month.prev_month
+      expected = (newest.year * 12 + newest.month) - (oldest.year * 12 + oldest.month) + 1
+      done = VotingMonth.where.not(completed_at: nil)
+                        .where("make_date(year, month, 1) BETWEEN ? AND ?", oldest, newest).count
+      done >= expected
     end
-    (months - VotingMonth.where.not(completed_at: nil).pluck(:year, :month)).empty?
   end
 end

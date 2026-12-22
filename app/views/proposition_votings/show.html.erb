@@ -1,5 +1,6 @@
-<%= turbo_frame_tag "voting_#{@results.voting.id}" do %>
-  <div class="mt-3 max-h-96 overflow-y-auto" tabindex="0" role="region" aria-label="<%= t("propositions.show.all_votes", count: @results.rows.size) %>">
+<% vm = @view_model %>
+<%= turbo_frame_tag "voting_#{vm.voting.id}" do %>
+  <div class="mt-3 max-h-96 overflow-y-auto" tabindex="0" role="region" aria-label="<%= t("propositions.show.all_votes", count: vm.rows.size) %>">
     <table class="w-full text-left text-sm">
       <thead class="sticky top-0 bg-white text-xs text-slate-500">
         <tr>
@@ -9,7 +10,7 @@
         </tr>
       </thead>
       <tbody class="divide-y divide-slate-100">
-        <% @results.rows.each do |row| %>
+        <% vm.rows.each do |row| %>
           <tr>
             <td class="py-1 pr-3"><%= link_to row.deputy.name, deputy_path(row.deputy), class: "text-slate-900 hover:underline", data: { turbo_frame: "_top" } %></td>
             <td class="px-2 py-1 text-slate-600"><%= row.party.presence || "—" %></td>

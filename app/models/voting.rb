@@ -1,6 +1,10 @@
 # A voting held in the Câmara (GET /votacoes). Its bills are in `propositions`, shared with the bills
 # deputies authored: a bill is one row however many votings or authors point at it.
 class Voting < ApplicationRecord
+  # A voting listed soon after it closed may have had its votes still coming in: they are fetched once more
+  # after this long.
+  RECHECK_VOTES_AFTER = 1.day
+
   has_many :voting_propositions, dependent: :delete_all
   has_many :propositions, through: :voting_propositions
   has_many :votes, dependent: :delete_all
@@ -10,6 +14,19 @@ class Voting < ApplicationRecord
   validates :external_id, format: { with: /\A\d+-\d+\z/ }
 
   scope :newest_first, -> { order(registered_at: :desc, id: :desc) }
-  scope :votes_pending, -> { where(votes_fetched_at: nil) }
   scope :in_month, ->(year, month) { where(voted_on: Date.new(year, month, 1)..Date.new(year, month, -1)) }
+  # Votes never fetched, or fetched too soon after the voting to be final.
+  scope :votes_pending, lambda {
+    where("votes_fetched_at IS NULL OR (votes_fetched_at < registered_at + interval '1 day' AND registered_at < ?)",
+          RECHECK_VOTES_AFTER.ago)
+  }
+  # Roll calls with votes of ours whose bills we have not fetched.
+  scope :details_pending, lambda {
+    where(detail_fetched_at: nil).where("EXISTS (SELECT 1 FROM votes WHERE votes.voting_id = votings.id)")
+  }
+  # Anything still to fetch, in one condition.
+  scope :unfinished, -> { votes_pending.or(details_pending) }
+  # Not given up on during the last few hours (see VotingMonth::RETRY_FAILED_AFTER).
+  scope :votes_not_failed_lately, -> { where("votes_failed_at IS NULL OR votes_failed_at < ?", VotingMonth::RETRY_FAILED_AFTER.ago) }
+  scope :detail_not_failed_lately, -> { where("detail_failed_at IS NULL OR detail_failed_at < ?", VotingMonth::RETRY_FAILED_AFTER.ago) }
 end

@@ -8,7 +8,7 @@ class FetchRecentVotings < ActiveRecord::Migration[8.1]
 
     FetchRecentVotingsJob.set(wait: 5.minutes).perform_later
   rescue StandardError => e
-    say "could not queue the recent votings (#{e.class}: #{e.message}); the cron job will"
+    say "could not queue the recent votings (#{e.class}: #{e.message}); the cron job will pick it up"
   end
 
   def down; end

@@ -98,13 +98,11 @@ module Camara
     def fetch_votings(months: VotingPlan.recent)
       months.each do |year, month|
         voting_month = VotingMonth.for(year, month)
-        each_page("votings #{month}/#{year}", ->(page) {
-          @client.votings(from: voting_month.first_day, to: voting_month.last_day, page: page) }, lambda { |body|
- VotingImporter.listing(body).size })
+        list = ->(page) { @client.votings(from: voting_month.first_day, to: voting_month.last_day, page: page) }
+        each_page("votings #{month}/#{year}", list, ->(body) { VotingImporter.listing(body).size })
         voting_month.update!(listed_at: Time.current, completed_at: nil, failed_at: nil)
         each_with_progress("votes #{month}/#{year}", voting_month.votings.votes_pending.newest_first) do |voting|
-          count = VotingImporter.votes(voting, patiently { @client.voting_votes(voting.external_id) })
-          VotingImporter.detail(voting, patiently { @client.voting(voting.external_id) }) if count.positive?
+          fetch_voting(voting)
         end
         voting_month.settle!
       end
@@ -116,6 +114,17 @@ module Camara
     end
 
     private
+
+    # One voting's votes and, when some are ours, the bills it was about (and the status of new projects).
+    def fetch_voting(voting)
+      stored = VotingImporter.votes(voting, patiently { @client.voting_votes(voting.external_id) })
+      return unless stored.positive?
+
+      VotingImporter.detail(voting, patiently { @client.voting(voting.external_id) }).each do |external_id|
+        PropositionImporter.status(Proposition.find_by!(external_id: external_id),
+                                   patiently { @client.proposition(external_id) })
+      end
+    end
 
     def patiently(&) = Patiently.call(&)
 

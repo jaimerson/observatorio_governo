@@ -1,5 +1,6 @@
 # GET /votacoes for one month, one page per job; on the last page queues the votes of every voting of the
-# month that has none yet (FetchVotingVotesJob). Idempotent: a voting is one row however often it is listed.
+# month that has none yet (FetchVotingVotesJob), and the bills of the roll calls whose bills are missing.
+# Idempotent: a voting is one row however often it is listed.
 class FetchVotingsJob < ApplicationJob
   include CamaraApi
 
@@ -31,11 +32,14 @@ class FetchVotingsJob < ApplicationJob
 
   private
 
+  # The votes still missing, and the bills of the roll calls whose bills are (a failed one is retried later).
   def queue_votes(voting_month)
-    pending = voting_month.votings.votes_pending
-                          .where("votes_failed_at IS NULL OR votes_failed_at < ?", VotingMonth::RETRY_FAILED_AFTER.ago)
-                          .order(registered_at: :desc).pluck(:external_id)
-    pending.each_with_index { |id, i| FetchVotingVotesJob.set(wait: (i * SPACING).seconds).perform_later(id) }
-    voting_month.settle! if pending.empty?
+    votings = voting_month.votings
+    jobs = votings.votes_pending.votes_not_failed_lately.newest_first.pluck(:external_id)
+                  .map { |id| [ FetchVotingVotesJob, id ] }
+    jobs += votings.details_pending.detail_not_failed_lately.newest_first.pluck(:external_id)
+                   .map { |id| [ FetchVotingDetailJob, id ] }
+    jobs.each_with_index { |(job, id), i| job.set(wait: (i * SPACING).seconds).perform_later(id) }
+    voting_month.settle! if jobs.empty?
   end
 end

@@ -21,6 +21,9 @@ class Proposition < ApplicationRecord
 
   validates :external_id, :type_code, presence: true
 
+  # Bills are addressed by the API's id in URLs.
+  def to_param = external_id&.to_s
+
   scope :projects, -> { where(type_code: PROJECT_TYPES) }
   scope :became_law, -> { where(status_code: BECAME_LAW) }
   scope :awaiting_senate, -> { where(status_code: AWAITING_SENATE) }
@@ -29,8 +32,6 @@ class Proposition < ApplicationRecord
 
   # Bills whose status is unknown, or that haven't become law and are recent enough to still change.
   # The bill's page on the Câmara's site (its "ficha de tramitação"), built from our id, never from API text.
-  def to_param = external_id.to_s
-
   def camara_url = "https://www.camara.leg.br/proposicoesWeb/fichadetramitacao?idProposicao=#{Integer(external_id)}"
 
   def self.status_stale
