@@ -33,7 +33,7 @@
       <% vm.bills.records.each do |bill| %>
         <li class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
           <div class="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 class="font-semibold text-slate-900"><%= [ bill.type_code, [ bill.number, bill.year ].compact.join("/") ].compact_blank.join(" ") %></h2>
+            <h2 class="font-semibold text-slate-900"><%= link_to [ bill.type_code, [ bill.number, bill.year ].compact.join("/") ].compact_blank.join(" "), proposition_path(bill), class: "hover:underline" %></h2>
             <% if bill.presented_on %>
               <time class="text-sm text-slate-500" datetime="<%= bill.presented_on.iso8601 %>"><%= l(bill.presented_on, format: :long) %></time>
             <% end %>

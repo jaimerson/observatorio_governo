@@ -7,6 +7,8 @@ en:
       names:
         pt-BR: Português (Brasil)
         en: English (US)
+    nav:
+      propositions: Bills
     footer:
       source_html: Open data from the %{link}.
       source_link: Chamber of Deputies
@@ -147,7 +149,64 @@ en:
             other: "In total: %{count} bills."
       votes:
         title: Votes
-        hint: Timeline of votes, such as “voted Yes on ‘bill title’”.
+        none: No recorded roll-call votes yet.
+        collecting: We are still collecting the voting history; older votes may not show up yet.
+
+  breadcrumbs:
+    label: You are here
+    home: Home
+    propositions: Bills
+  propositions:
+    index:
+      title: Bills voted on
+      intro: Bills the deputies voted on by name
+      count:
+        one: "%{count} bill"
+        other: "%{count} bills"
+      search_label: Search bills
+      search_placeholder: "Number (PL 5/2024) or a word of the description"
+      search: Search
+      on_camara: See on the Câmara's site
+      none: No bills found.
+    show:
+      presented_on: Presented on
+      status: Status
+      approved:
+        "yes": Approved by the Câmara
+        "no": Not approved yet
+        unknown: Status not checked yet
+      links: Links
+      on_camara: See on the Câmara's site
+      full_text: Full text
+      authors: Authors
+      authors_none: None of the authors is among the deputies on this site.
+      votings: Roll-call votes
+      votings_none: No roll-call vote recorded for this bill.
+      voting_untitled: Voting
+      outcome:
+        approved: Approved
+        rejected: Rejected
+      choice:
+        "yes": Yes
+        "no": "No"
+        other: Others
+        absent: Absent
+      bar: "Yes: %{yes}, no: %{no}, others: %{other}, absent: %{absent}"
+      by_party: Votes by party
+      party: Party
+      no_party: No party
+      ratio: Share of votes
+      absent_note: "Absent: a deputy in office that day with no recorded vote (listed under his current party). The others appear under the party they had when voting."
+      all_votes:
+        one: "See the vote of %{count} deputy"
+        other: "See the vote of %{count} deputies"
+      loading: Loading…
+      deputy: Deputy
+      vote: Vote
+
+  deputy_votes:
+    more: Load older votes
+    on_camara: See on the Câmara's site
 
   deputy_projects:
     index:

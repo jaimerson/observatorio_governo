@@ -54,9 +54,10 @@ Senate and other levels of government may follow.
   state, and mixes them (`maria PT`, `silva SP`); ignores accents; tolerates typos when
   nothing matches exactly. Backed by Elasticsearch (Searchkick); if Elasticsearch is
   down, the site falls back to a plain database search.
-- **Deputy page** with their data. Statistics (years in office, spending, bills,
-  votes) are placeholders marked "Em breve" for now; they deliberately show no
-  numbers until the real data is imported.
+- **Deputy page** with their data: years in office, spending, bills, and a card with how they voted
+  (newest first, with a "load older votes" button). Anything not collected yet is marked "Em breve" or
+  "Parcial" and shows no invented numbers. Votes are fetched by month (the API has no per-deputy endpoint):
+  this and last month every three hours, the history a few months per run, newest first.
 - The UI is in **Brazilian Portuguese** by default (`config/locales/pt-BR.yml`);
   `en.yml` mirrors it and `?locale=en` switches language (a flag dropdown in the header).
 - **Privacy and cookies:** a privacy policy (`/politica-de-privacidade`, where the data

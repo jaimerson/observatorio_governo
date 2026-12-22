@@ -23,6 +23,7 @@ class Deputy < ApplicationRecord
   has_many :office_periods, dependent: :destroy
   has_many :legislature_memberships, dependent: :delete_all
   has_many :expense_months, dependent: :destroy
+  has_many :votes, dependent: :delete_all
   has_many :proposition_authorships, dependent: :destroy
   has_many :propositions, through: :proposition_authorships
 

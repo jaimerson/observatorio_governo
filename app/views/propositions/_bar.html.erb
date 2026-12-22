@@ -1,0 +1,13 @@
+<%# A stacked bar of yes / no / other / absent, drawn in SVG (no inline styles: the CSP forbids them). %>
+<% total = totals.total.to_f %>
+<% if total.positive? %>
+  <svg viewBox="0 0 100 4" preserveAspectRatio="none" class="<%= local_assigns.fetch(:height, "h-2") %> w-full overflow-hidden rounded-full" role="img"
+       aria-label="<%= t("propositions.show.bar", yes: totals.yes, no: totals.no, other: totals.other, absent: totals.absent) %>">
+    <% x = 0.0 %>
+    <% { yes: "fill-blue-600", no: "fill-red-600", other: "fill-slate-400", absent: "fill-slate-200" }.each do |kind, fill| %>
+      <% width = totals.public_send(kind) / total * 100 %>
+      <rect x="<%= x.round(3) %>" width="<%= width.round(3) %>" height="4" class="<%= fill %>"></rect>
+      <% x += width %>
+    <% end %>
+  </svg>
+<% end %>

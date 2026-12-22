@@ -68,6 +68,28 @@ RSpec.describe Camara::Client do
     expect { client.parties }.to raise_error(Camara::Error, /Invalid JSON/)
   end
 
+  describe "votings" do
+    it "treats a 404 on the votes as nobody having voted by name, and does not trip the breaker" do
+      stub_request(:get, "https://api.test/v2/votacoes/1-2/votos").to_return(status: 404)
+
+      expect(client.voting_votes("1-2")).to eq("dados" => [])
+    end
+
+    it "refuses an id that is not the API's shape" do
+      expect { client.voting("../deputados") }.to raise_error(ArgumentError)
+    end
+
+    it "asks for a date range, newest first" do
+      stub = stub_request(:get, "https://api.test/v2/votacoes")
+             .with(query: hash_including("dataInicio" => "2026-03-01", "dataFim" => "2026-03-31", "ordem" => "DESC"))
+             .to_return(body: { dados: [] }.to_json)
+
+      client.votings(from: Date.new(2026, 3, 1), to: Date.new(2026, 3, 31))
+
+      expect(stub).to have_been_requested
+    end
+  end
+
   describe "circuit breaker" do
     it "does not call the API while the circuit is open" do
       allow(breaker).to receive(:allow!).and_raise(Camara::CircuitOpen.new(12))

@@ -9,7 +9,7 @@ RSpec.describe "Deputy statistics", type: :request do
   it "shows placeholders, with no numbers, while nothing is fetched" do
     get deputy_path(deputy)
 
-    expect(body.scan("Em breve").size).to be >= 5 # four stat cards and the votes
+    expect(body.scan("Em breve").size).to be >= 4 # the four stat cards
     expect(body).not_to include("R$")
   end
 

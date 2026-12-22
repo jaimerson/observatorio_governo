@@ -1,0 +1,15 @@
+<%# Locals: items, [[label, path-or-nil], ...]; the home page comes first and the last item is the current page. %>
+<nav aria-label="<%= t("breadcrumbs.label") %>" class="mb-4 text-sm text-slate-500">
+  <ol class="flex flex-wrap items-center gap-x-2 gap-y-1">
+    <% [ [ t("breadcrumbs.home"), root_path ], *items ].each_with_index do |(label, path), index| %>
+      <li class="flex items-center gap-2">
+        <% if index.positive? %><span aria-hidden="true">/</span><% end %>
+        <% if path %>
+          <%= link_to label, path, class: "hover:text-slate-900 hover:underline" %>
+        <% else %>
+          <span class="font-medium text-slate-700" aria-current="page"><%= label %></span>
+        <% end %>
+      </li>
+    <% end %>
+  </ol>
+</nav>

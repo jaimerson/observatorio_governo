@@ -27,7 +27,10 @@
           <span class="inline-block size-3 rounded-full bg-emerald-600" aria-hidden="true"></span>
           <%= t("app.name") %>
         <% end %>
-        <%= render "layouts/locale_switcher" %>
+        <div class="flex items-center gap-5">
+          <%= link_to t("app.nav.propositions"), propositions_path, class: "text-sm font-medium text-slate-700 hover:text-slate-900" %>
+          <%= render "layouts/locale_switcher" %>
+        </div>
       </div>
     </header>
 

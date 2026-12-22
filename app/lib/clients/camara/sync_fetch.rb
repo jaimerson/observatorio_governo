@@ -20,6 +20,7 @@ module Camara
       fetch_deputy_details
       fetch_legislature_members
       fetch_current_stats
+      fetch_votings
     end
 
     def fetch_states
@@ -90,6 +91,28 @@ module Camara
         end
         StatsChain.finish(deputy, :history)
       end
+    end
+
+    # Votings and how the deputies voted, for the given [year, month] pairs (default: this month and last),
+    # newest first: what FetchVotingsJob and FetchVotingVotesJob do, one month at a time.
+    def fetch_votings(months: VotingPlan.recent)
+      months.each do |year, month|
+        voting_month = VotingMonth.for(year, month)
+        each_page("votings #{month}/#{year}", ->(page) {
+          @client.votings(from: voting_month.first_day, to: voting_month.last_day, page: page) }, lambda { |body|
+ VotingImporter.listing(body).size })
+        voting_month.update!(listed_at: Time.current, completed_at: nil, failed_at: nil)
+        each_with_progress("votes #{month}/#{year}", voting_month.votings.votes_pending.newest_first) do |voting|
+          count = VotingImporter.votes(voting, patiently { @client.voting_votes(voting.external_id) })
+          VotingImporter.detail(voting, patiently { @client.voting(voting.external_id) }) if count.positive?
+        end
+        voting_month.settle!
+      end
+    end
+
+    # The next `limit` months of voting history (see VotingPlan), newest first.
+    def fetch_votings_history(limit: 1)
+      fetch_votings(months: VotingPlan.next_months(limit))
     end
 
     private

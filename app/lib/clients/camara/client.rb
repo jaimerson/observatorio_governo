@@ -102,6 +102,23 @@ module Camara
     # GET /proposicoes/{id}: includes statusProposicao
     def proposition(id) = get("/proposicoes/#{Integer(id)}")
 
+    # GET /votacoes of a date range (the API refuses more than three months), newest first.
+    def votings(from:, to:, page: 1)
+      get("/votacoes", dataInicio: from.iso8601, dataFim: to.iso8601, pagina: page, itens: 100,
+                       ordem: "DESC", ordenarPor: "dataHoraRegistro")
+    end
+
+    # GET /votacoes/{id}: includes proposicoesAfetadas (the bills voted on). Ids look like "2579088-31".
+    def voting(id) = get("/votacoes/#{voting_id(id)}")
+
+    # GET /votacoes/{id}/votos: every deputy's vote (empty unless the voting was nominal).
+    # Some votings answer 404 instead of an empty list: either way, nobody voted by name.
+    def voting_votes(id)
+      get("/votacoes/#{voting_id(id)}/votos")
+    rescue NotFound
+      { "dados" => [] }
+    end
+
     def get(path, params = {})
       take_slot
 
@@ -112,6 +129,10 @@ module Camara
     end
 
     private
+
+    def voting_id(id)
+      id.to_s[/\A\d+-\d+\z/] or raise ArgumentError, "not a voting id: #{id.inspect}"
+    end
 
     # A request slot from the throttle, or Throttled. A caller that has to wait is put in line
     # (its slot is reserved for when it is due), so waiting callers don't all keep asking.
@@ -170,7 +191,7 @@ module Camara
         raise Error, "HTTP #{code} from #{response.uri}"
       else
         @breaker.success
-        raise Error, "HTTP #{code} from #{response.uri}"
+        raise (code == 404 ? NotFound : Error), "HTTP #{code} from #{response.uri}"
       end
     rescue JSON::ParserError => e
       raise Error, "Invalid JSON: #{e.message}"
