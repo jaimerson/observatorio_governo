@@ -19,7 +19,8 @@ class DeputyDecorator < SimpleDelegator
     date = @view.l(birth_date, format: :long)
     return date if birth_city.blank?
 
-    @view.t("deputies.show.about.birth_value", date: date, place: [ birth_city, birth_state&.abbreviation ].compact_blank.join("/"))
+    @view.t("deputies.show.about.birth_value", date: date,
+                                               place: [ birth_city, birth_state&.abbreviation ].compact_blank.join("/"))
   end
 
   def deceased
@@ -59,7 +60,8 @@ class DeputyDecorator < SimpleDelegator
     return if social_urls.blank?
 
     @view.safe_join(social_urls.filter_map do |url|
-      @view.external_link(url, url.sub(%r{\Ahttps?://(www\.)?}i, ""), class: "block break-all text-emerald-700 hover:underline")
+      @view.external_link(url, url.sub(%r{\Ahttps?://(www\.)?}i, ""),
+                          class: "block break-all text-emerald-700 hover:underline")
     end)
   end
 

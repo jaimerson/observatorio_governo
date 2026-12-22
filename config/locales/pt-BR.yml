@@ -171,6 +171,7 @@ pt-BR:
         other: "A situação de %{count} projetos ainda não foi conferida; a lista pode estar incompleta."
       status_pending: Situação ainda não conferida
       status_unknown: Situação não informada
+      on_camara: Ver na Câmara
       full_text: Ver inteiro teor na Câmara
       none: Nenhum projeto encontrado.
       source: "Projetos de lei, de lei complementar, propostas de emenda à Constituição, decretos legislativos e resoluções de autoria ou coautoria do deputado. Aprovado significa que virou lei ou outra norma jurídica. Fonte: Dados Abertos da Câmara dos Deputados."

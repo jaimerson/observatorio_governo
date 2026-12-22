@@ -47,7 +47,8 @@ module Camara
 
     # reserved: a slot was already set aside for this client by an earlier Throttled (see
     # Throttle#reserve), so its first request goes out without asking the throttle again.
-    def initialize(throttle: self.class.default_throttle, breaker: self.class.default_breaker, base_url: BASE_URL, reserved: false)
+    def initialize(throttle: self.class.default_throttle, breaker: self.class.default_breaker, base_url: BASE_URL,
+                   reserved: false)
       @throttle = throttle
       @breaker = breaker
       @base_url = base_url
@@ -72,7 +73,8 @@ module Camara
 
     # GET /deputados -> deputies of the current legislature
     def deputies(page: 1, per_page: 100, legislature: nil)
-      get("/deputados", { idLegislatura: legislature, pagina: page, itens: per_page, ordem: "ASC", ordenarPor: "id" }.compact)
+      get("/deputados",
+          { idLegislatura: legislature, pagina: page, itens: per_page, ordem: "ASC", ordenarPor: "id" }.compact)
     end
 
     # GET /deputados/{id}
@@ -137,14 +139,15 @@ module Camara
       outcome = e.message[/HTTP (\d+)/, 1] || "error"
       raise
     ensure
+      elapsed = Process.clock_gettime(Process::CLOCK_MONOTONIC) - started
       ActiveSupport::Notifications.instrument("request.camara", path: uri.path, outcome: outcome,
-        duration_ms: ((Process.clock_gettime(Process::CLOCK_MONOTONIC) - started) * 1000).round)
+                                                                duration_ms: (elapsed * 1000).round)
     end
 
     def perform(uri)
       request = Net::HTTP::Get.new(uri, "Accept" => "application/json", "User-Agent" => "observatorio-governo")
-      Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == "https",
-                      open_timeout: OPEN_TIMEOUT, read_timeout: READ_TIMEOUT) { |http| http.request(request) }
+      options = { use_ssl: uri.scheme == "https", open_timeout: OPEN_TIMEOUT, read_timeout: READ_TIMEOUT }
+      Net::HTTP.start(uri.host, uri.port, **options) { |http| http.request(request) }
     rescue Timeout::Error, SystemCallError, SocketError, IOError, OpenSSL::SSL::SSLError => e
       @breaker.failure(reason: e.class.name)
       raise Error, "#{e.class}: #{e.message}"

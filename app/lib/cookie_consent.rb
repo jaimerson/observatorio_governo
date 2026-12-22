@@ -47,6 +47,7 @@ class CookieConsent
   private
 
   def write(name, value)
-    @cookies[name] = { value: value, expires: LIFETIME.from_now, httponly: true, same_site: :lax, secure: Rails.env.production? }
+    @cookies[name] =
+{ value: value, expires: LIFETIME.from_now, httponly: true, same_site: :lax, secure: Rails.env.production? }
   end
 end

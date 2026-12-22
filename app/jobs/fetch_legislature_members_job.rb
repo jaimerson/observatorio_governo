@@ -12,11 +12,16 @@ class FetchLegislatureMembersJob < ApplicationJob
   # Legislatures whose members are missing (or, for the current one, a day old), newest first.
   def self.pending(today: Date.current)
     current = Legislature.current(today)
-    Legislature.where(members_fetched_at: nil).or(Legislature.where(id: current&.id).where("members_fetched_at < ?", REFRESH_AFTER.ago)).latest_first
+    stale_current = Legislature.where(id: current&.id).where("members_fetched_at < ?", REFRESH_AFTER.ago)
+    Legislature.where(members_fetched_at: nil).or(stale_current).latest_first
   end
 
   def perform(legislature_external_id = nil, page = 1)
-    legislature = legislature_external_id ? Legislature.find_by!(external_id: legislature_external_id) : self.class.pending.first
+    legislature = if legislature_external_id
+      Legislature.find_by!(external_id: legislature_external_id)
+    else
+      self.class.pending.first
+    end
     return unless legislature
 
     body = camara.deputies(page: page, legislature: legislature.external_id)

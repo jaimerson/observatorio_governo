@@ -26,6 +26,9 @@ class Proposition < ApplicationRecord
   scope :presented_between, ->(range) { where(presented_on: range) }
 
   # Bills whose status is unknown, or that haven't become law and are recent enough to still change.
+  # The bill's page on the Câmara's site (its "ficha de tramitação"), built from our id, never from API text.
+  def camara_url = "https://www.camara.leg.br/proposicoesWeb/fichadetramitacao?idProposicao=#{Integer(external_id)}"
+
   def self.status_stale
     projects.where(<<~SQL.squish, law: BECAME_LAW, stale: STATUS_REFRESH_AFTER.ago, window: RECHECK_WINDOW.ago.to_date)
       status_fetched_at IS NULL

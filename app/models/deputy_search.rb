@@ -40,7 +40,7 @@ class DeputySearch
     return [] if query.blank?
 
     Deputy.search(query, fields: FIELDS, match: :word_start, misspellings: false,
-                  limit: limit, includes: %i[party state]).to_a
+                         limit: limit, includes: %i[party state]).to_a
   rescue *SEARCH_ERRORS => e
     Rails.logger.warn("DeputySearch.suggest: falling back to SQL (#{e.class}: #{e.message})")
     new(query: query).send(:sql_scope).limit(limit).to_a

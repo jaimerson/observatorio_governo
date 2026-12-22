@@ -19,4 +19,18 @@ RSpec.describe Proposition do
       expect(described_class.status_stale).to contain_exactly(stale, nil_status)
     end
   end
+
+  it "links to the bill's page on the Câmara's site, built from our own id" do
+    bill = build(:proposition, external_id: 2_345_678)
+
+    expect(bill.camara_url).to eq("https://www.camara.leg.br/proposicoesWeb/fichadetramitacao?idProposicao=2345678")
+  end
+
+  it "counts bills that became law or await the Senate as approved" do
+    law = create(:proposition, type_code: "PL", status_code: described_class::BECAME_LAW)
+    senate = create(:proposition, type_code: "PL", status_code: described_class::AWAITING_SENATE)
+    create(:proposition, type_code: "PL", status_code: 915)
+
+    expect(described_class.approved).to contain_exactly(law, senate)
+  end
 end

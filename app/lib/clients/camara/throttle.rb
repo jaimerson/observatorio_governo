@@ -88,7 +88,8 @@ module Camara
     # (more than MAX_QUEUE_SECONDS), in which case nothing is reserved and `seconds` is how long the
     # line is; come back later.
     def reserve(max_wait: MAX_QUEUE_SECONDS)
-      wait_ms, reserved = @redis.eval(RESERVE_SCRIPT, keys: [ @key ], argv: [ @interval_ms, @burst, (max_wait * 1000).to_i ])
+      wait_ms, reserved = @redis.eval(RESERVE_SCRIPT, keys: [ @key ],
+                                                      argv: [ @interval_ms, @burst, (max_wait * 1000).to_i ])
       [ wait_ms / 1000.0, reserved == 1 ]
     rescue Redis::BaseError => e
       raise unavailable(e)

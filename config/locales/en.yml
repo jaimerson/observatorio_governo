@@ -171,6 +171,7 @@ en:
         other: "The status of %{count} bills hasn't been checked yet; the list may be incomplete."
       status_pending: Status not checked yet
       status_unknown: Status not given
+      on_camara: View at the Câmara
       full_text: Read the full text at the Câmara
       none: No bills found.
       source: "Bills, complementary bills, constitutional amendments, legislative decrees and resolutions authored or co-authored by the deputy. Approved means it became law or another legal norm. Source: Chamber of Deputies open data."

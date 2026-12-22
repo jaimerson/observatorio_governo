@@ -13,7 +13,8 @@ module LocalesHelper
 
   # Decorative: the link or summary carries the accessible name.
   def locale_flag(option)
-    image_tag("flags/#{option[:flag]}.svg", alt: "", class: "h-4 w-6 rounded-sm shadow-sm ring-1 ring-slate-300", aria: { hidden: true })
+    image_tag("flags/#{option[:flag]}.svg", alt: "", class: "h-4 w-6 rounded-sm shadow-sm ring-1 ring-slate-300",
+                                            aria: { hidden: true })
   end
 
   # The current page in another language (explicit, so it also overrides a stored preference).

@@ -20,7 +20,8 @@ class ScheduleStatsBackfillJob < ApplicationJob
                   .order(Arel.sql("backfill_requested_at ASC NULLS FIRST"), :id)
     deputies = (limit ? scope.limit(limit) : scope).to_a
     Deputy.where(id: deputies).update_all(backfill_requested_at: Time.current)
-    deputies.each_with_index { |deputy, i| FetchDeputyBackfillJob.set(wait: (i * spacing).seconds).perform_later(deputy.external_id) }
+    deputies.each_with_index { |deputy, i|
+ FetchDeputyBackfillJob.set(wait: (i * spacing).seconds).perform_later(deputy.external_id) }
     deputies.size
   end
 end

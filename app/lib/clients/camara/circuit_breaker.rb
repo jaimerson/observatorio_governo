@@ -90,7 +90,8 @@ module Camara
 
     DEFAULT_NOTIFIER = lambda do |info|
       Sentry.capture_message(
-        "Câmara API unavailable: #{info[:failures]} consecutive failures over #{info[:outage_seconds]}s (#{info[:reason]})",
+        "Câmara API unavailable: #{info[:failures]} consecutive failures " \
+        "over #{info[:outage_seconds]}s (#{info[:reason]})",
         level: :error, fingerprint: [ "camara-api-unavailable" ], extra: info
       )
     end
@@ -132,11 +133,17 @@ module Camara
     # Returns the cooldown in seconds (0 for a straggler that changed nothing).
     def failure(reason:, retry_after: nil)
       failures, cooldown_ms, alert, outage_ms = @redis.eval(
-        FAILURE, keys: [ @key ], argv: [ @base_ms, @max_ms, ((retry_after || 0) * 1000).to_i, @alert_after, reason.to_s.first(100) ]
+        FAILURE, keys: [ @key ],
+                 argv: [ @base_ms, @max_ms, ((retry_after || 0) * 1000).to_i, @alert_after, reason.to_s.first(100) ]
       )
       cooldown = cooldown_ms / 1000.0
-      Rails.logger.warn("Camara API failure ##{failures} (#{reason}); pausing requests for #{cooldown.round(1)}s") if cooldown_ms.positive?
-      notify(failures: failures, outage_seconds: (outage_ms / 1000.0).round, reason: reason.to_s, cooldown_seconds: cooldown) if alert == 1
+      if cooldown_ms.positive?
+        Rails.logger.warn("Camara API failure ##{failures} (#{reason}); pausing requests for #{cooldown.round(1)}s")
+      end
+      if alert == 1
+        notify(failures: failures, outage_seconds: (outage_ms / 1000.0).round, reason: reason.to_s,
+               cooldown_seconds: cooldown)
+      end
       cooldown
     rescue Redis::BaseError => e
       log_unavailable(e)

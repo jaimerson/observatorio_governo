@@ -11,10 +11,11 @@ module SeoHelper
     description = content_for(:description).presence || t("app.tagline")
     title = [ content_for(:title), t("app.name") ].compact_blank.join(" · ")
     image = content_for(:og_image).presence || "#{request.base_url}/icon.png"
-    alternates = I18n.available_locales.map { |locale| tag.link(rel: "alternate", hreflang: locale, href: page_url_for(locale)) }
+    alternates = I18n.available_locales.map { |locale|
+ tag.link(rel: "alternate", hreflang: locale, href: page_url_for(locale)) }
 
     safe_join([
-      tag.meta(name: "description", content: description),
+                tag.meta(name: "description", content: description),
       tag.link(rel: "canonical", href: page_url_for(I18n.locale)),
       *alternates,
       tag.link(rel: "alternate", hreflang: "x-default", href: page_url_for(I18n.default_locale)),
@@ -29,7 +30,7 @@ module SeoHelper
       tag.meta(name: "twitter:title", content: title),
       tag.meta(name: "twitter:description", content: description),
       tag.meta(name: "twitter:image", content: image)
-    ], "\n    ")
+              ], "\n    ")
   end
 
   # Absolute URL of the current page in a language, without tracking or other stray parameters.

@@ -51,7 +51,8 @@ module StatsChain
 
   # A step failed for good (retries used up): give up on this deputy and carry on.
   def skip(deputy, scope: Scope.new(:current, nil), today: Date.current)
-    scope.window == :current ? run(following(deputy), scope: scope, today: today) : finish(deputy, scope.window, today: today)
+    scope.window == :current ? run(following(deputy), scope: scope,
+                                                      today: today) : finish(deputy, scope.window, today: today)
   end
 
   # What to fetch next for this deputy in this scope, or nil when it is complete. A :history
@@ -106,14 +107,16 @@ module StatsChain
   end
 
   def enqueue(step, deputy, scope)
-    JOBS.fetch(step.kind).constantize.perform_later(*step.arguments, chain_deputy: deputy.external_id, chain_window: scope.to_s)
+    JOBS.fetch(step.kind).constantize.perform_later(*step.arguments, chain_deputy: deputy.external_id,
+                                                                     chain_window: scope.to_s)
     step
   end
 
   # A history batch is done for this deputy. If nothing older is left, remember it, so the
   # deputy is not queued again; otherwise the next batch comes with the next scheduled run.
   def finish(deputy, window, today: Date.current)
-    deputy.update_columns(backfill_completed_at: Time.current) if window == :history && !more_history?(deputy, today: today)
+    deputy.update_columns(backfill_completed_at: Time.current) if window == :history && !more_history?(deputy,
+                                                                                                       today: today)
     nil
   end
 

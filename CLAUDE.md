@@ -95,6 +95,10 @@ the purpose and the development environment.
   breve") with no numbers: never display fake data about real people.
 - Policies, the banner and error pages are translated like everything else
   (`config/locales/site.*.yml`). Who runs the site comes from `LGPD_*` env vars, never hard-coded.
+- Controllers stay thin: build one **view model** (`app/view_models/`, e.g. `DeputyExpensesViewModel.new(deputy,
+  params.slice(:ano, :mes, :pagina))`) from the whitelisted params and assign it to `@view_model`; the view reads
+  everything from it (queries, pagination, derived figures) instead of a pile of instance variables and logic in the
+  controller or view. Lines stay within 120 columns (RuboCop enforces it).
 - Models hold persistence (associations, validations, scopes) and the search index only. Parsing and importing API responses lives in `app/importers/` (`DeputyImporter.page`, `.detail`...), view-shaped data in plain objects built from permitted params (`DeputiesIndex`). `Camara::SyncFetch` methods are `fetch_*`.
 - Static assets (flags, images) go in `app/assets/images/`, not inline in helpers or views. The layout of the home photo cloud is a frontend concern (`lib/cloud_layout.js`); the server only supplies photo URLs.
 - Layout: `app/lib/clients/camara/` (API client + throttle; a nested autoload root, so the namespace is `Camara::`, not `Clients::Camara::`), `app/jobs/` (+ `concerns/camara_api.rb`, `concerns/paginated_fetch.rb`), `app/models/deputy_search.rb`.

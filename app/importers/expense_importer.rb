@@ -20,7 +20,8 @@ class ExpenseImporter
       rows = items.map { |item| attributes_from_api(item).merge(expense_month_id: expense_month.id, page: page) }
       Expense.insert_all(rows) if rows.any?
 
-      total, count = expense_month.expenses.pick(Arel.sql("COALESCE(SUM(document_cents - disallowed_cents), 0)"), Arel.sql("COUNT(*)"))
+      total, count = expense_month.expenses.pick(Arel.sql("COALESCE(SUM(document_cents - disallowed_cents), 0)"),
+                                                 Arel.sql("COUNT(*)"))
       attributes = { total_cents: total, items_count: count }
       attributes.merge!(fetched_at: Time.current, failed_at: nil) if last
       expense_month.update!(attributes)

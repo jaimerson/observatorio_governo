@@ -34,11 +34,13 @@ class DeputyStats
     return if periods.empty? || Legislature.where(members_fetched_at: nil).exists?
 
     sat_in = deputy.legislature_memberships.includes(:legislature).map(&:legislature)
-    sat_in |= Legislature.all.select { |l| periods.any? { |p| p.started_on <= l.ends_on && (p.ended_on || today) >= l.starts_on } }
+    sat_in |= Legislature.all.select { |l| periods.any? { |p|
+ p.started_on <= l.ends_on && (p.ended_on || today) >= l.starts_on } }
     first_period = periods.map(&:started_on).min
     first_term = sat_in.min_by(&:starts_on)
 
-    Service.new(days: periods.sum { |p| p.days(today: today) }, since: [ first_term&.starts_on, first_period ].compact.min,
+    Service.new(days: periods.sum { |p|
+ p.days(today: today) }, since: [ first_term&.starts_on, first_period ].compact.min,
                 terms: sat_in.size, days_complete: first_term.nil? || first_period <= first_term.ends_on)
   end
 
@@ -46,7 +48,8 @@ class DeputyStats
   def spending
     return if periods.empty?
 
-    fetched = deputy.expense_months.fetched.pluck(:year, :month, :total_cents).to_h { |y, m, cents| [ [ y, m ], cents ] }
+    fetched = deputy.expense_months.fetched.pluck(:year, :month, :total_cents).to_h { |y, m, cents|
+ [ [ y, m ], cents ] }
     all = ExpensePlan.months_for(deputy, today: today)
     here = all.select { |y, m| in_legislature?(Date.new(y, m, 1)..Date.new(y, m, 1).end_of_month) }
 
@@ -75,5 +78,7 @@ class DeputyStats
 
   def periods = @periods ||= deputy.office_periods.order(:started_on).to_a
 
-  def in_legislature?(dates) = legislature.present? && dates.first <= legislature.ends_on && dates.last >= legislature.starts_on
+  def in_legislature?(dates)
+    legislature.present? && dates.first <= legislature.ends_on && dates.last >= legislature.starts_on
+  end
 end

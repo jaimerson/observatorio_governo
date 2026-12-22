@@ -27,7 +27,8 @@ class ExpenseChart
     @low = [ sorted.map(&:total_cents).min.to_i, 0 ].min
     @high = nice_ceiling([ sorted.map(&:total_cents).max.to_i, 1 ].max)
     @points = sorted.map do |m|
-      Point.new(year: m.year, month: m.month, x: x_for(index_of(m)), y: y_for(m.total_cents), cents: m.total_cents, selected: m.equal?(selected) || m == selected)
+      Point.new(year: m.year, month: m.month, x: x_for(index_of(m)), y: y_for(m.total_cents), cents: m.total_cents,
+                selected: m.equal?(selected) || m == selected)
     end
   end
 

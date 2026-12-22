@@ -1,5 +1,6 @@
 # For the jobs that make up StatsChain. They take `chain_deputy:` (the deputy's external id) and
-# `chain_window:` (a StatsChain::Scope: "current" or "history:<date>") when run as a step of a chain, and then queue the next
+# `chain_window:` (a StatsChain::Scope: "current" or "history:<date>") when run as a step of a chain,
+# and then queue the next
 # step; run on their own (console) they leave them out and nothing follows. A step that fails
 # for good doesn't stall the chain: it moves on.
 module StatsChained

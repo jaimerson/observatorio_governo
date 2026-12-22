@@ -27,7 +27,10 @@ class DeputyStatsDecorator
     service = stats.service
     return Card.new(:years, nil, nil, [], false, nil) unless service
 
-    Card.new(:years, (service.days_complete ? duration(service.days) : t("years.at_least", duration: duration(service.days))), t("years.caption", count: service.terms, since: service.since.year), [], false, nil)
+    value = duration(service.days)
+    value = t("years.at_least", duration: value) unless service.days_complete
+    caption = t("years.caption", count: service.terms, since: service.since.year)
+    Card.new(:years, value, caption, [], false, nil)
   end
 
   def spending
@@ -35,9 +38,14 @@ class DeputyStatsDecorator
     return Card.new(:spending, nil, nil, [], false, nil) unless spending && spending.months_done.positive?
 
     notes = []
-    notes << t("partial_months", done: spending.months_done, expected: spending.months_expected) unless spending.complete?
-    notes << t("spending.total", amount: money(spending.total_cents)) if spending.total_complete? && spending.all_expected > spending.months_expected
-    Card.new(:spending, money(spending.legislature_cents), t("spending.caption", number: legislature_number), notes, !spending.complete?, view.deputy_expenses_path(stats.deputy))
+    unless spending.complete?
+      notes << t("partial_months", done: spending.months_done, expected: spending.months_expected)
+    end
+    if spending.total_complete? && spending.all_expected > spending.months_expected
+      notes << t("spending.total", amount: money(spending.total_cents))
+    end
+    Card.new(:spending, money(spending.legislature_cents), t("spending.caption", number: legislature_number), notes,
+             !spending.complete?, view.deputy_expenses_path(stats.deputy))
   end
 
   def proposed
@@ -46,7 +54,8 @@ class DeputyStatsDecorator
 
     notes = []
     notes << t("proposed.total", count: bills.proposed_total) if bills.proposed_total > bills.proposed
-    Card.new(:proposed, view.number_with_delimiter(bills.proposed), t("proposed.caption", number: legislature_number), notes, false, view.deputy_projects_path(stats.deputy))
+    Card.new(:proposed, view.number_with_delimiter(bills.proposed), t("proposed.caption", number: legislature_number),
+             notes, false, view.deputy_projects_path(stats.deputy))
   end
 
   def approved
@@ -56,8 +65,10 @@ class DeputyStatsDecorator
     notes = []
     notes << t("approved.split", law: bills.became_law, senate: bills.awaiting_senate) if bills.approved.positive?
     notes << t("approved.unchecked", count: bills.unchecked) unless bills.approved_complete?
-    notes << t("approved.total", count: bills.approved_total) if bills.approved_total_complete? && bills.approved_total > bills.approved
-    Card.new(:approved, view.number_with_delimiter(bills.approved), t("approved.caption", number: legislature_number), notes, !bills.approved_complete?, view.deputy_projects_path(stats.deputy, filtro: "aprovados"))
+    notes << t("approved.total",
+               count: bills.approved_total) if bills.approved_total_complete? && bills.approved_total > bills.approved
+    Card.new(:approved, view.number_with_delimiter(bills.approved), t("approved.caption", number: legislature_number),
+             notes, !bills.approved_complete?, view.deputy_projects_path(stats.deputy, filtro: "aprovados"))
   end
 
   # "8 anos e 3 meses", "5 meses", "2 anos".

@@ -22,7 +22,8 @@ class SitemapsController < ApplicationController
 
   # [[hreflang, url], ...]: Portuguese is the canonical (no parameter), English adds ?locale=en.
   def alternates(path)
-    [ [ "pt-BR", "#{request.base_url}#{path}" ], [ "en", "#{request.base_url}#{path}?locale=en" ], [ "x-default", "#{request.base_url}#{path}" ] ]
+    [ [ "pt-BR", "#{request.base_url}#{path}" ], [ "en", "#{request.base_url}#{path}?locale=en" ],
+[ "x-default", "#{request.base_url}#{path}" ] ]
   end
 
   def entry_path(entry)

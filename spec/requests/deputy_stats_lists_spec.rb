@@ -22,6 +22,7 @@ RSpec.describe "Deputy stats lists", type: :request do
       expect(response).to have_http_status(:ok)
       expect(body).to include("PL 10/2025", "Dispõe sobre algo", "Transformado em Norma Jurídica", "PEC 3/2025", "Situação ainda não conferida")
       expect(body).to include('href="https://www.camara.leg.br/inteiro-teor?codteor=1"', "Ver inteiro teor na Câmara")
+      expect(body).to include("Ver na Câmara", "https://www.camara.leg.br/proposicoesWeb/fichadetramitacao?idProposicao=")
       expect(body).not_to include("Projeto antigo")
       expect(body).to include("1 projeto ainda não foi conferida").or include("não foi conferida")
     end

@@ -79,7 +79,8 @@ module Camara
     # The next batch of history (see StatsChain::BATCH_MONTHS) of the next `limit` deputies that
     # still need it, what FetchDeputyBackfillJob does a deputy at a time.
     def fetch_stats_history(limit: 5)
-      scope = Deputy.where(backfill_completed_at: nil).order(Arel.sql("backfill_requested_at ASC NULLS FIRST"), :id).limit(limit)
+      scope = Deputy.where(backfill_completed_at: nil).order(Arel.sql("backfill_requested_at ASC NULLS FIRST"),
+                                                             :id).limit(limit)
       each_with_progress("history batch", scope) do |deputy|
         deputy.update_columns(backfill_requested_at: Time.current)
         scope_of_batch = StatsChain::Scope.new(:history, :auto)
@@ -124,13 +125,16 @@ module Camara
       when :history
         OfficePeriodImporter.history(deputy, patiently { @client.deputy_history(id) })
       when :propositions
-        each_page_of(->(page) { @client.deputy_propositions(id, page: page) }) { |body| PropositionImporter.listing(deputy, body) }
+        each_page_of(->(page) {
+ @client.deputy_propositions(id, page: page) }) { |body| PropositionImporter.listing(deputy, body) }
         deputy.update_columns(propositions_fetched_at: Time.current)
       when :status
         PropositionImporter.status(Proposition.find_by!(external_id: id), patiently { @client.proposition(id) })
       when :expenses
         page = 0
-        each_page_of(->(number) { @client.deputy_expenses(id, year: year, month: month, page: number, legislature: Legislature.external_id_on(Date.new(year, month, 1))) }) do |body|
+        each_page_of(->(number) {
+ @client.deputy_expenses(id, year: year, month: month, page: number,
+                             legislature: Legislature.external_id_on(Date.new(year, month, 1))) }) do |body|
           ExpenseImporter.page(deputy, year, month, page += 1, body)
         end
       end
