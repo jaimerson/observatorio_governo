@@ -33,9 +33,11 @@ class DataMigrator
   end
 
   def pending
-    ran = Record.pluck(:version)
+    ran = ran_versions
     entries.reject { |entry| ran.include?(entry.version) }
   end
+
+  def ran?(entry) = ran_versions.include?(entry.version)
 
   def pending_inline
     pending.select { |entry| entry.migration_class.inline }
@@ -60,6 +62,12 @@ class DataMigrator
   end
 
   private
+
+  # The table is created by a schema migration, which `db:migrate:with_data` has not run yet when it
+  # first lists what is pending (nothing can have run before the table exists).
+  def ran_versions
+    Record.connection.table_exists?(Record.table_name) ? Record.pluck(:version) : []
+  end
 
   def entries
     @dir.glob("*.rb").filter_map do |path|
