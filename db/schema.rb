@@ -10,12 +10,54 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_23_161057) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_202353) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
+  create_table "candidacies", force: :cascade do |t|
+    t.integer "election_year", limit: 2, null: false
+    t.bigint "sequential", null: false
+    t.bigint "deputy_id"
+    t.string "cpf", limit: 11
+    t.string "name", null: false
+    t.string "ballot_name"
+    t.integer "ballot_number"
+    t.integer "office_code", limit: 2
+    t.string "office"
+    t.string "state_abbreviation", limit: 2, null: false
+    t.string "electoral_unit_code"
+    t.string "electoral_unit_name"
+    t.integer "party_number", limit: 2
+    t.string "party_acronym"
+    t.string "party_name"
+    t.string "situation"
+    t.string "result"
+    t.integer "round", limit: 2, default: 1, null: false
+    t.bigint "assets_total_cents"
+    t.integer "assets_count", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["cpf"], name: "index_candidacies_on_cpf"
+    t.index ["deputy_id"], name: "index_candidacies_on_deputy_id"
+    t.index ["election_year", "office_code"], name: "index_candidacies_on_election_year_and_office_code"
+    t.index ["election_year", "state_abbreviation", "sequential"], name: "idx_on_election_year_state_abbreviation_sequential_4798f85672", unique: true
+  end
+
   create_table "data_migrations", primary_key: "version", id: :string, force: :cascade do |t|
     t.datetime "ran_at", null: false
+  end
+
+  create_table "declared_assets", force: :cascade do |t|
+    t.bigint "candidacy_id", null: false
+    t.integer "order_number", null: false
+    t.integer "type_code", limit: 2
+    t.string "type_name"
+    t.text "description"
+    t.bigint "value_cents", default: 0, null: false
+    t.datetime "imported_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["candidacy_id", "order_number"], name: "index_declared_assets_on_candidacy_id_and_order_number", unique: true
   end
 
   create_table "deputies", force: :cascade do |t|
@@ -61,6 +103,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_161057) do
     t.index ["name"], name: "index_deputies_on_name"
     t.index ["party_id"], name: "index_deputies_on_party_id"
     t.index ["state_id"], name: "index_deputies_on_state_id"
+  end
+
+  create_table "election_files", force: :cascade do |t|
+    t.integer "election_year", limit: 2, null: false
+    t.integer "kind", limit: 2, null: false
+    t.string "url", null: false
+    t.datetime "remote_modified_at"
+    t.datetime "started_at"
+    t.datetime "imported_at"
+    t.datetime "failed_at"
+    t.integer "rows_count"
+    t.boolean "pending", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["election_year", "kind"], name: "index_election_files_on_election_year_and_kind", unique: true
   end
 
   create_table "expense_months", force: :cascade do |t|
@@ -211,16 +268,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_161057) do
     t.boolean "approved"
     t.datetime "votes_fetched_at"
     t.datetime "votes_failed_at"
+    t.integer "votes_total"
     t.datetime "detail_fetched_at"
+    t.datetime "detail_failed_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.integer "votes_total"
-    t.datetime "detail_failed_at"
     t.index ["external_id"], name: "index_votings_on_external_id", unique: true
     t.index ["voted_on", "id"], name: "index_votings_on_voted_on_and_id"
     t.index ["votes_fetched_at"], name: "index_votings_pending_votes", where: "(votes_fetched_at IS NULL)"
   end
 
+  add_foreign_key "candidacies", "deputies", on_delete: :nullify
+  add_foreign_key "declared_assets", "candidacies", on_delete: :cascade
   add_foreign_key "deputies", "legislatures", on_delete: :nullify
   add_foreign_key "deputies", "parties", on_delete: :nullify
   add_foreign_key "deputies", "states", column: "birth_state_id", on_delete: :nullify

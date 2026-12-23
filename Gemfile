@@ -83,3 +83,7 @@ gem "sentry-rails", "~> 7.3"
 gem "sentry-sidekiq", "~> 7.3"
 
 gem "aws-sdk-s3", "~> 1.250"
+
+gem "rubyzip", "~> 3.9"
+
+gem "csv", "~> 3.3"

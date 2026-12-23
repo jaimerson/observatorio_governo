@@ -115,6 +115,8 @@
     </div>
   </div>
 
+  <%= render "deputies/assets", vm: @assets %>
+
   <% if @deputy.details_fetched? %>
     <p class="mt-8 text-xs text-slate-400">
       <%= t(".updated_at", date: l(@deputy.details_fetched_at, format: :long)) %>

@@ -12,6 +12,8 @@ Rails.application.routes.draw do
     resources :projects, path: "projetos", only: :index, controller: "deputy_projects"
     resources :votes, path: "votos", only: :index, controller: "deputy_votes"
     resources :expenses, path: "gastos", only: :index, controller: "deputy_expenses"
+    # The assets declared to the electoral court, for the election of the year (the latest one without a year).
+    get "bens-declarados(/:ano)", to: "deputy_assets#index", as: :assets, constraints: { ano: /\d{4}/ }
   end
 
   resources :propositions, path: "proposicoes", only: %i[index show] do

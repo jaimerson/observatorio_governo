@@ -21,6 +21,7 @@ class DeputiesController < ApplicationController
     @deputy = DeputyDecorator.new(deputy, view_context)
     @votes = DeputyVotesViewModel.new(deputy)
     @stats = DeputyStatsDecorator.new(DeputyStats.new(deputy), view_context)
+    @assets = DeputyAssetsViewModel.new(deputy)
   end
 
   private

@@ -59,6 +59,21 @@ namespace :fetch do
     Camara::SyncFetch.new.fetch_votings_history(limit: (ENV["MONTHS"] || 1).to_i)
   end
 
+  desc "Import the TSE's candidates and declared assets, every election, one file at a time (FORCE=1: all again)"
+  task elections: :environment do
+    ElectionFilePlan.refresh(force: ENV["FORCE"].present?)
+    while (file = ElectionFile.claim_next)
+      begin
+        ElectionFileImporter.import(file)
+      rescue StandardError
+        file.update_columns(started_at: nil)
+        raise
+      end
+      puts "#{file.election_year} #{file.kind}: #{file.rows_count} rows"
+    end
+    Candidacy.link_deputies
+  end
+
   desc "Fetch everything above, in dependency order (takes several minutes)"
   task all: :environment do
     Camara::SyncFetch.new.fetch_all

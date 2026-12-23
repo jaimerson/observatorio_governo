@@ -80,6 +80,13 @@ pt-BR:
       details_pending: Os dados completos deste deputado ainda estão sendo carregados.
       updated_at: "Dados atualizados em %{date}"
       source: Fonte
+      assets:
+        title: Patrimônio declarado
+        hint: "Total dos bens que o deputado declarou à Justiça Eleitoral ao registrar cada candidatura. Passe o mouse sobre um ponto para ver o valor; clique para ver os bens daquela eleição."
+        chart_label: "Patrimônio declarado em cada eleição"
+        view_all: "Ver os bens declarados em %{year}"
+        none: Ainda não carregamos nenhuma declaração de bens deste deputado.
+        note: "Valores declarados pelo próprio candidato, em geral pelo custo de aquisição: não são valores de mercado. Fonte: Tribunal Superior Eleitoral (dados abertos)."
       about:
         title: Sobre
         civil_name: Nome civil
@@ -260,6 +267,31 @@ pt-BR:
       open_document: Ver documento
       none: Os gastos deste deputado ainda estão sendo carregados.
       source: "Fonte: Dados Abertos da Câmara dos Deputados. Os meses aparecem à medida que são carregados."
+
+  deputy_assets:
+    index:
+      title: Bens declarados
+      intro: "Os bens que o deputado declarou à Justiça Eleitoral ao registrar cada candidatura, eleição por eleição. Os valores são os declarados pelo candidato, em geral o custo de aquisição, e não valores de mercado."
+      years: Eleições
+      election: "Eleições %{year}"
+      candidacy: "%{office} · %{party}-%{state}"
+      result: "Resultado: %{result}"
+      total: Total declarado
+      count:
+        zero: Nenhum bem declarado
+        one: "%{count} bem declarado"
+        other: "%{count} bens declarados"
+      by_type: Por tipo de bem
+      assets_title: Todos os bens
+      columns:
+        type: Tipo
+        description: Descrição
+        count: Quantidade
+        value: Valor declarado
+      no_description: sem descrição
+      none_declared: O candidato não declarou nenhum bem nesta eleição.
+      none: Ainda não carregamos nenhuma declaração de bens deste deputado.
+      source: "Fonte: Tribunal Superior Eleitoral (dados abertos). A descrição e o valor de cada bem são os informados pelo candidato."
 
   errors_page:
     not_found: Página não encontrada

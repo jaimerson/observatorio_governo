@@ -80,6 +80,13 @@ en:
       details_pending: This deputy's full details are still being loaded.
       updated_at: "Data updated on %{date}"
       source: Source
+      assets:
+        title: Declared assets
+        hint: "The total of the assets the deputy declared to the electoral court when registering each candidacy. Hover a point to see the amount; click it to see the assets of that election."
+        chart_label: "Assets declared in each election"
+        view_all: "See the assets declared in %{year}"
+        none: We have not loaded any asset declaration for this deputy yet.
+        note: "Amounts declared by the candidate, usually at acquisition cost: they are not market values. Source: Superior Electoral Court (open data)."
       about:
         title: About
         civil_name: Civil name
@@ -260,6 +267,31 @@ en:
       open_document: View document
       none: This deputy's spending is still being loaded.
       source: "Source: Chamber of Deputies open data. Months appear as they are loaded."
+
+  deputy_assets:
+    index:
+      title: Declared assets
+      intro: "The assets the deputy declared to the electoral court when registering each candidacy, election by election. Amounts are those the candidate declared, usually the acquisition cost, not market values."
+      years: Elections
+      election: "%{year} elections"
+      candidacy: "%{office} · %{party}-%{state}"
+      result: "Result: %{result}"
+      total: Total declared
+      count:
+        zero: No assets declared
+        one: "%{count} asset declared"
+        other: "%{count} assets declared"
+      by_type: By kind of asset
+      assets_title: All assets
+      columns:
+        type: Kind
+        description: Description
+        count: Count
+        value: Declared amount
+      no_description: no description
+      none_declared: The candidate declared no assets in this election.
+      none: We have not loaded any asset declaration for this deputy yet.
+      source: "Source: Superior Electoral Court (open data). Each asset's description and amount are as reported by the candidate."
 
   errors_page:
     not_found: Page not found

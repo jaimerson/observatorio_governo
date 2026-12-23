@@ -4,7 +4,8 @@
 -- It runs with psql against a throwaway database inside the Job's pod (never production), in one
 -- transaction: the first error rolls everything back and no dump is published.
 --
--- Nothing to scrub yet. When a table gets users or other sensitive columns, overwrite them here,
+-- Nothing to scrub yet. When a table gets users or other sensitive data, overwrite it here,
 -- e.g.   UPDATE users SET email = 'user-' || id || '@example.com', name = 'User ' || id;
 -- Candidates already in the schema: deputies.cpf and expenses.supplier_tax_id (see CLAUDE.md, rule 7).
+-- Deliberately not scrubbed: candidacies.cpf, which is what ties candidacies (and their assets) to deputies.
 SELECT 1;
