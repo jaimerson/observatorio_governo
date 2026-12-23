@@ -2,13 +2,14 @@ FROM mcr.microsoft.com/devcontainers/ruby:4.0-trixie
 
 # Native services (no docker-compose): PostgreSQL 17 and Redis run as processes
 # inside this container. Also: libs for the pg gem / Active Storage, CLI clients,
-# and git + an SSH client.
+# git + an SSH client, and headless Chromium for the browser specs (spec/system).
 RUN apt-get update \
  && export DEBIAN_FRONTEND=noninteractive \
  && apt-get install -y --no-install-recommends \
       postgresql-17 postgresql-contrib postgresql-client-17 libpq-dev \
       redis-server redis-tools \
       libvips42t64 libyaml-dev \
+      chromium fonts-liberation \
       git openssh-client \
  && apt-get clean && rm -rf /var/lib/apt/lists/*
 

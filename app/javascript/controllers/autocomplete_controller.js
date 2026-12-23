@@ -106,7 +106,14 @@ export default class extends Controller {
     this.activeIndex = -1
   }
 
-  // Delay so a click on an option registers before the blur closes the list.
+  // Pressing the mouse on the list must not take focus from the input: the blur would close the list
+  // (closeSoon) while the button is still down, and a click held longer than that delay did nothing.
+  keepFocus(event) {
+    event.preventDefault()
+  }
+
+  // Closes when focus leaves the input (Tab, clicking elsewhere). Delayed so keyboard activation of
+  // an option still registers.
   closeSoon() {
     setTimeout(() => this.close(), 150)
   }

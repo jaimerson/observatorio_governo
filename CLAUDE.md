@@ -143,6 +143,12 @@ bundle exec rails fetch:all   # or fetch:states, :legislatures, :parties, :deput
   `observatorio_test`, deleted after each example); all others never touch it, and
   pages that search take the Postgres fallback there. Use `refresh_search_index`
   after creating records.
+- Behaviour that only exists in the browser (Stimulus controllers: autocomplete, focus, real clicks) gets a
+  browser spec in `spec/system/` (`type: :system`): headless Chromium through Cuprite (`spec/support/browser.rb`;
+  Chromium is in the devcontainer; `BROWSER_PATH` overrides where it is). They need the built CSS
+  (`bin/rails tailwindcss:build`) and are slow, so keep them to what a request spec cannot check. Write the
+  failing browser spec first when a UI bug is reported, e.g. hold the mouse down (`page.driver.browser.mouse`)
+  rather than only `click`, since real clicks are not instantaneous.
 - Never hit the real API in specs: stub with WebMock or record a VCR cassette (`:vcr`).
 - Inject a double for `Camara::Throttle` when testing the client; the throttle's own
   spec uses the real local Redis with a throwaway key.
