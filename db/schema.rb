@@ -172,6 +172,55 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_161057) do
     t.index ["external_id"], name: "index_states_on_external_id", unique: true
   end
 
+  create_table "votes", force: :cascade do |t|
+    t.bigint "voting_id", null: false
+    t.bigint "deputy_id", null: false
+    t.string "choice", null: false
+    t.string "party_code"
+    t.datetime "registered_at"
+    t.index ["deputy_id", "voting_id"], name: "index_votes_on_deputy_id_and_voting_id"
+    t.index ["voting_id", "deputy_id"], name: "index_votes_on_voting_id_and_deputy_id", unique: true
+  end
+
+  create_table "voting_months", force: :cascade do |t|
+    t.integer "year", limit: 2, null: false
+    t.integer "month", limit: 2, null: false
+    t.datetime "requested_at"
+    t.datetime "listed_at"
+    t.datetime "completed_at"
+    t.datetime "failed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["year", "month"], name: "index_voting_months_on_year_and_month", unique: true
+  end
+
+  create_table "voting_propositions", force: :cascade do |t|
+    t.bigint "voting_id", null: false
+    t.bigint "proposition_id", null: false
+    t.index ["proposition_id"], name: "index_voting_propositions_on_proposition_id"
+    t.index ["voting_id", "proposition_id"], name: "index_voting_propositions_on_voting_id_and_proposition_id", unique: true
+    t.index ["voting_id"], name: "index_voting_propositions_on_voting_id"
+  end
+
+  create_table "votings", force: :cascade do |t|
+    t.string "external_id", null: false
+    t.date "voted_on", null: false
+    t.datetime "registered_at", null: false
+    t.string "body_code"
+    t.text "description"
+    t.boolean "approved"
+    t.datetime "votes_fetched_at"
+    t.datetime "votes_failed_at"
+    t.datetime "detail_fetched_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.integer "votes_total"
+    t.datetime "detail_failed_at"
+    t.index ["external_id"], name: "index_votings_on_external_id", unique: true
+    t.index ["voted_on", "id"], name: "index_votings_on_voted_on_and_id"
+    t.index ["votes_fetched_at"], name: "index_votings_pending_votes", where: "(votes_fetched_at IS NULL)"
+  end
+
   add_foreign_key "deputies", "legislatures", on_delete: :nullify
   add_foreign_key "deputies", "parties", on_delete: :nullify
   add_foreign_key "deputies", "states", column: "birth_state_id", on_delete: :nullify
@@ -184,4 +233,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_161057) do
   add_foreign_key "parties", "deputies", column: "leader_id", on_delete: :nullify
   add_foreign_key "proposition_authorships", "deputies"
   add_foreign_key "proposition_authorships", "propositions"
+  add_foreign_key "votes", "deputies"
+  add_foreign_key "votes", "votings"
+  add_foreign_key "voting_propositions", "propositions"
+  add_foreign_key "voting_propositions", "votings"
 end
