@@ -44,6 +44,8 @@ the purpose and the development environment.
    for existing rows after adding a statistic: queue it, don't do the long work inline); use `inline!` only for
    a backfill that must sit between two schema migrations (expand/contract). Create either with
    `rails g data_migration Name [--inline]`. See `docs/migrations.md`.
+   **Create every migration with the generators (`bin/rails g migration ...`, `bin/rails g data_migration ...`) and
+   never write the file or its timestamp by hand**: an invented timestamp can sort before migrations that already ran.
 5. Data we mirror is never deleted just because it vanished from the API unless a
    task is explicitly written for that.
 6. **Everything the user reads goes through I18n.** The UI is in pt-BR by default;

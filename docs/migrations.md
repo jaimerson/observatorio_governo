@@ -23,7 +23,11 @@ previous release (add a column first, remove it in a later deploy).
 - A data migration that fails is reported to Sentry and stays pending (later ones wait); the deploy
   itself is not failed or rolled back, and the next deploy tries again.
 - File names are `<timestamp>_<snake_case_name>.rb` (14 digits, like schema migrations, and not in the
-  future) defining the camelized class: `20261223100000_backfill_x.rb` → `BackfillX`.
+  future) defining the camelized class: `<timestamp>_backfill_x.rb` → `BackfillX`.
+- **Always create them with the generators** (`bin/rails g migration`, `bin/rails g data_migration`), never by
+  hand: the generator stamps the real current time, so the order against other migrations is the real order.
+  Typing a round or invented timestamp can sort a file before something it depends on, or before one that
+  already ran in production.
 
 ## Creating one
 
