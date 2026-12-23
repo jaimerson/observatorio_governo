@@ -1,0 +1,16 @@
+<% if inline? -%>
+# Inline: runs before the rollout, interleaved with schema migrations by timestamp
+# (`rails db:migrate:with_data`). Pure database work only: no jobs, no API, no Elasticsearch.
+<% else -%>
+# Runs after the rollout (`rails data:migrate`), with the new code live in web and Sidekiq,
+# so it may queue jobs. Do not reindex: the search index is rebuilt at the end of every deploy.
+<% end -%>
+# Must be idempotent.
+class <%= class_name %> < DataMigration
+<% if inline? -%>
+  inline!
+
+<% end -%>
+  def up
+  end
+end

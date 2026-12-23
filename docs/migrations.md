@@ -25,6 +25,32 @@ previous release (add a column first, remove it in a later deploy).
 - File names are `<timestamp>_<snake_case_name>.rb` (14 digits, like schema migrations, and not in the
   future) defining the camelized class: `20261223100000_backfill_x.rb` → `BackfillX`.
 
+## Creating one
+
+```sh
+bin/rails g data_migration BackfillSlugs            # runs after the rollout
+bin/rails g data_migration BackfillSlugs --inline   # runs between schema migrations
+```
+
+This writes `db/data/<timestamp>_backfill_slugs.rb` with the class and an empty `up`.
+
+## Which kind?
+
+**Regular data migration (the default)**: anything that needs the new code running everywhere, or a
+worker, or the outside world. Typical uses:
+- **Scheduling jobs**: kick off a fetch or recompute for existing rows, for example
+  `FetchCurrentStatsJob.perform_later` after adding a statistic. It runs after the rollout, so the job
+  reaches a Sidekiq pod that knows it. Keep it to *queueing*: a deploy gives the post-deploy Job ten
+  minutes, so long work belongs in the jobs it queues.
+- One-off corrections that use the app's models or services.
+
+**`inline!` data migration**: only when the data work has to sit **between two schema migrations** and
+is pure database work (no jobs, no API, no Elasticsearch, nothing slow: it holds up the rollout). The
+usual case is expand/contract: add a nullable column, backfill it, then make it `NOT NULL` or drop the
+old one. If nothing has to run between schema steps, use a regular one.
+
+Either way it must be idempotent, and never reindexes.
+
 ## Data work between two schema migrations: `inline!`
 
 Sometimes a schema change needs its data first (add a nullable column, fill it, then make it `NOT NULL`).
