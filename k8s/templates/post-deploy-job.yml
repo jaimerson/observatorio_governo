@@ -1,0 +1,31 @@
+# Run once per deploy, AFTER the rollout and once Elasticsearch is back up (script/deploy.sh
+# substitutes ${IMAGE} and ${RELEASE}): runs the pending data migrations (db/data), then builds
+# the search index if it is missing. Data migrations may queue jobs, so they must see the new
+# code in both web and Sidekiq. A failure here is reported but never fails or rolls back the deploy.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: post-deploy-${RELEASE}
+  namespace: observatorio
+  labels: { app: post-deploy }
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels: { app: post-deploy, role: app }
+    spec:
+      restartPolicy: Never
+      imagePullSecrets:
+        - name: ghcr
+      containers:
+        - name: post-deploy
+          image: ${IMAGE}
+          command: [ "./bin/rails", "deploy:after" ]
+          envFrom:
+            - configMapRef: { name: app-config }
+            - configMapRef: { name: site-config }
+            - secretRef: { name: app }
+          resources:
+            requests: { memory: 256Mi, cpu: 100m }
+            limits: { memory: 512Mi }

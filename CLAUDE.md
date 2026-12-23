@@ -32,7 +32,20 @@ the purpose and the development environment.
    for that pass: `ScheduleStatsBackfillJob` (every 10 minutes) queues `FetchDeputyBackfillJob`, which
    fetches one deputy's next older batch (`STATS_BATCH_MONTHS` months) and stops, until nothing older
    is left and the deputy is marked done (`backfill_completed_at`). A data migration kicks off the
-   current-month pass on deploy (queued, never run inside the migration: the deploy gives it five minutes).
+   current-month pass on deploy (queued, never run inside the migration).
+   **Schema migrations (`db/migrate`) never queue jobs, call the API or touch Elasticsearch** (a spec guards this):
+   they run before the new code is rolled out, so a job could reach a Sidekiq pod that doesn't know it. Such work
+   goes in a **data migration** (`db/data/<timestamp>_<name>.rb`, a `DataMigration` subclass, idempotent), which the
+   deploy runs after the rollout with Elasticsearch up (`rails data:migrate`). **Data migrations never reindex**
+   (`Deputy.reindex`, `reindex_records`): the search index is rebuilt at the end of every deploy, after them
+   (`search:rebuild`). Data work that must sit between two schema migrations is an `inline!` data migration (pure
+   database work) run by `rails db:migrate:with_data`, which interleaves both kinds by timestamp. Use a regular data
+   migration for anything that needs the new code or a worker (above all **scheduling jobs**, e.g. queueing a fetch
+   for existing rows after adding a statistic: queue it, don't do the long work inline); use `inline!` only for
+   a backfill that must sit between two schema migrations (expand/contract). Create either with
+   `rails g data_migration Name [--inline]`. See `docs/migrations.md`.
+   **Create every migration with the generators (`bin/rails g migration ...`, `bin/rails g data_migration ...`) and
+   never write the file or its timestamp by hand**: an invented timestamp can sort before migrations that already ran.
 5. Data we mirror is never deleted just because it vanished from the API unless a
    task is explicitly written for that.
 6. **Everything the user reads goes through I18n.** The UI is in pt-BR by default;
