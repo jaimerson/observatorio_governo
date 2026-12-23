@@ -35,6 +35,18 @@ trap start_elasticsearch EXIT
 [ -f release.env ] || { echo "release.env missing"; exit 1; }
 k create configmap site-config --from-env-file=release.env --dry-run=client -o yaml | k apply -f -
 
+# AWS credentials for the backup CronJobs (GitHub environment secrets, shipped in a 0600 file that is deleted as
+# soon as it is used). Server-side apply keeps the values out of a last-applied annotation. An empty file means
+# the secrets are not configured: the CronJobs then cannot start, which `kubectl get pods` shows.
+if [ -s backup-credentials.env ]; then
+  k create secret generic backup-credentials --from-env-file=backup-credentials.env --dry-run=client -o yaml \
+    | k apply --server-side --force-conflicts -f - \
+    || echo "WARNING: could not store the backup credentials; backups keep using the previous ones"
+else
+  echo "WARNING: no backup credentials were given; the backup CronJobs will not run (docs/backups.md)"
+fi
+rm -f backup-credentials.env
+
 echo "==> Stopping Elasticsearch for the duration of the deploy"
 k scale statefulset/elasticsearch --replicas=0 || echo "(no Elasticsearch yet)"
 k wait --for=delete pod -l app=elasticsearch --timeout=120s || true

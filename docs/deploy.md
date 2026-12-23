@@ -5,7 +5,7 @@ to GHCR, copy `k8s/` + `script/deploy.sh` to the server over SSH and run the scr
 
 ```
 k8s/platform/       applied BY HAND, once: namespace, RBAC, Postgres, Redis, network policy, ingress/TLS
-k8s/app/            applied by every deploy: config, web (2 replicas), sidekiq (1)
+k8s/app/            applied by every deploy: config, web (2 replicas), sidekiq (1), backup CronJobs
 k8s/templates/      migration and post-deploy Jobs, created per deploy
 k8s/elasticsearch/  applied last by every deploy
 script/deploy.sh    the deploy itself (runs on the server)
@@ -102,7 +102,7 @@ LETSENCRYPT_EMAIL=you@example.com envsubst < k8s/templates/cluster-issuer.yml | 
 ### The CI deploy user
 
 CI logs in over SSH as a normal user whose kubeconfig can only act inside the
-`observatorio` namespace (RBAC in `k8s/platform/10-rbac.yml`; no access to Secrets).
+`observatorio` namespace (RBAC in `k8s/platform/10-rbac.yml`; no access to Secrets except the one it writes, `backup-credentials`).
 
 ```sh
 adduser --disabled-password deploy
@@ -146,6 +146,9 @@ the **environment**.
 | `LGPD_CONTACT_EMAIL` | yes | where people send data requests, also published on those pages |
 | `LGPD_DPO_NAME` | no | the data protection officer, if any |
 | `SENTRY_TRACES_SAMPLE_RATE` | no | default `0.1` in production |
+| `S3_DATABASE_BACKUPS_BUCKET` | for backups | bucket for the daily production dump ([docs/backups.md](backups.md)) |
+| `S3_DEV_DATABASE_BACKUPS_BUCKET` | for backups | bucket for the scrubbed development dump |
+| `AWS_REGION` | for backups | the buckets' AWS region |
 | `CSP_REPORT_ONLY` | no | `1` makes the Content-Security-Policy report instead of block (handy right after a CSP change) |
 
 The `LGPD_*` values are published on the site anyway, but they live in variables rather than
@@ -157,11 +160,12 @@ in git because the repo is public. The app **refuses to boot** without the two r
 | Secret | Value |
 |---|---|
 | `DEPLOY_SSH_KEY` | the **private** key (`deploy_key`) for the `deploy` user |
+| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | for the database backup CronJobs; become the `backup-credentials` Secret on each deploy |
 
 `SENTRY_RELEASE` is set by the workflow to the commit SHA. The workflow turns the variables
 into `release.env`, and `script/deploy.sh` loads that as the `site-config` ConfigMap.
 
-**Not in GitHub at all** (created by hand on the cluster, so CI never sees them): the
+**Not in GitHub at all** (created by hand on the cluster, so CI never sees them; the AWS backup credentials above are the exception): the
 `app` Secret (`RAILS_MASTER_KEY`, `DATABASE_URL`, `SENTRY_DSN`), the `postgres` Secret,
 and the Let's Encrypt email (applied once with the issuer). Changing any of those is a
 `kubectl` command plus `kubectl -n observatorio rollout restart deploy/web deploy/sidekiq`.

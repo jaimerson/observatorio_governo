@@ -75,12 +75,35 @@ jobs:
           LGPD_DPO_NAME: ${{ vars.LGPD_DPO_NAME }}
           CSP_REPORT_ONLY: ${{ vars.CSP_REPORT_ONLY }}
           SENTRY_TRACES_SAMPLE_RATE: ${{ vars.SENTRY_TRACES_SAMPLE_RATE }}
+          S3_DATABASE_BACKUPS_BUCKET: ${{ vars.S3_DATABASE_BACKUPS_BUCKET }}
+          S3_DEV_DATABASE_BACKUPS_BUCKET: ${{ vars.S3_DEV_DATABASE_BACKUPS_BUCKET }}
+          AWS_REGION: ${{ vars.AWS_REGION }}
         run: |
           : > release.env
-          for name in APP_HOST LGPD_CONTROLLER_NAME LGPD_CONTACT_EMAIL LGPD_DPO_NAME CSP_REPORT_ONLY SENTRY_TRACES_SAMPLE_RATE; do
+          for name in APP_HOST LGPD_CONTROLLER_NAME LGPD_CONTACT_EMAIL LGPD_DPO_NAME CSP_REPORT_ONLY SENTRY_TRACES_SAMPLE_RATE \
+                      S3_DATABASE_BACKUPS_BUCKET S3_DEV_DATABASE_BACKUPS_BUCKET AWS_REGION; do
             if [ -n "${!name}" ]; then printf '%s=%s\n' "$name" "${!name}" >> release.env; fi
           done
           printf 'SENTRY_RELEASE=%s\n' "$SHA" >> release.env
+          for name in S3_DATABASE_BACKUPS_BUCKET S3_DEV_DATABASE_BACKUPS_BUCKET AWS_REGION; do
+            if [ -z "${!name}" ]; then echo "::warning::GitHub variable $name is not set: the database backups will fail (docs/backups.md)"; fi
+          done
+
+      # AWS credentials for the database backup CronJobs (GitHub secrets). The file never leaves the runner except
+      # inside the SSH stream below, is readable only by its owner, and script/deploy.sh deletes it after use.
+      - name: Write backup-credentials.env
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+        run: |
+          umask 077
+          : > backup-credentials.env
+          if [ -n "$AWS_ACCESS_KEY_ID" ] && [ -n "$AWS_SECRET_ACCESS_KEY" ]; then
+            printf '%s=%s\n' AWS_ACCESS_KEY_ID "$AWS_ACCESS_KEY_ID" \
+              AWS_SECRET_ACCESS_KEY "$AWS_SECRET_ACCESS_KEY" >> backup-credentials.env
+          else
+            echo "::warning::Set the GitHub secrets AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY: without them the database backups do not run (docs/backups.md)"
+          fi
 
       - name: Set up SSH
         env:
@@ -100,6 +123,6 @@ jobs:
           DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
           DEPLOY_USER: ${{ vars.DEPLOY_USER }}
         run: |
-          tar c k8s script/deploy.sh release.env | ssh -i ~/.ssh/id_deploy -o IdentitiesOnly=yes \
+          tar c k8s script/deploy.sh release.env backup-credentials.env | ssh -i ~/.ssh/id_deploy -o IdentitiesOnly=yes \
             "$DEPLOY_USER@$DEPLOY_HOST" \
             "rm -rf ~/release && mkdir ~/release && tar x -C ~/release && ~/release/script/deploy.sh '$IMAGE'"

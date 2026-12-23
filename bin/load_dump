@@ -1,0 +1,20 @@
+#!/usr/bin/env ruby
+# Downloads the latest development dump (bin/download_dump: skipped if tmp/development.dump is already the
+# latest) and REPLACES your development database with it: the database is dropped, created again and restored.
+# Stop anything using it first if you like; open connections are cut off.
+#
+# Needs what bin/download_dump needs (S3_DEV_DATABASE_BACKUPS_BUCKET, AWS_REGION, AWS credentials).
+ENV["RAILS_ENV"] = "development" # never load into anything else
+require_relative "../config/environment"
+
+path = DatabaseBackup.development_dump_path
+
+begin
+  result = DatabaseBackup::Fetch.new(path: path).run
+  puts(result == :downloaded ? "Downloaded the latest development dump." : "tmp/development.dump is already the latest.")
+  name = DatabaseBackup::Load.new(path: path).run
+  puts "Replaced the #{name} database with it."
+rescue DatabaseBackup::Error, Aws::Errors::ServiceError, Aws::Errors::MissingRegionError,
+       Aws::Sigv4::Errors::MissingCredentialsError => e
+  abort "bin/load_dump: #{e.message}"
+end
