@@ -20,7 +20,7 @@ spec:
       containers:
         - name: migrate
           image: ${IMAGE}
-          command: [ "./bin/rails", "db:prepare" ]
+          command: [ "./bin/rails", "db:migrate:with_data" ]
           envFrom:
             - configMapRef: { name: app-config }
             - configMapRef: { name: site-config }

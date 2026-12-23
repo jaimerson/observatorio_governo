@@ -6,6 +6,8 @@
 #   2. run migrations       (one Job; abort the deploy if it fails)
 #   3. roll out web+sidekiq (undo both if the new pods never become ready)
 #   4. start Elasticsearch  (always, even after a failure or rollback)
+#   5. post-deploy Job      (after a good rollout, with Elasticsearch up: data migrations, then the search index;
+#                            a failure there warns but does not fail the deploy)
 set -euo pipefail
 
 IMAGE="${1:?usage: deploy.sh IMAGE}"
@@ -19,12 +21,11 @@ k() { kubectl -n "$NS" "$@"; }
 RELEASE="$(echo "${IMAGE##*:}" | tr -cd 'a-z0-9' | cut -c1-12)-$(date +%s)"
 export IMAGE RELEASE
 
-start_elasticsearch() {
-  set +e
+start_elasticsearch() { # also the EXIT trap: the && / || chain keeps `set -e` from aborting it
   echo "==> Starting Elasticsearch"
   k apply -f k8s/elasticsearch/ \
     && k rollout status statefulset/elasticsearch --timeout=300s \
-    || echo "WARNING: Elasticsearch did not become ready; search stays on the Postgres fallback"
+    || { echo "WARNING: Elasticsearch did not become ready; search stays on the Postgres fallback"; return 1; }
 }
 trap start_elasticsearch EXIT
 
@@ -74,3 +75,28 @@ if ! { k rollout status deployment/web --timeout=300s && k rollout status deploy
   exit 1
 fi
 echo "==> Deployed $IMAGE"
+
+# Search index and data migrations, with the new code live everywhere and Elasticsearch back up.
+# (The EXIT trap starts Elasticsearch again, which is then a no-op.) Never fails the deploy.
+if start_elasticsearch; then
+  echo "==> Post-deploy tasks ($RELEASE)"
+  k delete job -l app=post-deploy --ignore-not-found || true
+  if envsubst '${IMAGE} ${RELEASE}' < k8s/templates/post-deploy-job.yml | k create -f -; then
+    deadline=$((SECONDS + 600))
+    while :; do
+      succeeded="$(k get job "post-deploy-$RELEASE" -o jsonpath='{.status.succeeded}' || true)"
+      failed="$(k get job "post-deploy-$RELEASE" -o jsonpath='{.status.failed}' || true)"
+      [ "${succeeded:-0}" -ge 1 ] && break
+      if [ "${failed:-0}" -ge 1 ] || [ "$SECONDS" -ge "$deadline" ]; then
+        echo "WARNING: post-deploy tasks failed or timed out (the deploy itself is fine). Logs:"
+        k logs "job/post-deploy-$RELEASE" --tail=100 || true
+        break
+      fi
+      sleep 3
+    done
+  else
+    echo "WARNING: could not start the post-deploy Job (the deploy itself is fine)"
+  fi
+else
+  echo "WARNING: skipping post-deploy tasks because Elasticsearch is down; they run on the next deploy"
+fi

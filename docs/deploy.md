@@ -6,7 +6,7 @@ to GHCR, copy `k8s/` + `script/deploy.sh` to the server over SSH and run the scr
 ```
 k8s/platform/       applied BY HAND, once: namespace, RBAC, Postgres, Redis, network policy, ingress/TLS
 k8s/app/            applied by every deploy: config, web (2 replicas), sidekiq (1)
-k8s/templates/      migration Job, created per deploy
+k8s/templates/      migration and post-deploy Jobs, created per deploy
 k8s/elasticsearch/  applied last by every deploy
 script/deploy.sh    the deploy itself (runs on the server)
 ```
@@ -16,10 +16,19 @@ script/deploy.sh    the deploy itself (runs on the server)
 1. **Elasticsearch is scaled to 0** to free ~1 GB: the rolling update (`maxSurge: 1`,
    `maxUnavailable: 0`) briefly runs 3 web pods. Search falls back to Postgres
    (`DeputySearch`); index updates that fail meanwhile are retried by Sidekiq.
-2. A **migration Job** runs `db:prepare` once. If it fails, nothing is rolled out.
+2. A **migration Job** runs `db:migrate:with_data` once (creates and loads a new database first). If it fails, nothing is rolled out.
 3. `web` and `sidekiq` are updated. If the new pods are not ready in 5 minutes both are
    rolled back with `kubectl rollout undo`.
 4. **Elasticsearch is started again, always**, even after a failure.
+5. After a good rollout, with Elasticsearch up, a **post-deploy Job** runs `rails deploy:after`:
+   it runs the pending **data migrations** (`data:migrate`, files in `db/data`), then **rebuilds the
+   search index** (`search:rebuild`: a new index is built and swapped in, so search keeps working).
+   A failure here is reported to Sentry and shown in the deploy log but does not fail or roll back
+   the deploy; the next deploy retries.
+
+The migration Job (step 2) runs `db:migrate:with_data`: schema migrations plus any `inline!` data
+migrations, ordered by timestamp. What goes in schema versus data migrations, and why schema
+migrations must not queue jobs or reindex: [docs/migrations.md](migrations.md).
 
 Rollbacks revert code, not the schema: keep migrations backward compatible with the
 previous release (add columns first, remove them in a later deploy).
