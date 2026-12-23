@@ -19,7 +19,9 @@ class SchemaAndDataMigrator
       if kind == :schema
         @context.run(:up, version.to_i)
       else
-        @data.run_one(inline.fetch(version), strict: true)
+        entry = inline.fetch(version)
+        # Re-check: the list was taken before the schema migrations (and the table) ran.
+        @data.run_one(entry, strict: true) unless @data.ran?(entry)
       end
     end
   end

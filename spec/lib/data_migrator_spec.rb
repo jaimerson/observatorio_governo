@@ -77,6 +77,16 @@ RSpec.describe DataMigrator do
     end
   end
 
+  describe "when the data_migrations table does not exist yet" do
+    it "lists everything as pending instead of failing (db:migrate:with_data starts before the table)" do
+      write_migration("20300101000002", "inline_one", "nil", inline: true)
+      ActiveRecord::Base.connection.drop_table(:data_migrations)
+
+      expect(described_class.new(dir).pending_inline.map(&:version)).to eq %w[20300101000002]
+      expect(described_class.new(dir).ran?(described_class.new(dir).pending.first)).to be false
+    end
+  end
+
   describe "#run_one" do
     it "raises when strict, so a failing inline migration stops the deploy" do
       write_migration("20300101000001", "inline_broken", "raise 'boom'", inline: true)
