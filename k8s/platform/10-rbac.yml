@@ -1,5 +1,5 @@
-# What the CI deploy user may do, limited to this namespace. It cannot read Secrets,
-# change the ingress or this RBAC, or modify the Postgres and Redis StatefulSets (only
+# What the CI deploy user may do, limited to this namespace. It cannot read Secrets (other than the
+# `backup-credentials` it writes itself), change the ingress or this RBAC, or modify the Postgres and Redis StatefulSets (only
 # Elasticsearch's, which the deploy scales). Note that anyone who can deploy pods here can
 # make them mount the app Secret, so the deploy key is as sensitive as those secrets.
 apiVersion: v1
@@ -40,6 +40,19 @@ rules:
   - apiGroups: [ "batch" ]
     resources: [ "jobs" ]
     verbs: [ "get", "list", "watch", "create", "delete" ]
+  - apiGroups: [ "batch" ]
+    resources: [ "cronjobs" ]
+    verbs: [ "get", "list", "watch", "create", "update", "patch" ]
+  # Secrets: the deploy writes exactly one, `backup-credentials` (from GitHub secrets). It can create a Secret
+  # (a name can't be restricted on create, and an existing name can't be overwritten that way) but can read
+  # or change only that one: never `app` or `postgres`.
+  - apiGroups: [ "" ]
+    resources: [ "secrets" ]
+    verbs: [ "create" ]
+  - apiGroups: [ "" ]
+    resources: [ "secrets" ]
+    resourceNames: [ "backup-credentials" ]
+    verbs: [ "get", "update", "patch" ]
   - apiGroups: [ "" ]
     resources: [ "services", "persistentvolumeclaims", "configmaps" ]
     verbs: [ "get", "list", "watch", "create", "update", "patch" ]

@@ -1,0 +1,133 @@
+# Daily database backups (see docs/backups.md). Applied by every deploy, which also moves the image forward.
+# Times are America/Sao_Paulo, after the 03:00 data fetch has had its first hours: production at 05:00, then the
+# development copy at 06:00 (it starts from whatever production dump is in S3 by then).
+#
+# AWS credentials: the `backup-credentials` Secret that script/deploy.sh builds from GitHub environment secrets.
+# Bucket names: S3_DATABASE_BACKUPS_BUCKET and S3_DEV_DATABASE_BACKUPS_BUCKET in `site-config` (GitHub variables).
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: backup-production
+  namespace: observatorio
+  labels: { app: backup }
+spec:
+  schedule: "0 5 * * *"
+  timeZone: America/Sao_Paulo
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 3600
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 3600
+      template:
+        metadata:
+          # role=app lets the pod reach Postgres (k8s/platform/40-network-policy.yml).
+          labels: { app: backup, role: app }
+        spec:
+          restartPolicy: Never
+          imagePullSecrets:
+            - name: ghcr
+          containers:
+            - name: backup
+              image: ${IMAGE}
+              command: [ "./bin/rails", "backup:production" ]
+              env:
+                - { name: BACKUP_DIR, value: /rails/tmp/backups }
+              envFrom:
+                - configMapRef: { name: app-config }
+                - configMapRef: { name: site-config }
+                - secretRef: { name: app }
+                - secretRef: { name: backup-credentials }
+              volumeMounts:
+                - { name: work, mountPath: /rails/tmp/backups }
+              resources:
+                requests: { memory: 256Mi, cpu: 100m }
+                limits: { memory: 512Mi }
+          volumes:
+            # The dump is written here, checked, then uploaded. Size it above a compressed dump of the database.
+            - name: work
+              emptyDir: { sizeLimit: 4Gi }
+---
+# Restores the latest production dump into a throwaway PostgreSQL that lives and dies with this pod, runs
+# script/obfuscate.sql on it, and uploads the result for developers (bin/load_dump).
+#
+# It must never touch the real database: the pod has no `role: app` label (so the network policy keeps it away
+# from Postgres), it gets no DATABASE_URL, and it takes only RAILS_MASTER_KEY and SENTRY_DSN from the `app`
+# Secret, so Rails can boot and report failures.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: backup-development
+  namespace: observatorio
+  labels: { app: backup }
+spec:
+  schedule: "0 6 * * *"
+  timeZone: America/Sao_Paulo
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 3600
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 7200
+      template:
+        metadata:
+          labels: { app: backup }
+        spec:
+          restartPolicy: Never
+          imagePullSecrets:
+            - name: ghcr
+          initContainers:
+            # A native sidecar (restartPolicy: Always): starts first, is ready before the main container
+            # starts, and is stopped when it finishes, so the Job can complete.
+            - name: scratch-postgres
+              image: postgres:17
+              restartPolicy: Always
+              env:
+                - { name: POSTGRES_DB, value: scratch }
+                - { name: PGDATA, value: /scratch/pgdata }
+                # Trust is safe because it listens on the pod's loopback only (listen_addresses below).
+                - { name: POSTGRES_HOST_AUTH_METHOD, value: trust }
+              # Throwaway: durability is traded for speed.
+              args: [ "-c", "listen_addresses=127.0.0.1", "-c", "fsync=off", "-c", "synchronous_commit=off",
+                      "-c", "full_page_writes=off", "-c", "shared_buffers=128MB", "-c", "maintenance_work_mem=128MB",
+                      "-c", "max_connections=10" ]
+              startupProbe:
+                exec: { command: [ "pg_isready", "-h", "127.0.0.1", "-U", "postgres" ] }
+                periodSeconds: 2
+                failureThreshold: 60
+              volumeMounts:
+                - { name: scratch, mountPath: /scratch }
+              resources:
+                requests: { memory: 256Mi, cpu: 100m }
+                limits: { memory: 768Mi }
+          containers:
+            - name: obfuscate
+              image: ${IMAGE}
+              command: [ "./bin/rails", "backup:development" ]
+              env:
+                - { name: BACKUP_DIR, value: /rails/tmp/backups }
+                - { name: SCRATCH_DATABASE_URL, value: "postgres://postgres@127.0.0.1:5432/scratch" }
+                - name: RAILS_MASTER_KEY
+                  valueFrom: { secretKeyRef: { name: app, key: RAILS_MASTER_KEY } }
+                - name: SENTRY_DSN
+                  valueFrom: { secretKeyRef: { name: app, key: SENTRY_DSN, optional: true } }
+              envFrom:
+                - configMapRef: { name: app-config }
+                - configMapRef: { name: site-config }
+                - secretRef: { name: backup-credentials }
+              volumeMounts:
+                - { name: work, mountPath: /rails/tmp/backups }
+              resources:
+                requests: { memory: 256Mi, cpu: 100m }
+                limits: { memory: 512Mi }
+          volumes:
+            # Dumps (the production one is deleted as soon as it is restored) and the scratch database's files.
+            # Size them above the compressed dump and the restored database respectively.
+            - name: work
+              emptyDir: { sizeLimit: 4Gi }
+            - name: scratch
+              emptyDir: { sizeLimit: 10Gi }

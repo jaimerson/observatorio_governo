@@ -1,0 +1,21 @@
+#!/usr/bin/env ruby
+# Downloads the latest development database dump (the obfuscated copy of production, built daily by a
+# CronJob) to tmp/development.dump, replacing the file there. Does nothing if S3 has no newer version than that
+# file. To also load it into your development database, use bin/load_dump.
+#
+# Needs S3_DEV_DATABASE_BACKUPS_BUCKET, AWS_REGION and AWS credentials (AWS_ACCESS_KEY_ID /
+# AWS_SECRET_ACCESS_KEY, or any other source the AWS SDK reads, such as ~/.aws).
+ENV["RAILS_ENV"] ||= "development"
+require_relative "../config/environment"
+
+path = DatabaseBackup.development_dump_path
+
+begin
+  case DatabaseBackup::Fetch.new(path: path).run
+  when :downloaded then puts "Downloaded the latest development dump to tmp/development.dump (#{File.size(path)} bytes)."
+  when :not_modified then puts "tmp/development.dump is already the latest development dump."
+  end
+rescue DatabaseBackup::Error, Aws::Errors::ServiceError, Aws::Errors::MissingRegionError,
+       Aws::Sigv4::Errors::MissingCredentialsError => e
+  abort "bin/download_dump: #{e.message}"
+end
