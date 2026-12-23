@@ -56,6 +56,10 @@ group :test do
   # Record and replay HTTP interactions [https://github.com/vcr/vcr]
   gem "vcr"
   gem "webmock"
+
+  # Browser specs (Stimulus, autocomplete...) in headless Chromium, driven over CDP: no chromedriver
+  gem "capybara"
+  gem "cuprite"
 end
 
 group :development do
