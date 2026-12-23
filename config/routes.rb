@@ -10,7 +10,12 @@ Rails.application.routes.draw do
     get :suggestions, path: "sugestoes", on: :collection
     # What the statistics on a deputy's page are made of.
     resources :projects, path: "projetos", only: :index, controller: "deputy_projects"
+    resources :votes, path: "votos", only: :index, controller: "deputy_votes"
     resources :expenses, path: "gastos", only: :index, controller: "deputy_expenses"
+  end
+
+  resources :propositions, path: "proposicoes", only: %i[index show] do
+    resources :votings, path: "votacoes", only: :show, controller: "proposition_votings"
   end
 
   # Policies and cookie consent. Public URLs are in Portuguese.

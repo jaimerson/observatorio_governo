@@ -7,6 +7,8 @@ pt-BR:
       names:
         pt-BR: Português (Brasil)
         en: English (US)
+    nav:
+      propositions: Proposições
     footer:
       source_html: Dados abertos da %{link}.
       source_link: Câmara dos Deputados
@@ -147,7 +149,65 @@ pt-BR:
             other: "No total: %{count} projetos."
       votes:
         title: Votações
-        hint: Linha do tempo de votos, como “votou Sim em ‘título do projeto’”.
+        none: Nenhum voto nominal registrado ainda.
+        collecting: Estamos reunindo o histórico de votações; votos mais antigos podem ainda não aparecer.
+
+  breadcrumbs:
+    label: Você está em
+    home: Início
+    propositions: Proposições
+  propositions:
+    index:
+      title: Proposições votadas
+      intro: Projetos em que os deputados votaram nominalmente
+      count:
+        one: "%{count} proposição"
+        other: "%{count} proposições"
+      search_label: Buscar proposições
+      search_placeholder: "Número (PL 5/2024) ou trecho da ementa"
+      on_camara: Ver na Câmara
+      none: Nenhuma proposição encontrada.
+    show:
+      presented_on: Apresentado em
+      status: Situação
+      approved:
+        "yes": Aprovado pela Câmara
+        "no": Ainda não aprovado
+        unknown: Situação ainda não conferida
+      links: Links
+      on_camara: Ver na Câmara
+      full_text: Inteiro teor
+      authors: Autoria
+      authors_none: Nenhum dos autores está entre os deputados deste site.
+      votings: Votações nominais
+      votings_none: Nenhuma votação nominal registrada para este projeto.
+      voting_untitled: Votação
+      outcome:
+        approved: Aprovada
+        rejected: Rejeitada
+      choice:
+        "yes": Sim
+        "no": Não
+        other: Outros
+        absent: Ausentes
+      bar: "Sim: %{yes}, não: %{no}, outros: %{other}, ausentes: %{absent}"
+      by_party: Votos por partido
+      party: Partido
+      no_party: Sem partido
+      ratio: Proporção de votos
+      partial: "Mostrando %{shown} dos %{of} votos: só os deputados que temos neste site."
+      partial_unknown: "Mostrando %{shown} votos: só os deputados que temos neste site."
+      absent_note: "Ausente: deputado em exercício na data que não registrou voto (listado pelo partido atual). Os demais aparecem pelo partido que tinham ao votar."
+      all_votes:
+        one: "Ver o voto de %{count} deputado"
+        other: "Ver o voto de %{count} deputados"
+      loading: Carregando…
+      deputy: Deputado
+      vote: Voto
+
+  deputy_votes:
+    more: Carregar votos mais antigos
+    on_camara: Ver na Câmara
 
   deputy_projects:
     index:

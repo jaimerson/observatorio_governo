@@ -16,8 +16,13 @@ class Proposition < ApplicationRecord
 
   has_many :authorships, class_name: "PropositionAuthorship", dependent: :destroy
   has_many :deputies, through: :authorships
+  has_many :voting_propositions, dependent: :delete_all
+  has_many :votings, through: :voting_propositions
 
   validates :external_id, :type_code, presence: true
+
+  # Bills are addressed by the API's id in URLs.
+  def to_param = external_id.to_s
 
   scope :projects, -> { where(type_code: PROJECT_TYPES) }
   scope :became_law, -> { where(status_code: BECAME_LAW) }

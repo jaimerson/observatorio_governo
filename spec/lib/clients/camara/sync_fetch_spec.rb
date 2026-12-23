@@ -41,4 +41,27 @@ RSpec.describe Camara::SyncFetch do
 
     expect(out.string).to include("nothing to do")
   end
+
+  describe "#fetch_votings" do
+    let!(:deputy) { create(:deputy) }
+    let(:listing) do
+      { "dados" => [ { "id" => "1-1", "data" => "2020-05-05", "dataHoraRegistro" => "2020-05-05T15:00:00" } ], "links" => last_page }
+    end
+
+    it "lists the month, fetches the votes and the bills, and the status of a new project" do
+      allow(client).to receive(:votings).and_return(listing)
+      allow(client).to receive(:voting_votes).with("1-1")
+        .and_return("dados" => [ { "tipoVoto" => "Sim", "deputado_" => { "id" => deputy.external_id } } ])
+      allow(client).to receive(:voting).with("1-1")
+        .and_return("dados" => { "proposicoesAfetadas" => [ { "id" => 77, "siglaTipo" => "PL", "numero" => 5, "ano" => 2020 } ] })
+      allow(client).to receive(:proposition).with(77)
+        .and_return("dados" => { "statusProposicao" => { "codSituacao" => 1140, "descricaoSituacao" => "Norma" } })
+
+      fetch.fetch_votings(months: [ [ 2020, 5 ] ])
+
+      expect(Vote.count).to eq(1)
+      expect(Proposition.find_by!(external_id: 77).status_code).to eq(1140)
+      expect(VotingMonth.find_by!(year: 2020, month: 5)).to have_attributes(listed_at: be_present, completed_at: be_present)
+    end
+  end
 end

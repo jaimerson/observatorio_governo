@@ -49,6 +49,16 @@ namespace :fetch do
     Camara::SyncFetch.new.fetch_stats_history(limit: (ENV["LIMIT"] || 5).to_i)
   end
 
+  desc "Fetch this month's and last month's votings and how the deputies voted"
+  task votings: :environment do
+    Camara::SyncFetch.new.fetch_votings
+  end
+
+  desc "Fetch the next MONTHS=n months (default 1) of voting history, newest first"
+  task votings_history: :environment do
+    Camara::SyncFetch.new.fetch_votings_history(limit: (ENV["MONTHS"] || 1).to_i)
+  end
+
   desc "Fetch everything above, in dependency order (takes several minutes)"
   task all: :environment do
     Camara::SyncFetch.new.fetch_all

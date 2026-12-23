@@ -31,8 +31,11 @@ the purpose and the development environment.
    (`StatsChain`: deputy by deputy, each step derived from the database). The history is too big
    for that pass: `ScheduleStatsBackfillJob` (every 10 minutes) queues `FetchDeputyBackfillJob`, which
    fetches one deputy's next older batch (`STATS_BATCH_MONTHS` months) and stops, until nothing older
-   is left and the deputy is marked done (`backfill_completed_at`). A data migration kicks off the
-   current-month pass on deploy (queued, never run inside the migration).
+   is left and the deputy is marked done (`backfill_completed_at`). Votes are different: the API has no
+   per-deputy endpoint, so history is walked by month, shared by all deputies (`ScheduleVotingsBackfillJob` every
+   30 minutes, `VotingPlan`; `FetchRecentVotingsJob` keeps this and last month fresh). A bill is one `propositions`
+   row however many votings or authors point at it. A data migration kicks off the current-month pass on deploy
+   (queued, never run inside the migration).
    **Schema migrations (`db/migrate`) never queue jobs, call the API or touch Elasticsearch** (a spec guards this):
    they run before the new code is rolled out, so a job could reach a Sidekiq pod that doesn't know it. Such work
    goes in a **data migration** (`db/data/<timestamp>_<name>.rb`, a `DataMigration` subclass, idempotent), which the

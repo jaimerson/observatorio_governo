@@ -67,7 +67,7 @@ RSpec.describe "Deputies", type: :request do
                                        "São Paulo", "DEPUTADO CIVIL", "Feminino", "Recife", "57ª legislatura",
                                        "Anos de mandato", "Projetos aprovados", "Votações",
                                        "(61) 3215-5639", 'href="tel:+556132155639"')
-      expect(response.body.scan("Em breve").size).to eq(5)
+      expect(response.body.scan("Em breve").size).to eq(4)
     end
 
     it "does not invent numbers for the placeholder statistics" do

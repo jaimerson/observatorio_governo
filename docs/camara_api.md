@@ -36,6 +36,13 @@ retried with backoff (6 attempts), then the job's `give_up` runs.
 
 ## Endpoint gotchas
 
+- **Votes** have no per-deputy endpoint. `/votacoes` lists votings (at most **three months per request**, so we go
+  month by month; data goes back to 1999) and `/votacoes/{id}/votos` has everyone's vote in one voting, so the
+  work is per voting, shared by all deputies (`FetchVotingsJob` -> `FetchVotingVotesJob` -> `FetchVotingDetailJob`).
+  Only nominal votings have votes; most answer an empty list and some answer **404**, which the client treats as
+  "no votes". The bills voted on are in `/votacoes/{id}` (`proposicoesAfetadas`); they go into `propositions`,
+  one row per bill (unique `external_id`), linked through `voting_propositions`. Ids look like `2579088-31`.
+
 - `/deputados/{id}/despesas`: at most 100 per page. Older months come back **empty unless you pass
   `idLegislatura`**. Spending is `valorDocumento - valorGlosa`. Data starts in 2009.
 - A bill's status isn't in the list: it needs `/proposicoes/{id}`. About 300 old bills genuinely have no status.

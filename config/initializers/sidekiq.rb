@@ -13,6 +13,19 @@ Rails.application.config.x.sidekiq_schedule = {
   },
   # This month's statistics are part of the daily chain (FetchCurrentStatsJob). Their history is
   # far too big for one run, so it is walked back a batch (a few months) per deputy per run instead.
+  # Votes: this and last month every three hours, then the history a few months per run (see VotingPlan).
+  "fetch_recent_votings" => {
+    "cron" => "15 */3 * * *",
+    "class" => "FetchRecentVotingsJob",
+    "queue" => "default",
+    "active_job" => true
+  },
+  "schedule_votings_backfill" => {
+    "cron" => "5,35 * * * *",
+    "class" => "ScheduleVotingsBackfillJob",
+    "queue" => "default",
+    "active_job" => true
+  },
   "schedule_stats_backfill" => {
     "cron" => "*/10 * * * *",
     "class" => "ScheduleStatsBackfillJob",
