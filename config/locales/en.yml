@@ -10,6 +10,7 @@ en:
     nav:
       propositions: Bills
     footer:
+      github: Source code on GitHub
       source_html: Open data from the %{link}.
       source_link: Chamber of Deputies
       disclaimer: Independent project, not affiliated with the government.

@@ -10,7 +10,7 @@ module SeoHelper
 
     description = content_for(:description).presence || t("app.tagline")
     title = [ content_for(:title), t("app.name") ].compact_blank.join(" · ")
-    image = content_for(:og_image).presence || "#{request.base_url}/icon.png"
+    image = content_for(:og_image).presence || "#{request.base_url}/og-image.png"
     alternates = I18n.available_locales.map { |locale|
  tag.link(rel: "alternate", hreflang: locale, href: page_url_for(locale)) }
 
@@ -26,7 +26,7 @@ module SeoHelper
       tag.meta(property: "og:url", content: page_url_for(I18n.locale)),
       tag.meta(property: "og:locale", content: I18n.locale.to_s.tr("-", "_")),
       tag.meta(property: "og:image", content: image),
-      tag.meta(name: "twitter:card", content: "summary"),
+      tag.meta(name: "twitter:card", content: "summary_large_image"),
       tag.meta(name: "twitter:title", content: title),
       tag.meta(name: "twitter:description", content: description),
       tag.meta(name: "twitter:image", content: image)

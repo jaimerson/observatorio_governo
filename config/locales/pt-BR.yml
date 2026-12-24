@@ -10,6 +10,7 @@ pt-BR:
     nav:
       propositions: Proposições
     footer:
+      github: Código-fonte no GitHub
       source_html: Dados abertos da %{link}.
       source_link: Câmara dos Deputados
       disclaimer: Projeto independente, sem vínculo com o governo.
