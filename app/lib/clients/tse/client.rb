@@ -11,6 +11,9 @@ module Tse
   # and we only follow them when they are https URLs on the TSE's own hosts.
   class Client
     PORTAL = "https://dadosabertos.tse.jus.br/api/3/action".freeze
+    # The portal's search is paged; there are some thirty datasets, so this is generous (and a stop for a loop).
+    PAGE = 100
+    MAX_PAGES = 20
     HOSTS = %w[dadosabertos.tse.jus.br cdn.tse.jus.br].freeze
     OPEN_TIMEOUT = 10
     READ_TIMEOUT = 60
@@ -25,8 +28,14 @@ module Tse
 
     # Every election's candidates and assets files listed on the portal, oldest first.
     def files
-      body = get_json("#{PORTAL}/package_search", q: "candidatos", rows: 200)
-      urls = body.dig("result", "results").to_a.flat_map { |dataset| dataset["resources"].to_a.map { |r| r["url"] } }
+      datasets = []
+      MAX_PAGES.times do
+        body = get_json("#{PORTAL}/package_search", q: "candidatos", rows: PAGE, start: datasets.size)
+        page = body.dig("result", "results").to_a
+        datasets.concat(page)
+        break if page.empty? || datasets.size >= body.dig("result", "count").to_i
+      end
+      urls = datasets.flat_map { |dataset| dataset["resources"].to_a.map { |r| r["url"] } }
       urls.filter_map { |url| file_for(url) }.uniq.sort_by { |file| [ file.year, file.kind.to_s ] }
     end
 

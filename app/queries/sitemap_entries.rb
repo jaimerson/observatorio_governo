@@ -22,9 +22,10 @@ class SitemapEntries
       JOIN expense_months m ON m.deputy_id = d.id AND m.fetched_at IS NOT NULL
      GROUP BY d.id
     UNION ALL
-    SELECT d.id, d.name, 'assets', MAX(c.updated_at)
+    SELECT d.id, d.name, 'assets', GREATEST(MAX(c.updated_at), MAX(a.imported_at))
       FROM deputies d
       JOIN candidacies c ON c.deputy_id = d.id AND c.assets_total_cents IS NOT NULL
+      LEFT JOIN declared_assets a ON a.candidacy_id = c.id
      GROUP BY d.id
     ORDER BY id, kind
     LIMIT :limit

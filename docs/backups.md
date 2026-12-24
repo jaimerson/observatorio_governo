@@ -24,10 +24,10 @@ developers: bin/download_dump -> tmp/development.dump (only if the dump in S3 is
   `127.0.0.1`/`localhost` or a development bucket equal to the production one. Postgres in the sidecar listens
   on the pod's loopback only.
 - **`script/obfuscate.sql`** is where sensitive data gets scrubbed. It runs with `psql` in a single transaction, so
-  one error aborts the whole thing and nothing is published. It does nothing yet; when a table gets users or any
-  other personal data, scrub it there in the same pull request. Not scrubbed: `deputies.cpf`, `expenses.supplier_tax_id`
-  and `candidacies.cpf` (which ties candidacies and their assets to deputies), so the development dump still holds
-  them: keep that bucket private.
+  one error aborts the whole thing and nothing is published. Today it deletes the TSE candidates (and their
+  assets) who are not one of our deputies; when a table gets users or any other personal data, scrub it there in the
+  same pull request. Not scrubbed: `deputies.cpf`, `expenses.supplier_tax_id` and the deputies' own `candidacies.cpf`,
+  so the development dump still holds those: keep that bucket private.
 - The task also sets the dump's recorded Rails environment to `development` (`ar_internal_metadata`), or Rails
   would refuse `db:drop`/`db:reset` on a database loaded from it.
 - `latest.dump` is overwritten each day. Turn on **versioning** (with a lifecycle rule that expires old versions)

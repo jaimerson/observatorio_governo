@@ -274,7 +274,6 @@ pt-BR:
       intro: "Os bens que o deputado declarou à Justiça Eleitoral ao registrar cada candidatura, eleição por eleição. Os valores são os declarados pelo candidato, em geral o custo de aquisição, e não valores de mercado."
       years: Eleições
       election: "Eleições %{year}"
-      candidacy: "%{office} · %{party}-%{state}"
       result: "Resultado: %{result}"
       total: Total declarado
       count:

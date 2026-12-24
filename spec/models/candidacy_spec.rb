@@ -41,6 +41,18 @@ RSpec.describe Candidacy do
     end
   end
 
+  it "moves updated_at only for the candidacies whose figures changed (the sitemap reads it)" do
+    unchanged = create(:candidacy, election_year: 2022, assets_total_cents: 100, assets_count: 1, updated_at: 1.year.ago)
+    create(:declared_asset, candidacy: unchanged, value_cents: 100)
+    changed = create(:candidacy, election_year: 2022, assets_total_cents: 100, assets_count: 1, updated_at: 1.year.ago)
+    create(:declared_asset, candidacy: changed, value_cents: 300)
+
+    described_class.refresh_asset_totals(2022)
+
+    expect(unchanged.reload.updated_at).to be < 1.day.ago
+    expect(changed.reload.updated_at).to be > 1.minute.ago
+  end
+
   it "never shows the CPF when inspected" do
     expect(build(:candidacy, cpf: "12345678901").inspect).not_to include("12345678901")
   end

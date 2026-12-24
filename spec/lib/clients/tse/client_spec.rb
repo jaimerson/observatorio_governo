@@ -18,7 +18,7 @@ RSpec.describe Tse::Client do
                 "#{cdn}/consulta_cand/consulta_cand_2022.zip")
       ] } }
       stub = stub_request(:get, "https://dadosabertos.tse.jus.br/api/3/action/package_search")
-             .with(query: { q: "candidatos", rows: 200 }).to_return(body: body.to_json)
+             .with(query: { q: "candidatos", rows: 100, start: 0 }).to_return(body: body.to_json)
 
       files = client.files
 
@@ -26,6 +26,19 @@ RSpec.describe Tse::Client do
       expect(files.map { |f| [ f.year, f.kind ] })
         .to eq([ [ 2006, :assets ], [ 2006, :candidacies ], [ 2022, :assets ], [ 2022, :candidacies ] ])
       expect(files.last.url).to eq("#{cdn}/consulta_cand/consulta_cand_2022.zip")
+    end
+
+    it "asks for the next page until it has every dataset the portal counts" do
+      first = { "result" => { "count" => 3, "results" => [ dataset("#{cdn}/bem_candidato/bem_candidato_2006.zip"),
+                                                           dataset("#{cdn}/bem_candidato/bem_candidato_2010.zip") ] } }
+      second = { "result" => { "count" => 3, "results" => [ dataset("#{cdn}/bem_candidato/bem_candidato_2014.zip") ] } }
+      stub_request(:get, /package_search/).with(query: hash_including("start" => "0"))
+                                          .to_return(body: first.to_json)
+      later = stub_request(:get, /package_search/).with(query: hash_including("start" => "2"))
+                                                  .to_return(body: second.to_json)
+
+      expect(client.files.map(&:year)).to eq([ 2006, 2010, 2014 ])
+      expect(later).to have_been_requested.once
     end
 
     it "ignores URLs that are not https on the TSE's own hosts" do

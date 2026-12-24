@@ -123,4 +123,14 @@ RSpec.describe "Deputy declared assets", type: :request do
 
     expect(response.body).to include("#{deputy_assets_path(deputy)}")
   end
+
+  it "dates the sitemap entry by the latest import of the lines, even when the totals did not move" do
+    candidacy = declare(2022, [ { value_cents: 1 } ])
+    candidacy.update_columns(updated_at: 2.years.ago)
+    candidacy.declared_assets.update_all(imported_at: Time.utc(2026, 12, 20))
+
+    entry = SitemapEntries.call.find { |e| e.kind == "assets" }
+
+    expect(entry.lastmod).to eq(Time.utc(2026, 12, 20))
+  end
 end

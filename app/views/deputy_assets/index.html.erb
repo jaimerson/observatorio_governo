@@ -27,7 +27,7 @@
     <section class="mt-6" aria-labelledby="declaration-heading">
       <h2 id="declaration-heading" class="text-xl font-semibold text-slate-900"><%= t(".election", year: declaration.election_year) %></h2>
       <p class="mt-1 text-sm text-slate-600">
-        <%= t(".candidacy", office: declaration.office.to_s.capitalize, party: declaration.party_acronym.to_s, state: declaration.state_abbreviation) %>
+        <%= vm.candidacy_line(declaration) %>
         <% if declaration.result.present? %> · <%= t(".result", result: declaration.result.capitalize) %><% end %>
       </p>
       <p class="mt-3">

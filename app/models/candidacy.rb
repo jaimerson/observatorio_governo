@@ -24,9 +24,13 @@ class Candidacy < ApplicationRecord
 
   # Recomputes the totals of one election's candidacies from their assets (0 when none were declared).
   def self.refresh_asset_totals(year)
+    total = "COALESCE((SELECT SUM(value_cents) FROM declared_assets WHERE candidacy_id = candidacies.id), 0)"
+    count = "(SELECT COUNT(*) FROM declared_assets WHERE candidacy_id = candidacies.id)"
+    # updated_at moves only when the figures do (the sitemap's lastmod reads it).
     where(election_year: year).update_all(<<~SQL.squish)
-      assets_total_cents = COALESCE((SELECT SUM(value_cents) FROM declared_assets WHERE candidacy_id = candidacies.id), 0),
-      assets_count = (SELECT COUNT(*) FROM declared_assets WHERE candidacy_id = candidacies.id)
+      updated_at = CASE WHEN assets_total_cents IS DISTINCT FROM #{total} OR assets_count IS DISTINCT FROM #{count}
+                        THEN CURRENT_TIMESTAMP ELSE updated_at END,
+      assets_total_cents = #{total}, assets_count = #{count}
     SQL
   end
 end

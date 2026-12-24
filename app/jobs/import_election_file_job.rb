@@ -4,7 +4,9 @@
 class ImportElectionFileJob < ApplicationJob
   queue_as :default
 
-  retry_on Tse::Error, wait: :polynomially_longer, attempts: 5
+  # Not only Tse::Error: whatever goes wrong with a file (a CSV or database error, a value nobody foresaw) must end in
+  # give_up, or the same file is claimed first again and every file after it waits.
+  retry_on StandardError, wait: :polynomially_longer, attempts: 5
   after_discard { |job, error| job.give_up(error) }
 
   def perform

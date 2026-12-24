@@ -25,7 +25,8 @@ ImportElectionFileJob          claims the next pending file, imports it, queues 
 - **One file at a time**, general elections first (newest first), a year's candidates before its assets.
 - **General elections** (2006, 2010, ... 2026: president, governors, Senate, federal and state deputies) are checked
   again weekly, because the TSE regenerates their files as results and corrections come in. **Municipal** elections
-  (2008, 2012, ...) are fetched once.
+  (2008, 2012, ...) are read again only when a deputy has been created since they were imported, since they are only
+  searched for deputies' own candidacies.
 - **Municipal files are huge** (about 460,000 candidates and 900,000 assets each). For those, only candidates whose
   CPF is a deputy's are stored: a deputy may have run for mayor or councillor. The rest is read and discarded.
 - Idempotent: candidacies are upserted by `(election_year, state_abbreviation, sequential)` (in 2006 `SQ_CANDIDATO`
@@ -49,8 +50,9 @@ Stored, for each candidacy: name, ballot name and number, office, state, municip
 For each asset: type, description, value. **Not stored**: e-mail, voter registration number, birth date, race, gender.
 
 The candidates' CPF is kept only to tie candidacies to deputies (like `deputies.cpf`, a deliberate exception to rule 7
-of CLAUDE.md): never render, index or log it (it is in `filter_parameters`), and it is left in the development dump
-on purpose (`script/obfuscate.sql` keeps it, or candidacies and assets could not be tied to deputies locally). Asset descriptions are free text the candidate wrote (they can name a street or a
+of CLAUDE.md): never render, index or log it (it is in `filter_parameters`). The development dump keeps only the
+candidacies that are a deputy's own (`script/obfuscate.sql` deletes the others and their assets), so the CPFs and
+declarations of private candidates never leave production. Asset descriptions are free text the candidate wrote (they can name a street or a
 town); they are shown as received. A declared value is **what the candidate declared, usually the acquisition cost,
 not a market value**; the pages say so.
 

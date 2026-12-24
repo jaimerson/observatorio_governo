@@ -274,7 +274,6 @@ en:
       intro: "The assets the deputy declared to the electoral court when registering each candidacy, election by election. Amounts are those the candidate declared, usually the acquisition cost, not market values."
       years: Elections
       election: "%{year} elections"
-      candidacy: "%{office} · %{party}-%{state}"
       result: "Result: %{result}"
       total: Total declared
       count:

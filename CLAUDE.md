@@ -67,7 +67,7 @@ the purpose and the development environment.
    since it can be a private person's. Third-party URLs are stored only if http(s) (`HttpUrl.sanitize`) and
    rendered through `external_link`. Whatever personal or sensitive data we do store must also be scrubbed in
    `script/obfuscate.sql`, which builds the development database dump (`docs/backups.md`): add it in the same PR
-   (the TSE candidates' CPF is left in on purpose: it ties candidacies to deputies).
+   (the TSE candidates who are not deputies are deleted there).
 8. **Nothing is stored in the browser before the visitor consents**, except what is
    strictly necessary. Cookies and `localStorage` count alike: the only cookies are
    `cookie_consent` and, after accepting, `locale` (see `CookieConsent`). Any new cookie or

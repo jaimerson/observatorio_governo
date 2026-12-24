@@ -48,6 +48,13 @@ RSpec.describe ElectionFile do
       file = build(:election_file, election_year: 2020, imported_at: Time.current, remote_modified_at: modified)
 
       expect(file.stale?(modified + 1.year)).to be(false)
+      expect(file.stale?(modified, deputies_added_at: file.imported_at - 1.day)).to be(false)
+    end
+
+    it "is true for an imported municipal election when a deputy was created after it was read" do
+      file = build(:election_file, election_year: 2020, imported_at: Time.utc(2026, 12, 10))
+
+      expect(file.stale?(nil, deputies_added_at: Time.utc(2026, 12, 11))).to be(true)
     end
   end
 end

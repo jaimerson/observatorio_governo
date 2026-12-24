@@ -21,6 +21,16 @@ RSpec.describe AssetImporter do
     expect(candidacy.reload).to have_attributes(assets_total_cents: 2_233_446, assets_count: 3)
   end
 
+  it "reads the TSE's placeholders as 0, and warns about a value that is no number instead of failing the file" do
+    expect(IssueReporter).to receive(:warn).with(/1 values could not be read/, fingerprint: "tse-assets-unreadable-value")
+
+    import([ asset_row("VR_BEM_CANDIDATO" => "#NULO"),
+             asset_row("NR_ORDEM_BEM_CANDIDATO" => 2, "VR_BEM_CANDIDATO" => "dois mil"),
+             asset_row("NR_ORDEM_BEM_CANDIDATO" => 3, "VR_BEM_CANDIDATO" => "9,9") ])
+
+    expect(candidacy.declared_assets.order(:order_number).pluck(:value_cents)).to eq([ 0, 0, 990 ])
+  end
+
   it "reads the 2006 and 2010 column name for the line number" do
     row = asset_row.except("NR_ORDEM_BEM_CANDIDATO").merge("NR_ORDEM_CANDIDATO" => 7)
     path = tse_zip(dir, "bem_candidato_2022", TseZip::ASSET_HEADERS.map { |h| h == "NR_ORDEM_BEM_CANDIDATO" ? "NR_ORDEM_CANDIDATO" : h }, [ row ])

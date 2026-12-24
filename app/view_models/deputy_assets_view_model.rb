@@ -15,6 +15,12 @@ class DeputyAssetsViewModel
   def declarations = @declarations ||= deputy.candidacies.declared.newest_first.to_a.uniq(&:election_year)
 
   def empty? = declarations.empty?
+
+  # "Deputado federal · PSD-SP", from what the TSE gave (a missing party or office leaves no dangling dash or dot).
+  def candidacy_line(declaration)
+    place = [ declaration.party_acronym, declaration.state_abbreviation ].compact_blank.join("-")
+    [ declaration.office.to_s.capitalize, place ].compact_blank.join(" · ")
+  end
   def latest = declarations.first
 
   # The election asked for in the URL (a year we have no declaration for is a 404), or the latest.

@@ -39,6 +39,20 @@ RSpec.describe "election files jobs" do
       expect(client).not_to have_received(:modified_at).with(a_string_matching(/2020/))
     end
 
+    it "reads the municipal files again only when a deputy was created after they were imported" do
+      imported = Time.utc(2026, 12, 10)
+      create(:election_file, election_year: 2020, imported_at: imported, remote_modified_at: imported)
+      create(:election_file, election_year: 2020, kind: :assets, imported_at: imported, remote_modified_at: imported)
+      create(:deputy, created_at: imported - 1.day)
+
+      expect { described_class.refresh(client: client) }.not_to(change { ElectionFile.where(pending: true, election_year: 2020).count })
+
+      create(:deputy, created_at: imported + 1.day)
+      described_class.refresh(client: client)
+
+      expect(ElectionFile.where(election_year: 2020).pluck(:pending)).to all(be(true))
+    end
+
     it "leaves out elections without an assets file (the portal's oldest years list candidates only)" do
       stale = create(:election_file, election_year: 1998, pending: true, url: "#{cdn}/consulta_cand/consulta_cand_1998.zip")
       allow(client).to receive(:files).and_return(remotes + [ remote(1998, :candidacies), remote(2004, :candidacies) ])
@@ -47,6 +61,14 @@ RSpec.describe "election files jobs" do
 
       expect(ElectionFile.pluck(:election_year)).to contain_exactly(1998, 2020, 2020, 2022, 2022)
       expect(stale.reload.pending).to be(false)
+    end
+
+    it "refuses a listing with no assets file instead of marking the work as done" do
+      pending_file = create(:election_file, election_year: 2022, pending: true)
+      allow(client).to receive(:files).and_return([ remote(2022, :candidacies) ])
+
+      expect { described_class.refresh(client: client) }.to raise_error(Tse::Error, /no assets file/)
+      expect(pending_file.reload.pending).to be(true)
     end
 
     it "marks everything with force" do
@@ -130,6 +152,14 @@ RSpec.describe "election files jobs" do
 
       expect(file.reload).to have_attributes(pending: false, started_at: nil)
       expect(file.failed_at).to be_present
+    end
+
+    it "retries and gives up on any failure, not only the TSE's: one broken file must not hold back the rest" do
+      create(:election_file, pending: true)
+      allow(client).to receive(:download).and_raise(ArgumentError, "invalid value for BigDecimal()")
+
+      expect { described_class.perform_now }.to have_enqueued_job(described_class)
+      expect(described_class.rescue_handlers.map(&:first)).to include("StandardError")
     end
   end
 end
