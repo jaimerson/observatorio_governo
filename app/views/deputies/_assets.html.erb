@@ -1,6 +1,6 @@
-<%# Locals: vm (DeputyAssetsViewModel). The chart is drawn on the server; its points are links, so it works from the keyboard and without JavaScript. %>
+<%# Locals: declarations (DeputyPageQuery::Declaration, newest first), deputy. The chart is drawn on the server; its points are links, so it works from the keyboard and without JavaScript. %>
 <% money = ->(cents) { number_to_currency(cents / 100.0, unit: "R$") } %>
-<% chart = vm.chart unless vm.empty? %>
+<% chart = AssetsChart.new(declarations) if declarations.any? %>
 
 <section class="mt-10" aria-labelledby="assets-heading">
   <h2 id="assets-heading" class="text-lg font-semibold text-slate-900"><%= t("deputies.show.assets.title") %></h2>
@@ -21,7 +21,7 @@
         <path d="<%= chart.path %>" fill="none" class="stroke-emerald-600" stroke-width="2" stroke-linejoin="round" />
         <% chart.points.each do |point| %>
           <% label = "#{point.year}: #{money.(point.cents)}" %>
-          <a href="<%= deputy_assets_path(vm.deputy, ano: point.year) %>" aria-label="<%= label %>" class="group outline-none" data-chart-tooltip-label="<%= label %>"
+          <a href="<%= deputy_assets_path(deputy, ano: point.year) %>" aria-label="<%= label %>" class="group outline-none" data-chart-tooltip-label="<%= label %>"
              data-action="mouseenter->chart-tooltip#show focus->chart-tooltip#show mouseleave->chart-tooltip#hide blur->chart-tooltip#hide">
             <circle cx="<%= point.x.round(1) %>" cy="<%= point.y.round(1) %>" r="14" fill="transparent" />
             <circle cx="<%= point.x.round(1) %>" cy="<%= point.y.round(1) %>" r="4.5" class="fill-white stroke-emerald-600 group-hover:fill-emerald-600 group-focus:fill-emerald-600" stroke-width="2" />
@@ -31,8 +31,8 @@
     </div>
 
     <p class="mt-3 text-sm">
-      <%= link_to deputy_assets_path(vm.deputy), class: "font-medium text-emerald-700 hover:underline" do %>
-        <%= t("deputies.show.assets.view_all", year: vm.latest.election_year) %> <span aria-hidden="true">→</span>
+      <%= link_to deputy_assets_path(deputy), class: "font-medium text-emerald-700 hover:underline" do %>
+        <%= t("deputies.show.assets.view_all", year: declarations.first.election_year) %> <span aria-hidden="true">→</span>
       <% end %>
     </p>
     <p class="mt-2 text-xs text-slate-500"><%= t("deputies.show.assets.note") %></p>

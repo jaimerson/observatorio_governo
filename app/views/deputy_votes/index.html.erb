@@ -1,4 +1,4 @@
 <% vm = @view_model %>
 <%= turbo_frame_tag "votes_page_#{vm.page}" do %>
-  <%= render "deputy_votes/votes", vm: vm %>
+  <%= render "deputy_votes/votes", votes: vm.votes, next_page: vm.next_page, deputy: vm.deputy %>
 <% end %>

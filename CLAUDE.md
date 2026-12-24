@@ -128,6 +128,11 @@ group messages that differ only in numbers or ids, and never put personal data i
   params.slice(:ano, :mes, :pagina))`) from the whitelisted params and assign it to `@view_model`; the view reads
   everything from it (queries, pagination, derived figures) instead of a pile of instance variables and logic in the
   controller or view. Lines stay within 120 columns (RuboCop enforces it).
+- **The deputy page loads through one SQL query**, `DeputyPageQuery` (`app/queries/deputy_page_query.rb`), not through
+  view models that each ask the database: a new section of that page adds a CTE and a column to it (and a case to
+  its spec), never a query in a view, decorator or partial. The statistics' rules (what counts as time in office, as
+  approved...) live in that SQL, tied to `ExpensePlan`'s by a spec. Measure with `script/load_test.rb`
+  (`docs/performance.md`) before and after a change to the page. The CPF stays out of the query's columns.
 - Models hold persistence (associations, validations, scopes) and the search index only. Parsing and importing API responses lives in `app/importers/` (`DeputyImporter.page`, `.detail`...), view-shaped data in plain objects built from permitted params (`DeputiesIndex`). `Camara::SyncFetch` methods are `fetch_*`.
 - Static assets (flags, images) go in `app/assets/images/`, not inline in helpers or views. The layout of the home photo cloud is a frontend concern (`lib/cloud_layout.js`); the server only supplies photo URLs.
 - Layout: `app/lib/clients/camara/` (API client + throttle; a nested autoload root, so the namespace is `Camara::`, not `Clients::Camara::`), `app/jobs/` (+ `concerns/camara_api.rb`, `concerns/paginated_fetch.rb`), `app/models/deputy_search.rb`.
@@ -139,6 +144,7 @@ bin/dev                  # Rails (3000) + Sidekiq + Tailwind watcher
 bundle exec rspec        # tests (HTTP blocked by WebMock; Postgres, Redis and Elasticsearch are real)
 bin/rubocop              # lint (omakase)
 bin/ci                   # everything CI runs
+script/load_test.rb      # load test a production-mode server on this machine (docs/performance.md)
 bundle exec rails fetch:all   # or fetch:states, :legislatures, :parties, :deputies, ...
 ```
 
