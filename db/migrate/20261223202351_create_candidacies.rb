@@ -17,7 +17,7 @@ class CreateCandidacies < ActiveRecord::Migration[8.1]
       t.string :electoral_unit_code # a state, or a municipality's TSE code
       t.string :electoral_unit_name
       t.integer :party_number, limit: 2
-      t.string :party_acronym
+      t.string :party_identifier
       t.string :party_name
       t.string :situation # DS_SITUACAO_CANDIDATURA
       t.string :result # DS_SIT_TOT_TURNO: elected, alternate, not elected...

@@ -51,11 +51,11 @@ RSpec.describe DeputyAssetsViewModel do
   it "writes the candidacy line from what the TSE gave, with no dangling separators" do
     vm = described_class.new(deputy)
 
-    expect(vm.candidacy_line(build(:candidacy, office: "DEPUTADO FEDERAL", party_acronym: "PSD", state_abbreviation: "SP")))
+    expect(vm.candidacy_line(build(:candidacy, office: "DEPUTADO FEDERAL", party_identifier: "PSD", state_abbreviation: "SP")))
       .to eq("Deputado federal · PSD-SP")
-    expect(vm.candidacy_line(build(:candidacy, office: "DEPUTADO FEDERAL", party_acronym: nil, state_abbreviation: "SP")))
+    expect(vm.candidacy_line(build(:candidacy, office: "DEPUTADO FEDERAL", party_identifier: nil, state_abbreviation: "SP")))
       .to eq("Deputado federal · SP")
-    expect(vm.candidacy_line(build(:candidacy, office: nil, party_acronym: "PSD", state_abbreviation: "SP"))).to eq("PSD-SP")
+    expect(vm.candidacy_line(build(:candidacy, office: nil, party_identifier: "PSD", state_abbreviation: "SP"))).to eq("PSD-SP")
   end
 
   it "is empty for a deputy without declarations" do

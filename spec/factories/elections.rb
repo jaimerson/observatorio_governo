@@ -9,7 +9,7 @@ FactoryBot.define do
     office_code { 6 }
     office { "DEPUTADO FEDERAL" }
     party_number { 13 }
-    party_acronym { "PT" }
+    party_identifier { "PT" }
     party_name { "Partido dos Trabalhadores" }
     situation { "DEFERIDO" }
     result { "ELEITO POR QP" }

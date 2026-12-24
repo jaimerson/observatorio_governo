@@ -18,7 +18,7 @@ class DeputyAssetsViewModel
 
   # "Deputado federal · PSD-SP", from what the TSE gave (a missing party or office leaves no dangling dash or dot).
   def candidacy_line(declaration)
-    place = [ declaration.party_acronym, declaration.state_abbreviation ].compact_blank.join("-")
+    place = [ declaration.party_identifier, declaration.state_abbreviation ].compact_blank.join("-")
     [ declaration.office.to_s.capitalize, place ].compact_blank.join(" · ")
   end
   def latest = declarations.first

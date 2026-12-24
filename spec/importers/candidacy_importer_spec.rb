@@ -15,7 +15,7 @@ RSpec.describe CandidacyImporter do
     maria = Candidacy.find_by!(sequential: 250_001_000_001)
     expect(maria).to have_attributes(election_year: 2022, name: "MARIA DA SILVA", ballot_name: "MARIA", ballot_number: 1313,
                                      office_code: 6, office: "DEPUTADO FEDERAL", state_abbreviation: "SP", party_number: 13,
-                                     party_acronym: "PT", situation: "DEFERIDO", result: "ELEITO POR QP", cpf: "12345678901")
+                                     party_identifier: "PT", situation: "DEFERIDO", result: "ELEITO POR QP", cpf: "12345678901")
     joao = Candidacy.find_by!(sequential: 250_001_000_002)
     expect(joao).to have_attributes(name: "JOÃO DA CONCEIÇÃO", cpf: nil, result: nil)
   end

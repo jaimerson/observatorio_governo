@@ -11,7 +11,7 @@ class CandidacyImporter
 
   # What an existing row may have changed (never the deputy link or the asset totals, kept by their own steps).
   UPDATE_COLUMNS = %i[cpf name ballot_name ballot_number office_code office state_abbreviation electoral_unit_code
-                      electoral_unit_name party_number party_acronym party_name situation result round].freeze
+                      electoral_unit_name party_number party_identifier party_name situation result round].freeze
 
   # Reads the ZIP at `zip_path`; returns the number of candidacies stored.
   def self.file(year, zip_path)
@@ -51,7 +51,7 @@ class CandidacyImporter
       office_code: integer(row["CD_CARGO"]), office: clean(row["DS_CARGO"]),
       state_abbreviation: state, electoral_unit_code: clean(row["SG_UE"]),
       electoral_unit_name: clean(row["NM_UE"]), party_number: integer(row["NR_PARTIDO"]),
-      party_acronym: clean(row["SG_PARTIDO"]), party_name: clean(row["NM_PARTIDO"]),
+      party_identifier: clean(row["SG_PARTIDO"]), party_name: clean(row["NM_PARTIDO"]),
       situation: clean(row["DS_SITUACAO_CANDIDATURA"]), result: clean(row["DS_SIT_TOT_TURNO"]),
       round: integer(row["NR_TURNO"]) || 1
     }
