@@ -30,6 +30,7 @@ class SitemapsController < ApplicationController
     case entry.kind
     when "projects" then deputy_projects_path(entry.deputy, locale: nil)
     when "expenses" then deputy_expenses_path(entry.deputy, locale: nil)
+    when "assets" then deputy_assets_path(entry.deputy, locale: nil)
     else deputy_path(entry.deputy, locale: nil)
     end
   end

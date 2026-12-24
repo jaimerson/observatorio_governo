@@ -1,0 +1,90 @@
+<% vm = @view_model %>
+<% content_for :title, "#{t(".title")} · #{vm.deputy.name}" %>
+<% money = ->(cents) { number_to_currency(cents / 100.0, unit: "R$") } %>
+
+<div class="mx-auto w-full max-w-6xl px-4 py-8">
+  <%= link_to deputy_path(vm.deputy), class: "inline-flex items-center gap-1 text-sm font-medium text-slate-600 hover:text-slate-900" do %>
+    <span aria-hidden="true">←</span> <%= vm.deputy.name %>
+  <% end %>
+
+  <h1 class="mt-4 text-3xl font-semibold tracking-tight text-slate-900"><%= t(".title") %></h1>
+  <p class="mt-2 max-w-3xl text-slate-600"><%= t(".intro") %></p>
+
+  <% if vm.empty? %>
+    <p class="mt-8 rounded-xl border border-dashed border-slate-300 bg-white p-6 text-slate-600"><%= t(".none") %></p>
+  <% else %>
+    <% declaration = vm.declaration %>
+
+    <nav class="mt-6 flex flex-wrap items-center gap-2 text-sm" aria-label="<%= t(".years") %>">
+      <% vm.declarations.each do |year_declaration| %>
+        <% current = year_declaration.equal?(declaration) %>
+        <%= link_to year_declaration.election_year, deputy_assets_path(vm.deputy, ano: year_declaration.election_year),
+              "aria-current": (current ? "page" : nil),
+              class: "rounded-lg border px-3 py-2 font-medium #{current ? 'border-emerald-600 bg-emerald-50 text-emerald-800' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'}" %>
+      <% end %>
+    </nav>
+
+    <section class="mt-6" aria-labelledby="declaration-heading">
+      <h2 id="declaration-heading" class="text-xl font-semibold text-slate-900"><%= t(".election", year: declaration.election_year) %></h2>
+      <p class="mt-1 text-sm text-slate-600">
+        <%= vm.candidacy_line(declaration) %>
+        <% if declaration.result.present? %> · <%= t(".result", result: declaration.result.capitalize) %><% end %>
+      </p>
+      <p class="mt-3">
+        <span class="text-sm text-slate-500"><%= t(".total") %></span>
+        <span class="ml-1 text-2xl font-semibold tracking-tight text-slate-900"><%= money.(declaration.assets_total_cents) %></span>
+        <span class="ml-2 text-sm text-slate-500"><%= t(".count", count: declaration.assets_count) %></span>
+      </p>
+
+      <% if vm.assets.any? %>
+        <h3 class="mt-6 text-sm font-semibold uppercase tracking-wide text-slate-500"><%= t(".by_type") %></h3>
+        <div class="mt-2 overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+          <table class="w-full min-w-[28rem] text-left text-sm">
+            <thead class="bg-slate-50 text-slate-600">
+              <tr>
+                <th scope="col" class="px-4 py-3 font-medium"><%= t(".columns.type") %></th>
+                <th scope="col" class="px-4 py-3 text-right font-medium"><%= t(".columns.count") %></th>
+                <th scope="col" class="px-4 py-3 text-right font-medium"><%= t(".columns.value") %></th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <% vm.by_type.each do |total| %>
+                <tr>
+                  <td class="px-4 py-2 text-slate-700"><%= total.name %></td>
+                  <td class="whitespace-nowrap px-4 py-2 text-right tabular-nums text-slate-600"><%= total.count %></td>
+                  <td class="whitespace-nowrap px-4 py-2 text-right tabular-nums text-slate-900"><%= money.(total.cents) %></td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="mt-8 text-sm font-semibold uppercase tracking-wide text-slate-500"><%= t(".assets_title") %></h3>
+        <div class="mt-2 overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+          <table class="w-full min-w-[40rem] text-left text-sm">
+            <thead class="bg-slate-50 text-slate-600">
+              <tr>
+                <th scope="col" class="px-4 py-3 font-medium"><%= t(".columns.type") %></th>
+                <th scope="col" class="px-4 py-3 font-medium"><%= t(".columns.description") %></th>
+                <th scope="col" class="px-4 py-3 text-right font-medium"><%= t(".columns.value") %></th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <% vm.assets.each do |asset| %>
+                <tr class="align-top hover:bg-slate-50">
+                  <td class="px-4 py-3 text-slate-700"><%= asset.type_name %></td>
+                  <td class="break-words px-4 py-3 text-slate-900"><%= asset.description.presence || tag.span(t(".no_description"), class: "text-slate-400") %></td>
+                  <td class="whitespace-nowrap px-4 py-3 text-right tabular-nums text-slate-900"><%= money.(asset.value_cents) %></td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      <% else %>
+        <p class="mt-6 rounded-xl border border-dashed border-slate-300 bg-white p-6 text-slate-600"><%= t(".none_declared") %></p>
+      <% end %>
+    </section>
+  <% end %>
+
+  <p class="mt-8 text-xs text-slate-400"><%= t(".source") %></p>
+</div>

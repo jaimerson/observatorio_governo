@@ -23,6 +23,9 @@ the purpose and the development environment.
    `Camara::CircuitOpen` (handled like `Throttled`) while it backs off exponentially, lets one
    probe through, and alerts Sentry only once failures persist (`CAMARA_ALERT_AFTER`, default 5). The one
    exception is rake tasks, which are not requests: they wrap calls in `Camara::Patiently`.
+   **The TSE's election data** (candidates and declared assets, `docs/elections.md`) comes only through `Tse::Client`,
+   from jobs and rake tasks like the Câmara's. It is bulk ZIPs, not an API, so there is no throttle: files are imported
+   one at a time (`ImportElectionFileJob`). Candidates' CPFs are kept only to tie them to deputies.
 4. Jobs must be **idempotent** (upsert by the API's id, `upsert_all ... unique_by`),
    and one job should make **one API call**; enqueue a follow-up job for the next
    page (see `PaginatedFetch`). The daily refresh is a chain (states, legislatures,
@@ -63,7 +66,8 @@ the purpose and the development environment.
    (`expenses.supplier_tax_id`, digits only; published with each document): like the deputies' CPF, never render, index or log it,
    since it can be a private person's. Third-party URLs are stored only if http(s) (`HttpUrl.sanitize`) and
    rendered through `external_link`. Whatever personal or sensitive data we do store must also be scrubbed in
-   `script/obfuscate.sql`, which builds the development database dump (`docs/backups.md`): add it in the same PR.
+   `script/obfuscate.sql`, which builds the development database dump (`docs/backups.md`): add it in the same PR
+   (the TSE candidates who are not deputies are deleted there).
 8. **Nothing is stored in the browser before the visitor consents**, except what is
    strictly necessary. Cookies and `localStorage` count alike: the only cookies are
    `cookie_consent` and, after accepting, `locale` (see `CookieConsent`). Any new cookie or
@@ -103,7 +107,7 @@ group messages that differ only in numbers or ids, and never put personal data i
 ## Conventions
 
 - Code, tables and columns are in **English**; map from the API's Portuguese keys
-  in one place (e.g. `PartyImporter.attributes_from_api`). Name the column holding an id that comes from the API `external_id` (never `camara_id` or similar), and don't assume API fields mean what their names suggest (a party's `sigla` is stored as `identifier`; `AVANTE` is not an acronym).
+  in one place (e.g. `PartyImporter.attributes_from_api`). Name the column holding an id that comes from the API `external_id` (never `camara_id` or similar), and don't assume API fields mean what their names suggest (a party's `sigla` is stored as `identifier`; `AVANTE` is not an acronym). This holds for every source, not only the Câmara's: a party's abbreviation (the TSE's `SG_PARTIDO`) is `party_identifier` in our columns, never `acronym`.
 - Each endpoint gets: a `Camara::Client` method, a model, a `Fetch…Job`, and a
   rake task under `fetch:` (`lib/tasks/fetch.rake`) that runs the fetch **synchronously**
   (rake is not a web request) by wrapping client calls in `Camara::Patiently`, which

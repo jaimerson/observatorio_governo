@@ -106,8 +106,11 @@ RSpec.describe "database backup flows" do
         .to raise_error(DatabaseBackup::Error, /must not be the production one/)
     end
 
-    it "ships script/obfuscate.sql, which does nothing yet" do
-      expect(File.read(described_class::OBFUSCATE_SQL)).to match(/SELECT 1;/)
+    it "ships script/obfuscate.sql, which drops the candidates who are not deputies" do
+      sql = File.read(described_class::OBFUSCATE_SQL)
+
+      expect(sql).to include("DELETE FROM candidacies WHERE deputy_id IS NULL;")
+      expect(sql).to include("DELETE FROM declared_assets WHERE candidacy_id IN")
     end
   end
 

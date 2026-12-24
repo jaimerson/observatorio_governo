@@ -54,6 +54,9 @@ Senate and other levels of government may follow.
   state, and mixes them (`maria PT`, `silva SP`); ignores accents; tolerates typos when
   nothing matches exactly. Backed by Elasticsearch (Searchkick); if Elasticsearch is
   down, the site falls back to a plain database search.
+- **Declared assets** (`/deputados/:id/bens-declarados[/:ano]`): what each deputy declared to the electoral court when
+  running, election by election back to 2006, charted on their page. Candidates of every election are stored too
+  (TSE open data, imported weekly; see `docs/elections.md`).
 - **Deputy page** with their data: years in office, spending, bills, and a card with how they voted
   (newest first, with a "load older votes" button). Anything not collected yet is marked "Em breve" or
   "Parcial" and shows no invented numbers. Votes are fetched by month (the API has no per-deputy endpoint):

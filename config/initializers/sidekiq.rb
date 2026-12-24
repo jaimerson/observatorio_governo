@@ -20,6 +20,14 @@ Rails.application.config.x.sidekiq_schedule = {
     "queue" => "default",
     "active_job" => true
   },
+  # Candidates and the assets they declared (TSE): new election files and updates to the general elections' ones.
+  # The first run, after the deploy that adds this (a data migration), imports everything back to 2006.
+  "fetch_election_files" => {
+    "cron" => "30 4 * * 0 America/Sao_Paulo",
+    "class" => "FetchElectionFilesJob",
+    "queue" => "default",
+    "active_job" => true
+  },
   "schedule_votings_backfill" => {
     "cron" => "5,35 * * * *",
     "class" => "ScheduleVotingsBackfillJob",
