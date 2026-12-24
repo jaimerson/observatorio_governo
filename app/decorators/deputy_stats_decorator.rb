@@ -1,4 +1,4 @@
-# Turns DeputyStats into the cards on the deputy page: a headline value, a caption and notes
+# Turns DeputyPageQuery::Stats into the cards on the deputy page: a headline value, a caption and notes
 # (figures still being collected are flagged as partial, never presented as complete). A card
 # with no value yet is shown as an "Em breve" placeholder.
 class DeputyStatsDecorator

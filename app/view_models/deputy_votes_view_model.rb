@@ -8,6 +8,9 @@ class DeputyVotesViewModel
   SUBJECT = "COALESCE((SELECT MIN(vp.proposition_id) FROM voting_propositions vp " \
             "WHERE vp.voting_id = votings.id), -votings.id)".freeze
 
+  # A vote as the page shows it. Built here for the "load more" pages and by DeputyPageQuery for the first one.
+  Line = Data.define(:choice, :voted_on, :description, :bill)
+
   attr_reader :deputy
 
   def initialize(deputy, params = {})
@@ -19,10 +22,10 @@ class DeputyVotesViewModel
 
   def next_page = (page + 1 if more?)
   def more? = rows.size > PER_PAGE
-  def votes = rows.first(PER_PAGE)
-
-  # Older votings may still be on their way: the history is collected month by month.
-  def history_complete? = VotingPlan.complete?
+  def votes = rows.first(PER_PAGE).map do |vote|
+    Line.new(choice: vote.choice, voted_on: vote.voting.voted_on, description: vote.voting.description,
+             bill: proposition_of(vote))
+  end
 
   # The bill a vote was about (the first, if several), or nil.
   def proposition_of(vote) = vote.voting.propositions.min_by(&:id)

@@ -17,11 +17,9 @@ class DeputiesController < ApplicationController
   end
 
   def show
-    deputy = Deputy.includes(:party, :state, :legislature, :birth_state, :led_party).find(params[:id])
-    @deputy = DeputyDecorator.new(deputy, view_context)
-    @votes = DeputyVotesViewModel.new(deputy)
-    @stats = DeputyStatsDecorator.new(DeputyStats.new(deputy), view_context)
-    @assets = DeputyAssetsViewModel.new(deputy)
+    @page = DeputyPageQuery.call(params[:id]) # everything the page shows, in one query
+    @deputy = DeputyDecorator.new(@page.deputy, view_context)
+    @stats = DeputyStatsDecorator.new(@page.stats, view_context)
   end
 
   private

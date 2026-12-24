@@ -1,4 +1,5 @@
-<%# One page of votes, then the button for the next one: a Turbo Frame the button's response replaces. %>
+<%# One page of votes, then the button for the next one: a Turbo Frame the button's response replaces.
+    Locals: votes (DeputyVotesViewModel::Line), next_page (nil on the last page), deputy. %>
 <% choice_class = ->(choice) {
   case choice
   when "Sim" then "bg-emerald-50 text-emerald-800 ring-emerald-200"
@@ -7,13 +8,12 @@
   end
 } %>
 <ol class="divide-y divide-slate-100">
-  <% vm.votes.each do |vote| %>
-    <% voting = vote.voting %>
-    <% bill = vm.proposition_of(vote) %>
+  <% votes.each do |vote| %>
+    <% bill = vote.bill %>
     <li class="flex flex-col gap-1 py-3 sm:flex-row sm:items-start sm:gap-4">
       <div class="flex shrink-0 items-center gap-3 sm:w-44">
         <span class="w-20 rounded-md px-2 py-0.5 text-center text-sm font-medium ring-1 ring-inset <%= choice_class.(vote.choice) %>"><%= vote.choice %></span>
-        <time class="text-sm text-slate-500" datetime="<%= voting.voted_on.iso8601 %>"><%= l(voting.voted_on, format: :short) %></time>
+        <time class="text-sm text-slate-500" datetime="<%= vote.voted_on.iso8601 %>"><%= l(vote.voted_on, format: :short) %></time>
       </div>
       <div class="min-w-0 text-sm text-slate-700">
         <% if bill %>
@@ -22,16 +22,16 @@
             <%= external_link(bill.camara_url, t("deputy_votes.on_camara"), class: "ml-2 font-normal text-emerald-700 hover:underline") %>
           </p>
           <% if bill.summary.present? %><p class="mt-0.5 line-clamp-2"><%= bill.summary %></p><% end %>
-        <% elsif voting.description.present? %>
-          <p class="line-clamp-2"><%= voting.description %></p>
+        <% elsif vote.description.present? %>
+          <p class="line-clamp-2"><%= vote.description %></p>
         <% end %>
       </div>
     </li>
   <% end %>
 </ol>
-<% if vm.more? %>
-  <%= turbo_frame_tag "votes_page_#{vm.next_page}", class: "mt-4 block" do %>
-    <%= link_to t("deputy_votes.more"), deputy_votes_path(vm.deputy, pagina: vm.next_page),
+<% if next_page %>
+  <%= turbo_frame_tag "votes_page_#{next_page}", class: "mt-4 block" do %>
+    <%= link_to t("deputy_votes.more"), deputy_votes_path(deputy, pagina: next_page),
                 class: "inline-flex rounded-lg bg-white px-4 py-2 text-sm font-medium text-slate-700 ring-1 ring-inset ring-slate-300 hover:bg-slate-50" %>
   <% end %>
 <% end %>
