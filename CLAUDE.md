@@ -107,7 +107,7 @@ group messages that differ only in numbers or ids, and never put personal data i
 ## Conventions
 
 - Code, tables and columns are in **English**; map from the API's Portuguese keys
-  in one place (e.g. `PartyImporter.attributes_from_api`). Name the column holding an id that comes from the API `external_id` (never `camara_id` or similar), and don't assume API fields mean what their names suggest (a party's `sigla` is stored as `identifier`; `AVANTE` is not an acronym).
+  in one place (e.g. `PartyImporter.attributes_from_api`). Name the column holding an id that comes from the API `external_id` (never `camara_id` or similar), and don't assume API fields mean what their names suggest (a party's `sigla` is stored as `identifier`; `AVANTE` is not an acronym). This holds for every source, not only the Câmara's: a party's abbreviation (the TSE's `SG_PARTIDO`) is `party_identifier` in our columns, never `acronym`.
 - Each endpoint gets: a `Camara::Client` method, a model, a `Fetch…Job`, and a
   rake task under `fetch:` (`lib/tasks/fetch.rake`) that runs the fetch **synchronously**
   (rake is not a web request) by wrapping client calls in `Camara::Patiently`, which
