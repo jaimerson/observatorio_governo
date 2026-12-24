@@ -11,8 +11,9 @@ pt-BR:
       propositions: Proposições
     footer:
       github: Código-fonte no GitHub
-      source_html: Dados abertos da %{link}.
+      source_html: Dados abertos da %{link} e do %{tse_link}.
       source_link: Câmara dos Deputados
+      tse_link: Tribunal Superior Eleitoral (TSE)
       disclaimer: Projeto independente, sem vínculo com o governo.
 
   activerecord:
