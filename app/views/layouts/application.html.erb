@@ -24,7 +24,7 @@
     <header class="relative z-40 border-b border-slate-200 bg-white">
       <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
         <%= link_to root_path, class: "flex items-center gap-2 font-semibold tracking-tight text-slate-900" do %>
-          <span class="inline-block size-3 rounded-full bg-emerald-600" aria-hidden="true"></span>
+          <img src="/icon.svg" alt="" width="24" height="24" class="size-6 rounded-md">
           <%= t("app.name") %>
         <% end %>
         <div class="flex items-center gap-5">
@@ -44,9 +44,10 @@
           <%= link_to t("app.footer.privacy"), privacy_path, class: "underline hover:text-slate-700" %>
           <%= link_to t("app.footer.cookies"), cookies_policy_path, class: "underline hover:text-slate-700" %>
           <%= link_to t("app.footer.cookie_preferences"), cookies_policy_path(anchor: "preferencias"), class: "underline hover:text-slate-700" %>
+          <%= link_to t("app.footer.github"), "https://github.com/jaimerson/observatorio_governo", class: "underline hover:text-slate-700", rel: "noopener" %>
         </nav>
         <p>
-          <%= t("app.footer.source_html", link: link_to(t("app.footer.source_link"), "https://dadosabertos.camara.leg.br", class: "underline hover:text-slate-700", rel: "noopener")) %>
+          <%= t("app.footer.source_html", link: link_to(t("app.footer.source_link"), "https://dadosabertos.camara.leg.br", class: "underline hover:text-slate-700", rel: "noopener"), tse_link: link_to(t("app.footer.tse_link"), "https://dadosabertos.tse.jus.br/", class: "underline hover:text-slate-700", rel: "noopener")) %>
           <%= t("app.footer.disclaimer") %>
         </p>
       </div>

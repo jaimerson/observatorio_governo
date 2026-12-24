@@ -40,7 +40,7 @@ RSpec.describe "Security headers, SEO tags and accessibility", type: :request do
 
       expect(body).to include('<link rel="canonical" href="http://www.example.com/">')
       expect(body).to include('hreflang="pt-BR" href="http://www.example.com/"', 'hreflang="en" href="http://www.example.com/?locale=en"', 'hreflang="x-default" href="http://www.example.com/"')
-      expect(body).to include('property="og:title"', 'property="og:image" content="http://www.example.com/icon.png"', 'name="twitter:card"')
+      expect(body).to include('property="og:title"', 'property="og:image" content="http://www.example.com/og-image.png"', 'name="twitter:card"')
       expect(body.scan('name="description"').size).to eq(1)
     end
 

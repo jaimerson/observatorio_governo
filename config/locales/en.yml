@@ -10,8 +10,10 @@ en:
     nav:
       propositions: Bills
     footer:
-      source_html: Open data from the %{link}.
+      github: Source code on GitHub
+      source_html: Open data from the %{link} and the %{tse_link}.
       source_link: Chamber of Deputies
+      tse_link: Superior Electoral Court (TSE)
       disclaimer: Independent project, not affiliated with the government.
 
   activerecord:
