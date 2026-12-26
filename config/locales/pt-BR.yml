@@ -210,7 +210,7 @@ pt-BR:
       bar: "Sim: %{yes}, não: %{no}, outros: %{other}, ausentes: %{absent}"
       by_party: Votos por partido
       party: Partido
-      no_party: Sem partido
+      no_party: Partido não identificado
       ratio: Proporção de votos
       partial: "Mostrando %{shown} dos %{of} votos: só os deputados que temos neste site."
       partial_unknown: "Mostrando %{shown} votos: só os deputados que temos neste site."

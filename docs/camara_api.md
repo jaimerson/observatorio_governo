@@ -52,3 +52,7 @@ retried with backoff (6 attempts), then the job's `give_up` runs.
   to know when someone served: that is `legislature_memberships`.
 - The deputies' CPF is published and stored, but never rendered, indexed or logged. Spending lines keep the
   supplier's name and CNPJ/CPF (`cnpjCpfFornecedor`, digits only); the number is never rendered, indexed or logged.
+- `/deputados/{id}/historico` also gives the **party over time** (`siglaPartido`, `uriPartido` on every entry), kept
+  in `party_memberships`. Every past legislature has a "Partido no início da legislatura" entry dated at the start of
+  the current one, so entries dated outside their own legislature are ignored. Old mandates are often missing, and
+  renamed parties keep the old abbreviation. What isn't covered stays unattributed. Votes carry their own party.

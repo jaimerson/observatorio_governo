@@ -21,6 +21,7 @@ class Deputy < ApplicationRecord
   has_one :led_party, class_name: "Party", foreign_key: :leader_id, inverse_of: :leader, dependent: :nullify
 
   has_many :office_periods, dependent: :destroy
+  has_many :party_memberships, dependent: :delete_all
   has_many :legislature_memberships, dependent: :delete_all
   has_many :candidacies, dependent: :nullify
   has_many :expense_months, dependent: :destroy
