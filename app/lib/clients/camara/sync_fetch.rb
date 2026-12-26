@@ -70,7 +70,7 @@ module Camara
     # database, so it resumes where it stopped): office periods, bills, the status of this month's
     # bills, this month's spending.
     def fetch_current_stats
-      each_with_progress("current month stats", Deputy.in_stats_pass.order(:id)) do |deputy|
+      each_with_progress("current month stats", StatsChain.pass.order(:id)) do |deputy|
         while (step = StatsChain.next_step(deputy))
           run_stats_step(step, deputy)
         end

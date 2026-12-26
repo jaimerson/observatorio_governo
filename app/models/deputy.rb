@@ -28,9 +28,16 @@ class Deputy < ApplicationRecord
   has_many :proposition_authorships, dependent: :destroy
   has_many :propositions, through: :proposition_authorships
 
-  # The API's "situacao" of a deputy who holds a seat now. Anything else ("Licença", "Suplência", "Fim de
-  # Mandato"...) means they don't: every list of current deputies starts from `in_office`.
+  # The API's "situacao" of a deputy who holds a seat now.
   IN_OFFICE = "Exercício".freeze
+  # Away for a while, keeping the mandate.
+  TEMPORARY_LEAVE = [ "Licença", "Afastado", "Suspenso" ].freeze
+  # The API's other values (GET /referencias/deputados/codSituacao), as keys of the tag shown next to a name.
+  # A value we don't know gets no tag.
+  STATUS_TAGS = {
+    "Licença" => :on_leave, "Afastado" => :away, "Suspenso" => :suspended, "Suplência" => :substitute,
+    "Convocado" => :called_up, "Fim de Mandato" => :term_ended, "Vacância" => :vacated
+  }.freeze
   # The list of deputies in office is read daily; one not seen on it for this long has left it.
   LISTED_WITHIN = 12.hours
 
@@ -40,6 +47,12 @@ class Deputy < ApplicationRecord
   scope :alphabetical, -> { order(:name) }
   scope :search_import, -> { includes(:party, :state) }
   scope :in_office, -> { where(situation: IN_OFFICE) }
+  # In office, or on temporary leave from the current legislature (the API keeps some who left long ago as on
+  # leave): the deputies whose figures can still change, so who recurring jobs cover.
+  scope :active, lambda {
+    in_office.or(where(situation: TEMPORARY_LEAVE, legislature_id: Legislature.current&.id || -1))
+  }
+  scope :with_open_office_period, -> { where(id: OfficePeriod.where(ended_on: nil).select(:deputy_id)) }
   scope :with_photo, -> { where.not(photo_url: [ nil, "" ]) }
 
   # Photo URLs of `count` random deputies that have one (the home page backdrop).
@@ -67,9 +80,10 @@ class Deputy < ApplicationRecord
       .or(in_office.where(listed_at: ...LISTED_WITHIN.ago))
   end
 
-  # Who the daily statistics pass covers: deputies in office, and anyone whose time in office is still open in
-  # our records (they just left, and their history must be read again to close it).
-  def self.in_stats_pass = in_office.or(where(id: OfficePeriod.where(ended_on: nil).select(:deputy_id)))
+  # An ORDER BY term: deputies in office before everyone else.
+  def self.in_office_first
+    Arel.sql(sanitize_sql_array([ "(deputies.situation IS NOT DISTINCT FROM ?) DESC", IN_OFFICE ]))
+  end
 
   # --- Presentation / search ------------------------------------------------
 
@@ -82,8 +96,7 @@ class Deputy < ApplicationRecord
   # Known to have left (a deputy whose details have not arrived yet is neither).
   def former? = situation.present? && !in_office?
 
-  # Only deputies in office are searchable.
-  def should_index? = in_office?
+  def status_tag = STATUS_TAGS[situation]
 
   def search_data
     {
@@ -95,6 +108,7 @@ class Deputy < ApplicationRecord
       state_abbreviation: state&.abbreviation,
       state_name: state&.name,
       kind: kind,
+      in_office: in_office?, # ranks first
       party_id: party_id,
       state_id: state_id,
       search_text: [ name, electoral_name, party&.identifier, state&.abbreviation, state&.name ].compact.uniq.join(" ")

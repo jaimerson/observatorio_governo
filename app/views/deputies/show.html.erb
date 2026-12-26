@@ -31,12 +31,9 @@
             <%= t(".leader_of", party: @deputy.led_party.identifier) %>
           </span>
         <% end %>
-        <% if @deputy.former? %>
-          <span class="rounded-md bg-amber-50 px-2 py-1 font-medium text-amber-900 ring-1 ring-inset ring-amber-200">
-            <%= t(".former") %>
-          </span>
-        <% end %>
-        <% if @deputy.situation.present? %>
+        <% if @deputy.status_tag %>
+          <%= render "deputies/status_tag", deputy: @deputy %>
+        <% elsif @deputy.situation.present? %>
           <span class="text-slate-500"><%= @deputy.situation %></span>
         <% end %>
       </div>

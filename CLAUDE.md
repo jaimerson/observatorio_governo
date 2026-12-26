@@ -113,9 +113,10 @@ group messages that differ only in numbers or ids, and never put personal data i
   (rake is not a web request) by wrapping client calls in `Camara::Patiently`, which
   sleeps through throttling. Add recurring fetches to the cron list in
   `config/initializers/sidekiq.rb` (sidekiq-cron).
-- The `deputies` table also holds people who have left office. Any list, count or index of current deputies starts
-  from `Deputy.in_office` (add the list to `spec/requests/former_deputies_spec.rb`); a former deputy's own page,
-  votes and bills stay public.
+- The `deputies` table also holds people who are not in office. Search, lists and the sitemap cover everyone, and
+  wherever a name is listed it carries `deputies/status_tag`; deputies in office rank first. What shows who holds
+  seats now (photo cloud, benches) starts from `Deputy.in_office`; recurring jobs cover `Deputy.active` (in office
+  or on temporary leave). See `spec/requests/former_deputies_spec.rb`.
 - UI: server-rendered ERB with Tailwind CSS (utility classes in views, no custom CSS
   unless unavoidable); small Stimulus controllers for interactivity; keep it accessible
   (labels, ARIA for the autocomplete combobox, keyboard support).
