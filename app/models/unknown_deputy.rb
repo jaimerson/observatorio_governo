@@ -4,11 +4,18 @@
 class UnknownDeputy < ApplicationRecord
   RETRY_LOST_AFTER = 1.day # asked for and never heard of again: the job was lost
   RETRY_FAILED_AFTER = 7.days
-  SPACING = 0.2 # seconds between the fetches queued together
+  MAX_FAILURES = 3
+
+  # Still worth asking for, and not being asked for now.
+  scope :due, lambda {
+    where(resolved_at: nil, failures: ...MAX_FAILURES)
+      .where("requested_at IS NULL OR requested_at < ?", RETRY_LOST_AFTER.ago)
+      .where("failed_at IS NULL OR failed_at < ?", RETRY_FAILED_AFTER.ago)
+  }
 
   class << self
-    # Records ids we don't have, with what mentioned them, and (with `fetch`) queues the ones not already asked for.
-    def note(external_ids, legislature_id: nil, proposition_id: nil, fetch: true)
+    # Records ids we don't have, with what mentioned them. ScheduleCatchUpJob fetches them, a batch at a time.
+    def note(external_ids, legislature_id: nil, proposition_id: nil)
       ids = external_ids.compact.uniq.sort
       return if ids.empty?
 
@@ -16,7 +23,16 @@ class UnknownDeputy < ApplicationRecord
       remember_legislature(ids, legislature_id) if legislature_id
       remember_proposition(ids, proposition_id) if proposition_id
       Deputy.where(external_id: ids).find_each { |deputy| resolve(deputy) } # created while we were reading
-      queue(claim(ids)) if fetch
+    end
+
+    # Takes up to `limit` ids to fetch now, the never asked for first, the highest (most recent) ids first.
+    def claim(limit)
+      transaction do
+        ids = due.order(Arel.sql("requested_at ASC NULLS FIRST, external_id DESC")).limit(limit)
+                 .lock("FOR UPDATE SKIP LOCKED").pluck(:external_id)
+        where(external_id: ids).update_all(requested_at: Time.current, failed_at: nil)
+        ids
+      end
     end
 
     # The deputy exists now: link what was waiting for them.
@@ -40,21 +56,6 @@ class UnknownDeputy < ApplicationRecord
     def remember_proposition(ids, value)
       where(external_id: ids).where.not("? = ANY(proposition_ids)", value)
                              .update_all([ "proposition_ids = array_append(proposition_ids, ?)", value ])
-    end
-
-    def claim(ids)
-      due = where(external_id: ids, resolved_at: nil)
-            .where("requested_at IS NULL OR requested_at < ?", RETRY_LOST_AFTER.ago)
-            .where("failed_at IS NULL OR failed_at < ?", RETRY_FAILED_AFTER.ago)
-      transaction do
-        claimed = due.order(:external_id).lock.pluck(:external_id)
-        where(external_id: claimed).update_all(requested_at: Time.current, failed_at: nil)
-        claimed
-      end
-    end
-
-    def queue(ids)
-      ids.each_with_index { |id, i| FetchUnknownDeputyJob.set(wait: (i * SPACING).seconds).perform_later(id) }
     end
   end
 end

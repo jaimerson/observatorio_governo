@@ -81,8 +81,9 @@ module Camara
     # The next batch of history (see StatsChain::BATCH_MONTHS) of the next `limit` deputies that
     # still need it, what FetchDeputyBackfillJob does a deputy at a time.
     def fetch_stats_history(limit: 5)
-      scope = Deputy.in_office.where(backfill_completed_at: nil)
-                    .order(Arel.sql("backfill_requested_at ASC NULLS FIRST"), :id).limit(limit)
+      pending = Deputy.where(backfill_completed_at: nil)
+                      .order(Arel.sql("backfill_requested_at ASC NULLS FIRST"), :id)
+      scope = [ pending.in_office, pending.not_in_office ].flat_map { |group| group.limit(limit).to_a }.first(limit)
       each_with_progress("history batch", scope) do |deputy|
         deputy.update_columns(backfill_requested_at: Time.current)
         scope_of_batch = StatsChain::Scope.new(:history, :auto)
@@ -117,7 +118,7 @@ module Camara
     # The deputies noted as missing (see UnknownDeputy) that are not fetched yet, up to `limit`; then the votings
     # that were waiting for them. What FetchUnknownDeputyJob and RefetchVotesJob do.
     def fetch_unknown_deputies(limit: 20)
-      each_with_progress("unknown deputies", UnknownDeputy.where(resolved_at: nil).order(:id).limit(limit)) do |record|
+      each_with_progress("unknown deputies", UnknownDeputy.due.order(external_id: :desc).limit(limit)) do |record|
         deputy = DeputyImporter.detail(patiently { @client.deputy(record.external_id) })
         UnknownDeputy.resolve(deputy)
         OfficePeriodImporter.history(deputy, patiently { @client.deputy_history(record.external_id) })

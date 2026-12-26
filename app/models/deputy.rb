@@ -40,6 +40,7 @@ class Deputy < ApplicationRecord
   scope :alphabetical, -> { order(:name) }
   scope :search_import, -> { includes(:party, :state) }
   scope :in_office, -> { where(situation: IN_OFFICE) }
+  scope :not_in_office, -> { where(situation: nil).or(where.not(situation: IN_OFFICE)) }
   scope :with_photo, -> { where.not(photo_url: [ nil, "" ]) }
 
   # Photo URLs of `count` random deputies that have one (the home page backdrop).
@@ -90,8 +91,9 @@ class Deputy < ApplicationRecord
 
   def in_office? = situation == IN_OFFICE
 
-  # Known to have left (a deputy whose details have not arrived yet is neither).
-  def former? = situation.present? && !in_office?
+  # Known not to be in office. Some long gone have no "situacao" at all; a deputy whose details have not arrived
+  # yet is neither.
+  def former? = !in_office? && (situation.present? || details_fetched_at.present?)
 
   # Only deputies in office are searchable.
   def should_index? = in_office?

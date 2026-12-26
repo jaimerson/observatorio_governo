@@ -1,16 +1,12 @@
 # Turns GET /deputados?idLegislatura=N into LegislatureMemberships. The list holds every deputy of that
-# legislature; for the ones we don't have the membership is remembered until they are fetched (UnknownDeputy).
+# legislature; the ones we don't have are noted, to be fetched, with their memberships (UnknownDeputy).
 class MembershipImporter
-  # Whether being listed as a member is reason enough to fetch a deputy we don't have (voters and authors always
-  # are). How far back to go is still to be decided.
-  def self.fetch_unknown?(_legislature) = false
-
   # One page. Idempotent. A deputy whose membership is new may have months of spending we did not
   # know about, so his history is reopened. Returns the number of our deputies on the page.
   def self.page(legislature, body)
     ids = body.fetch("dados").pluck("id")
     known = Deputy.where(external_id: ids).pluck(:external_id, :id).to_h
-    UnknownDeputy.note(ids - known.keys, legislature_id: legislature.id, fetch: fetch_unknown?(legislature))
+    UnknownDeputy.note(ids - known.keys, legislature_id: legislature.id)
     deputies = known.values
     return 0 if deputies.empty?
 

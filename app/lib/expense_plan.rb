@@ -63,9 +63,11 @@ class ExpensePlan
   def pending(deputy, window, floor = nil)
     wanted = months(window, floor).map { |month| [ month.year, month.month ] }
     in_office = self.class.months_for(deputy, today: @today) & wanted
-    rows = deputy.expense_months.pluck(:year, :month, :fetched_at, :failed_at)
-    fetched = rows.to_h { |year, month, at, _| [ [ year, month ], at ] }
+    rows = deputy.expense_months.pluck(:year, :month, :fetched_at, :failed_at, :failures)
+    given_up = deputy.in_office? ? [] : rows.select { |*, failed_at, failures| failed_at && failures >= ExpenseMonth::GIVE_UP_AFTER }
+    fetched = rows.to_h { |year, month, at| [ [ year, month ], at ] }
     failed = rows.to_h { |year, month, _, at| [ [ year, month ], at ] }
+    in_office -= given_up.map { |year, month| [ year, month ] }
 
     in_office.sort.reverse.reject do |key|
       fresh?(Date.new(*key, 1), fetched[key]) || (failed[key] && failed[key] > RETRY_FAILED_AFTER.ago)

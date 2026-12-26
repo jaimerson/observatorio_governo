@@ -1,5 +1,8 @@
 # One deputy's quota spending in one month (see ExpenseImporter). Amounts are in cents of Real.
 class ExpenseMonth < ApplicationRecord
+  # A month that failed this often is not asked for again for a former deputy (nor holds up their turn).
+  GIVE_UP_AFTER = 3
+
   belongs_to :deputy
   has_many :expenses, dependent: :delete_all
 

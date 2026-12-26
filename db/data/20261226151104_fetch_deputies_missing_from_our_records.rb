@@ -1,18 +1,21 @@
-# Data migration (db/data, run after the rollout by `rake data:migrate`): goes once over what was imported while we
-# only kept the current deputies, so the voters, authors and members we skipped are noticed (and then fetched).
-# Also owes a final refresh to whoever already left with their time in office still open; the rest it queues.
+# Data migration (db/data, run after the rollout by `rake data:migrate`): goes over what was imported while we only
+# kept the current deputies. It reads every legislature's members again (one job each), which notes everyone we don't
+# have; the rest is worked through in batches by ScheduleCatchUpJob.
 class FetchDeputiesMissingFromOurRecords < DataMigration
-  SPACING = 0.2 # seconds, under the throttle's rate
+  SPACING = 2 # seconds
 
   def up
+    # Whoever already left with their time in office still open is owed a final refresh.
     Deputy.where.not(situation: [ nil, Deputy::IN_OFFICE ])
           .where(id: OfficePeriod.where(ended_on: nil).select(:deputy_id))
           .update_all(left_at: Time.current)
+    # Votings that have every vote miss nobody: only the others need reading again.
+    Voting.voters_unrecorded
+          .where("votes_total <= (SELECT COUNT(*) FROM votes WHERE votes.voting_id = votings.id)")
+          .update_all(votes_missing: [])
 
-    jobs = Voting.incomplete.pluck(:external_id).map { |id| [ FetchVotingVotesJob, id ] }
-    jobs += Proposition.voted.where(authors_fetched_at: nil).pluck(:external_id)
-                       .map { |id| [ FetchPropositionAuthorsJob, id ] }
-    jobs += Legislature.latest_first.pluck(:external_id).map { |id| [ FetchLegislatureMembersJob, id ] }
-    jobs.each_with_index { |(job, id), i| job.set(wait: (i * SPACING).seconds).perform_later(id) }
+    Legislature.latest_first.pluck(:external_id).each_with_index do |id, i|
+      FetchLegislatureMembersJob.set(wait: (i * SPACING).seconds).perform_later(id)
+    end
   end
 end

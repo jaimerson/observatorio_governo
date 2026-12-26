@@ -15,7 +15,8 @@ class FetchUnknownDeputyJob < ApplicationJob
   end
 
   def give_up
-    UnknownDeputy.where(external_id: arguments.first).update_all(failed_at: Time.current)
+    UnknownDeputy.where(external_id: arguments.first)
+                 .update_all([ "failed_at = ?, failures = failures + 1", Time.current ])
     IssueReporter.warn("unknown deputy gave up #{arguments.first}", fingerprint: "unknown-deputy-gave-up")
   end
 end

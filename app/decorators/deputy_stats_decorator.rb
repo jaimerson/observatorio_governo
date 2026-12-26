@@ -35,6 +35,7 @@ class DeputyStatsDecorator
 
   def spending
     spending = stats.spending
+    return former_spending(spending) if spending && spending.months_expected.zero? && spending.all_done.positive?
     return Card.new(:spending, nil, nil, [], false, nil) unless spending && spending.months_done.positive?
 
     notes = []
@@ -46,6 +47,16 @@ class DeputyStatsDecorator
     end
     Card.new(:spending, money(spending.legislature_cents), t("spending.caption", number: legislature_number), notes,
              !spending.complete?, view.deputy_expenses_path(stats.deputy))
+  end
+
+  # Someone who did not sit in this legislature: what was spent since the data starts.
+  def former_spending(spending)
+    notes = []
+    unless spending.total_complete?
+      notes << t("partial_months", done: spending.all_done, expected: spending.all_expected)
+    end
+    Card.new(:spending, money(spending.total_cents), t("spending.since", year: ExpensePlan::EARLIEST_YEAR), notes,
+             !spending.total_complete?, view.deputy_expenses_path(stats.deputy))
   end
 
   def proposed

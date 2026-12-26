@@ -116,7 +116,8 @@ group messages that differ only in numbers or ids, and never put personal data i
 - The `deputies` table also holds people who have left office. Any list, count or index of current deputies starts
   from `Deputy.in_office` (add the list to `spec/requests/former_deputies_spec.rb`); a former deputy's own page,
   votes and bills stay public. **Recurring refreshes are for deputies in office only**; someone who leaves gets one
-  final refresh (`Deputy#final_refresh_due?`, `StatsChain.final_step`).
+  final refresh (`Deputy#final_refresh_due?`, `StatsChain.final_step`). Former deputies (thousands: every
+  legislature) are collected once, a batch per run (`ScheduleCatchUpJob`, `ScheduleStatsBackfillJob`).
 - UI: server-rendered ERB with Tailwind CSS (utility classes in views, no custom CSS
   unless unavoidable); small Stimulus controllers for interactivity; keep it accessible
   (labels, ARIA for the autocomplete combobox, keyboard support).

@@ -22,14 +22,63 @@ RSpec.describe "Recurring refreshes" do
     expect(Deputy.needing_details).to contain_exactly(stale, never)
   end
 
-  it "walks the history of deputies in office only" do
-    current = create(:deputy)
-    former = create(:deputy, :former)
+  describe "the history backfill" do
+    def queued = enqueued_jobs.map { |job| job["arguments"].first }
 
-    expect { ScheduleStatsBackfillJob.perform_now }.to have_enqueued_job(FetchDeputyBackfillJob)
-      .with(current.external_id).once
-    expect(former.reload.backfill_requested_at).to be_nil
-    expect(enqueued_jobs.size).to eq(1)
+    it "takes deputies in office first, and former ones only when none of those is left" do
+      current = create(:deputy)
+      former = create(:deputy, :former)
+
+      ScheduleStatsBackfillJob.perform_now
+      expect(queued).to eq([ current.external_id ])
+
+      clear_enqueued_jobs
+      current.update!(backfill_completed_at: Time.current)
+      ScheduleStatsBackfillJob.perform_now
+      expect(queued).to eq([ former.external_id ])
+    end
+
+    it "does not let a month that keeps failing hold the former deputies back" do
+      current = create(:deputy)
+      former = create(:deputy, :former)
+      create(:expense_month, deputy: current, fetched_at: nil, failed_at: Time.current,
+                             failures: ExpenseMonth::GIVE_UP_AFTER)
+      current.update!(backfill_requested_at: Time.current)
+
+      ScheduleStatsBackfillJob.perform_now
+
+      expect(queued).to eq([ former.external_id ])
+    end
+
+    def collected(deputy_attributes)
+      create(:deputy, :former, history_fetched_at: Time.current, propositions_fetched_at: Time.current,
+                               **deputy_attributes)
+    end
+
+    it "marks a former deputy done once nothing is left, giving up on a month that keeps failing" do
+      former = collected({})
+      create(:office_period, deputy: former, started_on: Date.new(2026, 3, 1), ended_on: Date.new(2026, 3, 31))
+      month = create(:expense_month, deputy: former, year: 2026, month: 3, fetched_at: nil,
+                                     failed_at: 1.day.ago, failures: 1)
+
+      StatsChain.finish(former, :history)
+      expect(former.reload.backfill_completed_at).to be_nil
+
+      month.update!(failures: ExpenseMonth::GIVE_UP_AFTER)
+      expect(StatsChain.next_step(former, scope: StatsChain::Scope.new(:history, :auto))).to be_nil
+      StatsChain.finish(former, :history)
+      expect(former.reload.backfill_completed_at).to be_present
+    end
+
+    it "leaves a former deputy whose batches keep breaking off as done, after several" do
+      former = collected(backfill_failures: StatsChain::MAX_BACKFILL_FAILURES - 2, history_fetched_at: nil)
+      scope = StatsChain::Scope.new(:history, :auto)
+
+      StatsChain.skip(former, scope: scope)
+      expect(former.reload.backfill_completed_at).to be_nil
+      StatsChain.skip(former, scope: scope)
+      expect(former.reload.backfill_completed_at).to be_present
+    end
   end
 
   it "passes over former deputies, except those owed a final refresh" do

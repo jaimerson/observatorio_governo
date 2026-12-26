@@ -21,26 +21,53 @@ RSpec.describe "Fetching the deputies we don't have" do
                                        "siglaPartido" => party_identifier, "idLegislatura" => 56 } } }
   end
 
-  it "asks for each missing voter once, however many votings list them" do
+  def queued(job) = enqueued_jobs.select { |j| j["job_class"] == job }.map { |j| j["arguments"].first }
+
+  it "notes each missing voter once, however many votings list them, and queues nothing yet" do
     other = create(:voting, external_id: "2-1")
 
-    VotingImporter.votes(voting, votes(7, 8))
-    VotingImporter.votes(other, votes(7))
+    expect do
+      VotingImporter.votes(voting, votes(7, 8))
+      VotingImporter.votes(other, votes(7))
+    end.not_to have_enqueued_job
 
-    expect(enqueued_jobs.select { |job| job["job_class"] == "FetchUnknownDeputyJob" }.map { |job| job["arguments"] })
-      .to eq([ [ 7 ], [ 8 ] ])
+    expect(UnknownDeputy.pluck(:external_id)).to contain_exactly(7, 8)
     expect(voting.reload.votes_missing).to eq([ 7, 8 ])
   end
 
-  it "asks again when a fetch was lost, but not soon after it failed" do
-    UnknownDeputy.note([ 7, 8 ])
-    UnknownDeputy.where(external_id: 7).update_all(requested_at: 2.days.ago)
-    UnknownDeputy.where(external_id: 8).update_all(requested_at: 2.days.ago, failed_at: 2.days.ago)
+  it "fetches them a batch per run, each one once" do
+    UnknownDeputy.note((1..60).to_a)
+
+    ScheduleCatchUpJob.perform_now
+    expect(queued("FetchUnknownDeputyJob")).to eq(60.downto(11).to_a)
     clear_enqueued_jobs
+    ScheduleCatchUpJob.perform_now
+    expect(queued("FetchUnknownDeputyJob")).to eq(10.downto(1).to_a)
+  end
 
-    UnknownDeputy.note([ 7, 8 ])
+  it "asks again when a fetch was lost or long ago failed, and not for ever" do
+    UnknownDeputy.note([ 7, 8, 9 ])
+    UnknownDeputy.update_all(requested_at: 2.days.ago)
+    UnknownDeputy.where(external_id: 8).update_all(failed_at: 2.days.ago, failures: 1)
+    UnknownDeputy.where(external_id: 9).update_all(failed_at: 8.days.ago, failures: UnknownDeputy::MAX_FAILURES)
 
-    expect(enqueued_jobs.map { |job| job["arguments"] }).to eq([ [ 7 ] ])
+    expect(UnknownDeputy.claim(10)).to eq([ 7 ])
+  end
+
+  it "reads again, in batches, what was imported before we noted who was missing" do
+    old = create(:voting, external_id: "3-1", votes_fetched_at: Time.current, votes_total: 2)
+    bill = create(:proposition)
+    VotingProposition.create!(voting: old, proposition: bill)
+
+    ScheduleCatchUpJob.perform_now
+    expect(queued("FetchVotingVotesJob")).to eq([ "3-1" ])
+    expect(queued("FetchPropositionAuthorsJob")).to eq([ bill.external_id ])
+
+    clear_enqueued_jobs
+    VotingImporter.votes(old, votes(7, 8))
+    ScheduleCatchUpJob.perform_now
+    expect(queued("FetchVotingVotesJob")).to be_empty
+    expect(queued("FetchPropositionAuthorsJob")).to be_empty # asked for today already
   end
 
   it "creates the deputy with party, state and legislature, then reads their history" do
@@ -64,7 +91,7 @@ RSpec.describe "Fetching the deputies we don't have" do
 
   it "links the legislatures and bills that mentioned them" do
     bill = create(:proposition)
-    UnknownDeputy.note([ 7 ], legislature_id: legislature.id, fetch: false)
+    UnknownDeputy.note([ 7 ], legislature_id: legislature.id)
     UnknownDeputy.note([ 7 ], proposition_id: bill.id)
     allow(client).to receive(:deputy).and_return(detail(7))
 
@@ -117,16 +144,15 @@ RSpec.describe "Fetching the deputies we don't have" do
       "dados" => [ { "uri" => "#{base}/deputados/1" }, { "uri" => "#{base}/deputados/7" }, { "uri" => "#{base}/orgaos/4" } ]
     )
 
-    expect { FetchPropositionAuthorsJob.perform_now(bill.external_id) }
-      .to have_enqueued_job(FetchUnknownDeputyJob).with(7).once
+    FetchPropositionAuthorsJob.perform_now(bill.external_id)
 
     expect(bill.deputies).to eq([ known ])
     expect(bill.reload.authors_fetched_at).to be_present
     expect(UnknownDeputy.find_by!(external_id: 7).proposition_ids).to eq([ bill.id ])
   end
 
-  it "notes, without yet fetching them, the members of a legislature we don't have" do
-    expect { MembershipImporter.page(legislature, "dados" => [ { "id" => 7 } ]) }.not_to have_enqueued_job
+  it "notes the members of a legislature we don't have" do
+    MembershipImporter.page(legislature, "dados" => [ { "id" => 7 } ])
 
     expect(UnknownDeputy.find_by!(external_id: 7).legislature_ids).to eq([ legislature.id ])
   end
@@ -139,14 +165,18 @@ RSpec.describe "Fetching the deputies we don't have" do
     expect(VotingPlan.floor).to eq(Date.new(2023, 2, 1))
   end
 
-  it "runs the data migration by queueing only" do
+  it "runs the data migration queueing only the member lists" do
     require Rails.root.glob("db/data/*_fetch_deputies_missing_from_our_records.rb").first.to_s
-    voting.update!(votes_total: 2)
+    voting.update!(votes_total: 2, votes_fetched_at: Time.current)
+    complete = create(:voting, external_id: "4-1", votes_total: 0, votes_fetched_at: Time.current)
     gone = create(:office_period, deputy: create(:deputy, :former)).deputy
 
     expect { FetchDeputiesMissingFromOurRecords.new.up }
-      .to have_enqueued_job(FetchVotingVotesJob).with("1-1")
-      .and have_enqueued_job(FetchLegislatureMembersJob).with(56)
+      .to have_enqueued_job(FetchLegislatureMembersJob).with(56)
+
+    expect(enqueued_jobs.size).to eq(Legislature.count)
+    expect(Voting.voters_unrecorded).to contain_exactly(voting)
+    expect(complete.reload.votes_missing).to eq([])
     expect(Deputy.where.not(left_at: nil)).to eq([ gone ])
   end
 end

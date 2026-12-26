@@ -40,6 +40,9 @@ module StatsChain
   # How many months of spending (and the bills presented in them) one history batch covers.
   BATCH_MONTHS = ENV.fetch("STATS_BATCH_MONTHS", 3).to_i
 
+  # A former deputy's history is collected once: after this many batches in a row broke off, it is left as it is.
+  MAX_BACKFILL_FAILURES = 5
+
   module_function
 
   # Begins the pass over everyone at the first deputy.
@@ -53,8 +56,16 @@ module StatsChain
 
   # A step failed for good (retries used up): give up on this deputy and carry on.
   def skip(deputy, scope: Scope.new(:current, nil), today: Date.current)
-    scope.window == :current ? run(following(deputy), scope: scope,
-                                                      today: today) : finish(deputy, scope.window, today: today)
+    return run(following(deputy), scope: scope, today: today) if scope.window == :current
+
+    deputy.increment!(:backfill_failures)
+    return finish(deputy, scope.window, today: today) if deputy.in_office?
+    return finish(deputy, scope.window, today: today) if deputy.backfill_failures < MAX_BACKFILL_FAILURES
+
+    IssueReporter.warn("former deputy backfill left incomplete deputy=#{deputy.external_id}",
+                       fingerprint: "former-backfill-gave-up")
+    deputy.update_columns(backfill_completed_at: Time.current)
+    nil
   end
 
   # What to fetch next for this deputy in this scope, or nil when it is complete. A :history
@@ -138,15 +149,21 @@ module StatsChain
 
   # Is there anything older that has not been fetched (or had to be given up on for now)?
   def more_history?(deputy, today: Date.current)
-    next_step(deputy, scope: Scope.new(:history, :none), today: today).present? ||
-      deputy.expense_months.where.not(failed_at: nil).exists?
+    return true if next_step(deputy, scope: Scope.new(:history, :none), today: today).present?
+
+    failed = deputy.expense_months.where.not(failed_at: nil)
+    failed = failed.where(failures: ...ExpenseMonth::GIVE_UP_AFTER) unless deputy.in_office?
+    failed.exists?
   end
 
   def run(deputy, scope:, today:)
     while deputy
       step = next_step(deputy, scope: scope, today: today)
       return enqueue(step, deputy, resolve(deputy, scope, today: today)) if step
-      return finish(deputy, scope.window, today: today) if scope.window == :history
+      if scope.window == :history
+        deputy.update_columns(backfill_failures: 0) # this batch ran to its end
+        return finish(deputy, scope.window, today: today)
+      end
 
       complete_final_refresh(deputy, today: today)
       deputy = following(deputy)

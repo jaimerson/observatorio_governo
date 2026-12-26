@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_26_153425) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_160500) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -98,6 +98,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_153425) do
     t.datetime "listed_at"
     t.datetime "left_at"
     t.datetime "final_refreshed_at"
+    t.integer "backfill_failures", default: 0, null: false
     t.index ["birth_state_id"], name: "index_deputies_on_birth_state_id"
     t.index ["cpf"], name: "index_deputies_on_cpf"
     t.index ["external_id"], name: "index_deputies_on_external_id", unique: true
@@ -105,6 +106,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_153425) do
     t.index ["legislature_id"], name: "index_deputies_on_legislature_id"
     t.index ["name"], name: "index_deputies_on_name"
     t.index ["party_id"], name: "index_deputies_on_party_id"
+    t.index ["situation"], name: "index_deputies_on_situation"
     t.index ["state_id"], name: "index_deputies_on_state_id"
   end
 
@@ -133,6 +135,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_153425) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.datetime "failed_at"
+    t.integer "failures", default: 0, null: false
     t.index ["deputy_id", "year", "month"], name: "index_expense_months_on_deputy_id_and_year_and_month", unique: true
     t.index ["deputy_id"], name: "index_expense_months_on_deputy_id"
   end
@@ -218,6 +221,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_153425) do
     t.datetime "updated_at", null: false
     t.string "full_text_url"
     t.datetime "authors_fetched_at"
+    t.datetime "authors_requested_at"
     t.index ["external_id"], name: "index_propositions_on_external_id", unique: true
     t.index ["presented_on"], name: "index_propositions_on_presented_on"
     t.index ["status_code"], name: "index_propositions_on_status_code"
@@ -242,7 +246,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_153425) do
     t.datetime "resolved_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "failures", default: 0, null: false
     t.index ["external_id"], name: "index_unknown_deputies_on_external_id", unique: true
+    t.index ["requested_at"], name: "index_unknown_deputies_on_requested_at", where: "(resolved_at IS NULL)"
   end
 
   create_table "votes", force: :cascade do |t|
@@ -289,8 +295,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_153425) do
     t.datetime "detail_failed_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.bigint "votes_missing", default: [], null: false, array: true
+    t.bigint "votes_missing", array: true
     t.index ["external_id"], name: "index_votings_on_external_id", unique: true
+    t.index ["id"], name: "index_votings_with_missing_voters", where: "(cardinality(votes_missing) > 0)"
+    t.index ["registered_at"], name: "index_votings_with_voters_unrecorded", where: "((votes_missing IS NULL) AND (votes_total IS NOT NULL))"
     t.index ["voted_on", "id"], name: "index_votings_on_voted_on_and_id"
     t.index ["votes_fetched_at"], name: "index_votings_pending_votes", where: "(votes_fetched_at IS NULL)"
   end
