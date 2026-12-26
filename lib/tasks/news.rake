@@ -31,4 +31,15 @@ namespace :news do
     NewsArticle.update_all(classified_at: nil)
     NewsArticle.ids.each { |id| ClassifyNewsArticleJob.perform_later(id) }
   end
+
+  desc "Precision and recall of the classifier on the labelled articles (data/news_evaluation)"
+  task evaluate: :environment do
+    puts "classifier #{NewsClassification::VERSION}"
+    format = "%-14s %-12s %6s %6s %10s %8s %6s %8s"
+    puts format % %w[sample group links right precision expected found recall]
+    percent = ->(value) { value ? "#{(value * 100).round}%" : "-" }
+    NewsEvaluation.new.scores.each do |(sample, group), s|
+      puts format % [ sample, group, s.links, s.right, percent.(s.precision), s.expected, s.found, percent.(s.recall) ]
+    end
+  end
 end

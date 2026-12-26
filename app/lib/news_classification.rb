@@ -1,7 +1,7 @@
 # Decides who an article is about, by rules (NewsMatching). Only links at or above THRESHOLD are stored.
 # Bump VERSION when the rules or config/news_aliases.yml change, then `rails news:reclassify`.
 class NewsClassification
-  VERSION = "rules-1".freeze
+  VERSION = "rules-2".freeze
   THRESHOLD = 0.7
 
   Link = Data.define(:id, :score, :text)

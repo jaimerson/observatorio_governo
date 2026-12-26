@@ -1,0 +1,4707 @@
+{
+  "deputies": [
+    {
+      "external_id": 62881,
+      "name": "Danilo Forte",
+      "electoral_name": "Danilo Forte",
+      "civil_name": "FRANCISCO DANILO BASTOS FORTE",
+      "party": "PP",
+      "state": "CE",
+      "state_name": "Ceará"
+    },
+    {
+      "external_id": 66385,
+      "name": "Julio Arcoverde",
+      "electoral_name": "Julio Arcoverde",
+      "civil_name": "JULIO FERRAZ ARCOVERDE",
+      "party": "PP",
+      "state": "PI",
+      "state_name": "Piauí"
+    },
+    {
+      "external_id": 66828,
+      "name": "Fausto Pinato",
+      "electoral_name": "Fausto Pinato",
+      "civil_name": "FAUSTO RUY PINATO",
+      "party": "UNIÃO",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 69871,
+      "name": "Bacelar",
+      "electoral_name": "Bacelar",
+      "civil_name": "JOAO CARLOS BACELAR BATISTA",
+      "party": "PV",
+      "state": "BA",
+      "state_name": "Bahia"
+    },
+    {
+      "external_id": 72442,
+      "name": "Felipe Carreras",
+      "electoral_name": "Felipe Carreras",
+      "civil_name": "FELIPE AUGUSTO LYRA CARRERAS",
+      "party": "PSB",
+      "state": "PE",
+      "state_name": "Pernambuco"
+    },
+    {
+      "external_id": 73433,
+      "name": "Arlindo Chinaglia",
+      "electoral_name": "Arlindo Chinaglia",
+      "civil_name": "ARLINDO CHIGNALIA JUNIOR",
+      "party": "PT",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 73441,
+      "name": "Celso Russomanno",
+      "electoral_name": "Celso Russomanno",
+      "civil_name": "CELSO UBIRAJARA RUSSOMANNO",
+      "party": "REPUBLICANOS",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 73486,
+      "name": "Pompeo de Mattos",
+      "electoral_name": "Pompeo de Mattos",
+      "civil_name": "DARCI POMPEO DE MATTOS",
+      "party": "PDT",
+      "state": "RS",
+      "state_name": "Rio Grande do Sul"
+    },
+    {
+      "external_id": 73579,
+      "name": "Alberto Fraga",
+      "electoral_name": "Alberto Fraga",
+      "civil_name": "JOÃO ALBERTO FRAGA SILVA",
+      "party": "PL",
+      "state": "DF",
+      "state_name": "Distrito Federal"
+    },
+    {
+      "external_id": 73604,
+      "name": "Rui Falcão",
+      "electoral_name": "Rui Falcão",
+      "civil_name": "RUI GOETHE DA COSTA FALCÃO",
+      "party": "PT",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 73692,
+      "name": "Osmar Terra",
+      "electoral_name": "Osmar Terra",
+      "civil_name": "OSMAR GASPARINI TERRA",
+      "party": "PL",
+      "state": "RS",
+      "state_name": "Rio Grande do Sul"
+    },
+    {
+      "external_id": 73701,
+      "name": "Benedita da Silva",
+      "electoral_name": "Benedita da Silva",
+      "civil_name": "BENEDITA SOUZA DA SILVA SAMPAIO",
+      "party": "PT",
+      "state": "RJ",
+      "state_name": "Rio de Janeiro"
+    },
+    {
+      "external_id": 73768,
+      "name": "Dilceu Sperafico",
+      "electoral_name": "Dilceu Sperafico",
+      "civil_name": "DILCEU JOÃO SPERAFICO",
+      "party": "PP",
+      "state": "PR",
+      "state_name": "Paraná"
+    },
+    {
+      "external_id": 73778,
+      "name": "Luiz Carlos Hauly",
+      "electoral_name": "Luiz Carlos Hauly",
+      "civil_name": "LUIZ CARLOS JORGE HAULY",
+      "party": "PODE",
+      "state": "PR",
+      "state_name": "Paraná"
+    },
+    {
+      "external_id": 73788,
+      "name": "Ricardo Barros",
+      "electoral_name": "Ricardo Barros",
+      "civil_name": "RICARDO JOSÉ MAGALHÃES BARROS",
+      "party": "PP",
+      "state": "PR",
+      "state_name": "Paraná"
+    },
+    {
+      "external_id": 73801,
+      "name": "Renildo Calheiros",
+      "electoral_name": "Renildo Calheiros",
+      "civil_name": "RENILDO VASCONCELOS CALHEIROS",
+      "party": "PCdoB",
+      "state": "PE",
+      "state_name": "Pernambuco"
+    },
+    {
+      "external_id": 73808,
+      "name": "Sérgio Brito",
+      "electoral_name": "Sérgio Brito",
+      "civil_name": "SÉRGIO LUÍS LACERDA BRITO",
+      "party": "PSD",
+      "state": "BA",
+      "state_name": "Bahia"
+    },
+    {
+      "external_id": 74041,
+      "name": "Luiz Couto",
+      "electoral_name": "Luiz Couto",
+      "civil_name": "LUIZ ALBUQUERQUE COUTO",
+      "party": "PT",
+      "state": "PB",
+      "state_name": "Paraíba"
+    },
+    {
+      "external_id": 74043,
+      "name": "Wellington Roberto",
+      "electoral_name": "Wellington Roberto",
+      "civil_name": "JOSÉ WELLINGTON ROBERTO",
+      "party": "PSD",
+      "state": "PB",
+      "state_name": "Paraíba"
+    },
+    {
+      "external_id": 74044,
+      "name": "Wilson Santiago",
+      "electoral_name": "Wilson Santiago",
+      "civil_name": "JOSÉ WILSON SANTIAGO",
+      "party": "REPUBLICANOS",
+      "state": "PB",
+      "state_name": "Paraíba"
+    },
+    {
+      "external_id": 74057,
+      "name": "Alice Portugal",
+      "electoral_name": "Alice Portugal",
+      "civil_name": "ALICE MAZZUCO PORTUGAL",
+      "party": "PCdoB",
+      "state": "BA",
+      "state_name": "Bahia"
+    },
+    {
+      "external_id": 74060,
+      "name": "Daniel Almeida",
+      "electoral_name": "Daniel Almeida",
+      "civil_name": "DANIEL GOMES DE ALMEIDA",
+      "party": "PCdoB",
+      "state": "BA",
+      "state_name": "Bahia"
+    },
+    {
+      "external_id": 74075,
+      "name": "Elcione Barbalho",
+      "electoral_name": "Elcione Barbalho",
+      "civil_name": "ELCIONE THEREZINHA ZAHLUTH BARBALHO",
+      "party": "MDB",
+      "state": "PA",
+      "state_name": "Pará"
+    },
+    {
+      "external_id": 74079,
+      "name": "José Priante",
+      "electoral_name": "José Priante",
+      "civil_name": "JOSÉ BENITO PRIANTE JÚNIOR",
+      "party": "MDB",
+      "state": "PA",
+      "state_name": "Pará"
+    },
+    {
+      "external_id": 74084,
+      "name": "Raimundo Santos",
+      "electoral_name": "Raimundo Santos",
+      "civil_name": "RAIMUNDO JOSÉ PEREIRA DOS SANTOS",
+      "party": "PSD",
+      "state": "PA",
+      "state_name": "Pará"
+    },
+    {
+      "external_id": 74090,
+      "name": "Átila Lins",
+      "electoral_name": "Átila Lins",
+      "civil_name": "ÁTILA SIDNEY LINS DE ALBUQUERQUE",
+      "party": "PSD",
+      "state": "AM",
+      "state_name": "Amazonas"
+    },
+    {
+      "external_id": 74156,
+      "name": "Leonardo Monteiro",
+      "electoral_name": "Leonardo Monteiro",
+      "civil_name": "JOSÉ LEONARDO COSTA MONTEIRO",
+      "party": "PT",
+      "state": "MG",
+      "state_name": "Minas Gerais"
+    },
+    {
+      "external_id": 74158,
+      "name": "Mário Heringer",
+      "electoral_name": "Mário Heringer",
+      "civil_name": "MÁRIO LÚCIO HERINGER",
+      "party": "PDT",
+      "state": "MG",
+      "state_name": "Minas Gerais"
+    },
+    {
+      "external_id": 74160,
+      "name": "Patrus Ananias",
+      "electoral_name": "Patrus Ananias",
+      "civil_name": "PATRUS ANANIAS DE SOUZA",
+      "party": "PT",
+      "state": "MG",
+      "state_name": "Minas Gerais"
+    },
+    {
+      "external_id": 74161,
+      "name": "Reginaldo Lopes",
+      "electoral_name": "Reginaldo Lopes",
+      "civil_name": "REGINALDO LÁZARO DE OLIVEIRA LOPES",
+      "party": "PT",
+      "state": "MG",
+      "state_name": "Minas Gerais"
+    },
+    {
+      "external_id": 74171,
+      "name": "Chico Alencar",
+      "electoral_name": "Chico Alencar",
+      "civil_name": "FRANCISCO RODRIGUES DE ALENCAR FILHO",
+      "party": "PSOL",
+      "state": "RJ",
+      "state_name": "Rio de Janeiro"
+    },
+    {
+      "external_id": 74253,
+      "name": "Julio Lopes",
+      "electoral_name": "Julio Lopes",
+      "civil_name": "JULIO LUIZ BAPTISTA LOPES",
+      "party": "PP",
+      "state": "RJ",
+      "state_name": "Rio de Janeiro"
+    },
+    {
+      "external_id": 74262,
+      "name": "Carlos Sampaio",
+      "electoral_name": "Carlos Sampaio",
+      "civil_name": "CARLOS HENRIQUE FOCESI SAMPAIO",
+      "party": "PSD",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 74270,
+      "name": "Gilberto Nascimento",
+      "electoral_name": "Gilberto Nascimento",
+      "civil_name": "GILBERTO NASCIMENTO SILVA",
+      "party": "PODE",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 74273,
+      "name": "Jefferson Campos",
+      "electoral_name": "Jefferson Campos",
+      "civil_name": "JEFFERSON ALVES DE CAMPOS",
+      "party": "PL",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 74295,
+      "name": "Inácio Arruda",
+      "electoral_name": "Inácio Arruda",
+      "civil_name": "INÁCIO FRANCISCO DE ASSIS NUNES ARRUDA",
+      "party": "PCdoB",
+      "state": "CE",
+      "state_name": "Ceará"
+    },
+    {
+      "external_id": 74317,
+      "name": "Júlio Cesar",
+      "electoral_name": "Júlio Cesar",
+      "civil_name": "JÚLIO CÉSAR DE CARVALHO LIMA",
+      "party": "PSD",
+      "state": "PI",
+      "state_name": "Piauí"
+    },
+    {
+      "external_id": 74356,
+      "name": "Silas Câmara",
+      "electoral_name": "Silas Câmara",
+      "civil_name": "SILAS CÂMARA",
+      "party": "REPUBLICANOS",
+      "state": "AM",
+      "state_name": "Amazonas"
+    },
+    {
+      "external_id": 74371,
+      "name": "Rubens Otoni",
+      "electoral_name": "Rubens Otoni",
+      "civil_name": "RUBENS OTONI GOMIDE",
+      "party": "PT",
+      "state": "GO",
+      "state_name": "Goiás"
+    },
+    {
+      "external_id": 74374,
+      "name": "Geraldo Resende",
+      "electoral_name": "Geraldo Resende",
+      "civil_name": "GERALDO RESENDE PEREIRA",
+      "party": "UNIÃO",
+      "state": "MS",
+      "state_name": "Mato Grosso do Sul"
+    },
+    {
+      "external_id": 74376,
+      "name": "Vander Loubet",
+      "electoral_name": "Vander Loubet",
+      "civil_name": "VANDER LUIZ DOS SANTOS LOUBET",
+      "party": "PT",
+      "state": "MS",
+      "state_name": "Mato Grosso do Sul"
+    },
+    {
+      "external_id": 74383,
+      "name": "Giacobo",
+      "electoral_name": "Giacobo",
+      "civil_name": "FERNANDO LÚCIO GIACOBO",
+      "party": "PSD",
+      "state": "PR",
+      "state_name": "Paraná"
+    },
+    {
+      "external_id": 74398,
+      "name": "Maria do Rosário",
+      "electoral_name": "Maria do Rosário",
+      "civil_name": "MARIA DO ROSÁRIO NUNES",
+      "party": "PT",
+      "state": "RS",
+      "state_name": "Rio Grande do Sul"
+    },
+    {
+      "external_id": 74400,
+      "name": "Paulo Pimenta",
+      "electoral_name": "Paulo Pimenta",
+      "civil_name": "PAULO ROBERTO SEVERO PIMENTA",
+      "party": "PT",
+      "state": "RS",
+      "state_name": "Rio Grande do Sul"
+    },
+    {
+      "external_id": 74428,
+      "name": "Mendonça Filho",
+      "electoral_name": "Mendonça Filho",
+      "civil_name": "JOSÉ MENDONÇA BEZERRA FILHO",
+      "party": "PL",
+      "state": "PE",
+      "state_name": "Pernambuco"
+    },
+    {
+      "external_id": 74467,
+      "name": "Damião Feliciano",
+      "electoral_name": "Damião Feliciano",
+      "civil_name": "DAMIÃO FELICIANO DA SILVA",
+      "party": "UNIÃO",
+      "state": "PB",
+      "state_name": "Paraíba"
+    },
+    {
+      "external_id": 74478,
+      "name": "Luciano Bivar",
+      "electoral_name": "Luciano Bivar",
+      "civil_name": "LUCIANO CALDAS BIVAR",
+      "party": "MDB",
+      "state": "PE",
+      "state_name": "Pernambuco"
+    },
+    {
+      "external_id": 74537,
+      "name": "Claudio Cajado",
+      "electoral_name": "Claudio Cajado",
+      "civil_name": "CLÁUDIO CAJADO SAMPAIO",
+      "party": "PP",
+      "state": "BA",
+      "state_name": "Bahia"
+    },
+    {
+      "external_id": 74550,
+      "name": "João Leão",
+      "electoral_name": "João Leão",
+      "civil_name": "JOÃO FELIPE DE SOUZA LEÃO",
+      "party": "PP",
+      "state": "BA",
+      "state_name": "Bahia"
+    },
+    {
+      "external_id": 74554,
+      "name": "José Rocha",
+      "electoral_name": "José Rocha",
+      "civil_name": "JOSÉ ALVES ROCHA",
+      "party": "UNIÃO",
+      "state": "BA",
+      "state_name": "Bahia"
+    },
+    {
+      "external_id": 74574,
+      "name": "Paulo Magalhães",
+      "electoral_name": "Paulo Magalhães",
+      "civil_name": "PAULO SÉRGIO PARANHOS DE MAGALHÃES",
+      "party": "PSD",
+      "state": "BA",
+      "state_name": "Bahia"
+    },
+    {
+      "external_id": 74581,
+      "name": "Gilmar Machado",
+      "electoral_name": "Gilmar Machado",
+      "civil_name": "GILMAR ALVES MACHADO",
+      "party": "PT",
+      "state": "MG",
+      "state_name": "Minas Gerais"
+    },
+    {
+      "external_id": 74585,
+      "name": "Lincoln Portela",
+      "electoral_name": "Lincoln Portela",
+      "civil_name": "LINCOLN DINIZ PORTELA",
+      "party": "PL",
+      "state": "MG",
+      "state_name": "Minas Gerais"
+    },
+    {
+      "external_id": 74646,
+      "name": "Aécio Neves",
+      "electoral_name": "Aécio Neves",
+      "civil_name": "AÉCIO NEVES DA CUNHA",
+      "party": "PSDB",
+      "state": "MG",
+      "state_name": "Minas Gerais"
+    },
+    {
+      "external_id": 74784,
+      "name": "Luiza Erundina",
+      "electoral_name": "Luiza Erundina",
+      "civil_name": "LUIZA ERUNDINA DE SOUSA",
+      "party": "PSOL",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 74848,
+      "name": "Jandira Feghali",
+      "electoral_name": "Jandira Feghali",
+      "civil_name": "JANDIRA FEGHALI",
+      "party": "PCdoB",
+      "state": "RJ",
+      "state_name": "Rio de Janeiro"
+    },
+    {
+      "external_id": 74856,
+      "name": "Laura Carneiro",
+      "electoral_name": "Laura Carneiro",
+      "civil_name": "MARIA LAURA MONTEZA DE SOUZA CARNEIRO",
+      "party": "PSD",
+      "state": "RJ",
+      "state_name": "Rio de Janeiro"
+    },
+    {
+      "external_id": 74858,
+      "name": "Lindbergh Farias",
+      "electoral_name": "Lindbergh Farias",
+      "civil_name": "LUIZ LINDBERGH FARIAS FILHO",
+      "party": "PT",
+      "state": "RJ",
+      "state_name": "Rio de Janeiro"
+    },
+    {
+      "external_id": 80815,
+      "name": "Leo Prates",
+      "electoral_name": "Leo Prates",
+      "civil_name": "LEONARDO SILVA PRATES",
+      "party": "REPUBLICANOS",
+      "state": "BA",
+      "state_name": "Bahia"
+    },
+    {
+      "external_id": 81055,
+      "name": "Márcio Jerry",
+      "electoral_name": "Márcio Jerry",
+      "civil_name": "MÁRCIO JERRY SARAIVA BARROSO",
+      "party": "PCdoB",
+      "state": "MA",
+      "state_name": "Maranhão"
+    },
+    {
+      "external_id": 88256,
+      "name": "Clodoaldo Magalhães",
+      "electoral_name": "Clodoaldo Magalhães",
+      "civil_name": "CLODOALDO MAGALHÃES OLIVEIRA LYRA",
+      "party": "PV",
+      "state": "PE",
+      "state_name": "Pernambuco"
+    },
+    {
+      "external_id": 91228,
+      "name": "Waldemar Oliveira",
+      "electoral_name": "Waldemar Oliveira",
+      "civil_name": "WALDEMAR DE ANDRADA IGNÁCIO DE OLIVEIRA",
+      "party": "AVANTE",
+      "state": "PE",
+      "state_name": "Pernambuco"
+    },
+    {
+      "external_id": 92102,
+      "name": "Leur Lomanto Júnior",
+      "electoral_name": "Leur Lomanto Júnior",
+      "civil_name": "LEUR ANTONIO DE BRITTO LOMANTO JUNIOR",
+      "party": "UNIÃO",
+      "state": "BA",
+      "state_name": "Bahia"
+    },
+    {
+      "external_id": 92699,
+      "name": "Fernando Monteiro",
+      "electoral_name": "Fernando Monteiro",
+      "civil_name": "FERNANDO MONTEIRO DE ALBUQUERQUE",
+      "party": "PSD",
+      "state": "PE",
+      "state_name": "Pernambuco"
+    },
+    {
+      "external_id": 92776,
+      "name": "Stefano Aguiar",
+      "electoral_name": "Stefano Aguiar",
+      "civil_name": "STEFANO AGUIAR DOS SANTOS",
+      "party": "PSD",
+      "state": "MG",
+      "state_name": "Minas Gerais"
+    },
+    {
+      "external_id": 98057,
+      "name": "Lafayette de Andrada",
+      "electoral_name": "Lafayette de Andrada",
+      "civil_name": "LAFAYETTE LUIZ DOORGAL DE ANDRADA",
+      "party": "PL",
+      "state": "MG",
+      "state_name": "Minas Gerais"
+    },
+    {
+      "external_id": 98148,
+      "name": "Cobalchini",
+      "electoral_name": "Cobalchini",
+      "civil_name": "VALDIR VITAL COBALCHINI",
+      "party": "MDB",
+      "state": "SC",
+      "state_name": "Santa Catarina"
+    },
+    {
+      "external_id": 98615,
+      "name": "Ismael",
+      "electoral_name": "Ismael",
+      "civil_name": "ISMAEL DOS SANTOS",
+      "party": "PL",
+      "state": "SC",
+      "state_name": "Santa Catarina"
+    },
+    {
+      "external_id": 104552,
+      "name": "Socorro Neri",
+      "electoral_name": "Socorro Neri",
+      "civil_name": "MARIA DO SOCORRO NERI MEDEIROS DE SOUZA",
+      "party": "PP",
+      "state": "AC",
+      "state_name": "Acre"
+    },
+    {
+      "external_id": 107283,
+      "name": "Gleisi Hoffmann",
+      "electoral_name": "Gleisi Hoffmann",
+      "civil_name": "GLEISI HELENA HOFFMANN",
+      "party": "PT",
+      "state": "PR",
+      "state_name": "Paraná"
+    },
+    {
+      "external_id": 107970,
+      "name": "Ana Paula Leão",
+      "electoral_name": "Ana Paula Leão",
+      "civil_name": "ANA PAULA PROCOPIO JUNQUEIRA",
+      "party": "PP",
+      "state": "MG",
+      "state_name": "Minas Gerais"
+    },
+    {
+      "external_id": 109429,
+      "name": "Benes Leocádio",
+      "electoral_name": "Benes Leocádio",
+      "civil_name": "LUIZ BENES LEOCADIO DE ARAUJO",
+      "party": "UNIÃO",
+      "state": "RN",
+      "state_name": "Rio Grande do Norte"
+    },
+    {
+      "external_id": 121948,
+      "name": "Adriano do Baldy",
+      "electoral_name": "Adriano do Baldy",
+      "civil_name": "ADRIANO ANTÔNIO AVELAR",
+      "party": "PP",
+      "state": "GO",
+      "state_name": "Goiás"
+    },
+    {
+      "external_id": 122158,
+      "name": "Pedro Paulo",
+      "electoral_name": "Pedro Paulo",
+      "civil_name": "PEDRO PAULO CARVALHO TEIXEIRA",
+      "party": "PSD",
+      "state": "RJ",
+      "state_name": "Rio de Janeiro"
+    },
+    {
+      "external_id": 122974,
+      "name": "Pedro Lucas Fernandes",
+      "electoral_name": "Pedro Lucas Fernandes",
+      "civil_name": "PEDRO LUCAS ANDRADE FERNANDES RIBEIRO",
+      "party": "UNIÃO",
+      "state": "MA",
+      "state_name": "Maranhão"
+    },
+    {
+      "external_id": 123086,
+      "name": "Átila Lira",
+      "electoral_name": "Átila Lira",
+      "civil_name": "ÁTILA DE MELO LIRA",
+      "party": "PP",
+      "state": "PI",
+      "state_name": "Piauí"
+    },
+    {
+      "external_id": 123756,
+      "name": "Antônia Lúcia",
+      "electoral_name": "Antônia Lúcia",
+      "civil_name": "ANTÔNIA LUCILÉIA CRUZ RAMOS CÂMARA",
+      "party": "MDB",
+      "state": "AC",
+      "state_name": "Acre"
+    },
+    {
+      "external_id": 133439,
+      "name": "André Figueiredo",
+      "electoral_name": "André Figueiredo",
+      "civil_name": "ANDRÉ PEIXOTO FIGUEIREDO LIMA",
+      "party": "PDT",
+      "state": "CE",
+      "state_name": "Ceará"
+    },
+    {
+      "external_id": 133810,
+      "name": "Marcelo Moraes",
+      "electoral_name": "Marcelo Moraes",
+      "civil_name": "MARCELO PIRES MORAES",
+      "party": "PL",
+      "state": "RS",
+      "state_name": "Rio Grande do Sul"
+    },
+    {
+      "external_id": 136811,
+      "name": "Afonso Hamm",
+      "electoral_name": "Afonso Hamm",
+      "civil_name": "JOSÉ ALFONSO EBERT HAMM",
+      "party": "PP",
+      "state": "RS",
+      "state_name": "Rio Grande do Sul"
+    },
+    {
+      "external_id": 137070,
+      "name": "Vicentinho Júnior",
+      "electoral_name": "Vicentinho Júnior",
+      "civil_name": "VICENTE ALVES DE OLIVEIRA JUNIOR",
+      "party": "PSDB",
+      "state": "TO",
+      "state_name": "Tocantins"
+    },
+    {
+      "external_id": 139285,
+      "name": "Lídice da Mata",
+      "electoral_name": "Lídice da Mata",
+      "civil_name": "LÍDICE DA MATA E SOUZA",
+      "party": "PSB",
+      "state": "BA",
+      "state_name": "Bahia"
+    },
+    {
+      "external_id": 141391,
+      "name": "Arnaldo Jardim",
+      "electoral_name": "Arnaldo Jardim",
+      "civil_name": "ARNALDO CALIL PEREIRA JARDIM",
+      "party": "CIDADANIA",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 141398,
+      "name": "Carlos Zarattini",
+      "electoral_name": "Carlos Zarattini",
+      "civil_name": "CARLOS ALBERTO ROLIM ZARATTINI",
+      "party": "PT",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 141408,
+      "name": "Cleber Verde",
+      "electoral_name": "Cleber Verde",
+      "civil_name": "CLEBER VERDE CORDEIRO MENDES",
+      "party": "MDB",
+      "state": "MA",
+      "state_name": "Maranhão"
+    },
+    {
+      "external_id": 141411,
+      "name": "Dagoberto Nogueira",
+      "electoral_name": "Dagoberto Nogueira",
+      "civil_name": "DAGOBERTO NOGUEIRA FILHO",
+      "party": "PP",
+      "state": "MS",
+      "state_name": "Mato Grosso do Sul"
+    },
+    {
+      "external_id": 141421,
+      "name": "Eduardo da Fonte",
+      "electoral_name": "Eduardo da Fonte",
+      "civil_name": "EDUARDO HENRIQUE DA FONTE DE ALBUQUERQUE SILVA",
+      "party": "PP",
+      "state": "PE",
+      "state_name": "Pernambuco"
+    },
+    {
+      "external_id": 141431,
+      "name": "Fernando Coelho Filho",
+      "electoral_name": "Fernando Coelho Filho",
+      "civil_name": "FERNANDO BEZERRA DE SOUZA COELHO FILHO",
+      "party": "UNIÃO",
+      "state": "PE",
+      "state_name": "Pernambuco"
+    },
+    {
+      "external_id": 141450,
+      "name": "Hugo Leal",
+      "electoral_name": "Hugo Leal",
+      "civil_name": "HUGO LEAL MELO DA SILVA",
+      "party": "PSD",
+      "state": "RJ",
+      "state_name": "Rio de Janeiro"
+    },
+    {
+      "external_id": 141456,
+      "name": "Jilmar Tatto",
+      "electoral_name": "Jilmar Tatto",
+      "civil_name": "JILMAR AUGUSTINHO TATTO",
+      "party": "PT",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 141458,
+      "name": "João Carlos Bacelar",
+      "electoral_name": "João Carlos Bacelar",
+      "civil_name": "JOÃO CARLOS PAOLILO BACELAR FILHO",
+      "party": "PL",
+      "state": "BA",
+      "state_name": "Bahia"
+    },
+    {
+      "external_id": 141459,
+      "name": "João Maia",
+      "electoral_name": "João Maia",
+      "civil_name": "JOÃO DA SILVA MAIA",
+      "party": "PP",
+      "state": "RN",
+      "state_name": "Rio Grande do Norte"
+    },
+    {
+      "external_id": 141464,
+      "name": "José Airton Félix Cirilo",
+      "electoral_name": "José Airton Félix Cirilo",
+      "civil_name": "JOSÉ AIRTON FÉLIX CIRILO DA SILVA",
+      "party": "PT",
+      "state": "CE",
+      "state_name": "Ceará"
+    },
+    {
+      "external_id": 141485,
+      "name": "Luiz Carlos Busato",
+      "electoral_name": "Luiz Carlos Busato",
+      "civil_name": "LUIZ CARLOS GHIORZZI BUSATO",
+      "party": "UNIÃO",
+      "state": "RS",
+      "state_name": "Rio Grande do Sul"
+    },
+    {
+      "external_id": 141487,
+      "name": "Luiz Fernando Faria",
+      "electoral_name": "Luiz Fernando Faria",
+      "civil_name": "LUIZ FERNANDO RAMOS FARIA",
+      "party": "UNIÃO",
+      "state": "MG",
+      "state_name": "Minas Gerais"
+    },
+    {
+      "external_id": 141488,
+      "name": "Paulo Teixeira",
+      "electoral_name": "Paulo Teixeira",
+      "civil_name": "LUIZ PAULO TEIXEIRA FERREIRA",
+      "party": "PT",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 141516,
+      "name": "Paulo Abi-Ackel",
+      "electoral_name": "Paulo Abi-Ackel",
+      "civil_name": "PAULO ABI-ACKEL",
+      "party": "PSDB",
+      "state": "MG",
+      "state_name": "Minas Gerais"
+    },
+    {
+      "external_id": 141518,
+      "name": "Paulinho da Força",
+      "electoral_name": "Paulinho da Força",
+      "civil_name": "PAULO PEREIRA DA SILVA",
+      "party": "SOLIDARIEDADE",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 141531,
+      "name": "Rodrigo de Castro",
+      "electoral_name": "Rodrigo de Castro",
+      "civil_name": "RODRIGO BATISTA DE CASTRO",
+      "party": "UNIÃO",
+      "state": "MG",
+      "state_name": "Minas Gerais"
+    },
+    {
+      "external_id": 141533,
+      "name": "Rodrigo Rollemberg",
+      "electoral_name": "Rodrigo Rollemberg",
+      "civil_name": "RODRIGO SOBRAL ROLLEMBERG",
+      "party": "PSB",
+      "state": "DF",
+      "state_name": "Distrito Federal"
+    },
+    {
+      "external_id": 141555,
+      "name": "Vinicius Carvalho",
+      "electoral_name": "Vinicius Carvalho",
+      "civil_name": "VINICIUS RAPOZO DE CARVALHO",
+      "party": "PL",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 143084,
+      "name": "Tiago Dimas",
+      "electoral_name": "Tiago Dimas",
+      "civil_name": "Tiago Dimas Braga Pereira",
+      "party": "PODE",
+      "state": "TO",
+      "state_name": "Tocantins"
+    },
+    {
+      "external_id": 143632,
+      "name": "Domingos Neto",
+      "electoral_name": "Domingos Neto",
+      "civil_name": "DOMINGOS GOMES DE AGUIAR NETO",
+      "party": "PSD",
+      "state": "CE",
+      "state_name": "Ceará"
+    },
+    {
+      "external_id": 150418,
+      "name": "Márcio Marinho",
+      "electoral_name": "Márcio Marinho",
+      "civil_name": "MÁRCIO CARLOS MARINHO",
+      "party": "REPUBLICANOS",
+      "state": "BA",
+      "state_name": "Bahia"
+    },
+    {
+      "external_id": 152605,
+      "name": "Glauber Braga",
+      "electoral_name": "Glauber Braga",
+      "civil_name": "GLAUBER DE MEDEIROS BRAGA",
+      "party": "PSOL",
+      "state": "RJ",
+      "state_name": "Rio de Janeiro"
+    },
+    {
+      "external_id": 153423,
+      "name": "Renilce Nicodemos",
+      "electoral_name": "Renilce Nicodemos",
+      "civil_name": "RENILCE CONCEIÇÃO NICODEMOS DE ALBUQUERQUE",
+      "party": "MDB",
+      "state": "PA",
+      "state_name": "Pará"
+    },
+    {
+      "external_id": 154178,
+      "name": "Milton Vieira",
+      "electoral_name": "Milton Vieira",
+      "civil_name": "MILTON VIEIRA PINTO",
+      "party": "REPUBLICANOS",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 156190,
+      "name": "Marcel van Hattem",
+      "electoral_name": "Marcel van Hattem",
+      "civil_name": "MARCEL VAN HATTEM",
+      "party": "NOVO",
+      "state": "RS",
+      "state_name": "Rio Grande do Sul"
+    },
+    {
+      "external_id": 157130,
+      "name": "Túlio Gadêlha",
+      "electoral_name": "Túlio Gadêlha",
+      "civil_name": "TÚLIO GADÊLHA SALES DE MELO",
+      "party": "PSD",
+      "state": "PE",
+      "state_name": "Pernambuco"
+    },
+    {
+      "external_id": 160161,
+      "name": "Marcelo Queiroz",
+      "electoral_name": "Marcelo Queiroz",
+      "civil_name": "MARCELO ANDRE CID HERACLITO DO PORTO QUEIROZ",
+      "party": "PSDB",
+      "state": "RJ",
+      "state_name": "Rio de Janeiro"
+    },
+    {
+      "external_id": 160508,
+      "name": "Afonso Florence",
+      "electoral_name": "Afonso Florence",
+      "civil_name": "AFONSO BANDEIRA FLORENCE",
+      "party": "PT",
+      "state": "BA",
+      "state_name": "Bahia"
+    },
+    {
+      "external_id": 160510,
+      "name": "Luis Tibé",
+      "electoral_name": "Luis Tibé",
+      "civil_name": "LUIS HENRIQUE DE OLIVEIRA RESENDE",
+      "party": "AVANTE",
+      "state": "MG",
+      "state_name": "Minas Gerais"
+    },
+    {
+      "external_id": 160512,
+      "name": "Aureo Ribeiro",
+      "electoral_name": "Aureo Ribeiro",
+      "civil_name": "AUREO LIDIO MOREIRA RIBEIRO",
+      "party": "SOLIDARIEDADE",
+      "state": "RJ",
+      "state_name": "Rio de Janeiro"
+    },
+    {
+      "external_id": 160517,
+      "name": "Paulo Folletto",
+      "electoral_name": "Paulo Folletto",
+      "civil_name": "PAULO ROBERTO FOLLETTO",
+      "party": "PSB",
+      "state": "ES",
+      "state_name": "Espírito Santo"
+    },
+    {
+      "external_id": 160518,
+      "name": "Weliton Prado",
+      "electoral_name": "Weliton Prado",
+      "civil_name": "WELITON FERNANDES PRADO",
+      "party": "PSD",
+      "state": "MG",
+      "state_name": "Minas Gerais"
+    },
+    {
+      "external_id": 160527,
+      "name": "Aguinaldo Ribeiro",
+      "electoral_name": "Aguinaldo Ribeiro",
+      "civil_name": "AGUINALDO VELLOSO BORGES RIBEIRO",
+      "party": "PP",
+      "state": "PB",
+      "state_name": "Paraíba"
+    },
+    {
+      "external_id": 160535,
+      "name": "Marcon",
+      "electoral_name": "Marcon",
+      "civil_name": "DIONILSO MATEUS MARCON",
+      "party": "PT",
+      "state": "RS",
+      "state_name": "Rio Grande do Sul"
+    },
+    {
+      "external_id": 160538,
+      "name": "Bohn Gass",
+      "electoral_name": "Bohn Gass",
+      "civil_name": "ELVINO JOSÉ BOHN GASS",
+      "party": "PT",
+      "state": "RS",
+      "state_name": "Rio Grande do Sul"
+    },
+    {
+      "external_id": 160541,
+      "name": "Arthur Lira",
+      "electoral_name": "Arthur Lira",
+      "civil_name": "ARTHUR CÉSAR PEREIRA DE LIRA",
+      "party": "PP",
+      "state": "AL",
+      "state_name": "Alagoas"
+    },
+    {
+      "external_id": 160545,
+      "name": "Alexandre Leite",
+      "electoral_name": "Alexandre Leite",
+      "civil_name": "ALEXANDRE LEITE DA SILVA",
+      "party": "UNIÃO",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 160548,
+      "name": "Jonas Donizette",
+      "electoral_name": "Jonas Donizette",
+      "civil_name": "JONAS DONIZETTE FERREIRA",
+      "party": "PSB",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 160552,
+      "name": "Danrlei de Deus Hinterholz",
+      "electoral_name": "Danrlei de Deus Hinterholz",
+      "civil_name": "DANRLEI DE DEUS HINTERHOLZ",
+      "party": "PSD",
+      "state": "RS",
+      "state_name": "Rio Grande do Sul"
+    },
+    {
+      "external_id": 160553,
+      "name": "Antonio Brito",
+      "electoral_name": "Antonio Brito",
+      "civil_name": "ANTONIO LUIZ PARANHOS RIBEIRO LEITE DE BRITO",
+      "party": "PSD",
+      "state": "BA",
+      "state_name": "Bahia"
+    },
+    {
+      "external_id": 160556,
+      "name": "Padre João",
+      "electoral_name": "Padre João",
+      "civil_name": "JOÃO CARLOS SIQUEIRA",
+      "party": "PT",
+      "state": "MG",
+      "state_name": "Minas Gerais"
+    },
+    {
+      "external_id": 160558,
+      "name": "Paulo Freire Costa",
+      "electoral_name": "Paulo Freire Costa",
+      "civil_name": "PAULO ROBERTO FREIRE DA COSTA",
+      "party": "PL",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 160559,
+      "name": "Alceu Moreira",
+      "electoral_name": "Alceu Moreira",
+      "civil_name": "ALCEU MOREIRA DA SILVA",
+      "party": "MDB",
+      "state": "RS",
+      "state_name": "Rio Grande do Sul"
+    },
+    {
+      "external_id": 160561,
+      "name": "Missionário José Olimpio",
+      "electoral_name": "Missionário José Olimpio",
+      "civil_name": "JOSÉ OLIMPIO SILVEIRA MORAES",
+      "party": "PL",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 160569,
+      "name": "Waldenor Pereira",
+      "electoral_name": "Waldenor Pereira",
+      "civil_name": "WALDENOR ALVES PEREIRA FILHO",
+      "party": "PT",
+      "state": "BA",
+      "state_name": "Bahia"
+    },
+    {
+      "external_id": 160575,
+      "name": "Erika Kokay",
+      "electoral_name": "Erika Kokay",
+      "civil_name": "ÉRIKA JUCÁ KOKAY",
+      "party": "PT",
+      "state": "DF",
+      "state_name": "Distrito Federal"
+    },
+    {
+      "external_id": 160588,
+      "name": "Diego Andrade",
+      "electoral_name": "Diego Andrade",
+      "civil_name": "DIEGO LEONARDO DE ANDRADE CARVALHO",
+      "party": "PSD",
+      "state": "MG",
+      "state_name": "Minas Gerais"
+    },
+    {
+      "external_id": 160591,
+      "name": "Vinicius Gurgel",
+      "electoral_name": "Vinicius Gurgel",
+      "civil_name": "VINICIUS DE AZEVEDO GURGEL",
+      "party": "PL",
+      "state": "AP",
+      "state_name": "Amapá"
+    },
+    {
+      "external_id": 160592,
+      "name": "Zeca Dirceu",
+      "electoral_name": "Zeca Dirceu",
+      "civil_name": "JOSÉ CARLOS BECKER DE OLIVEIRA E SILVA",
+      "party": "PT",
+      "state": "PR",
+      "state_name": "Paraná"
+    },
+    {
+      "external_id": 160598,
+      "name": "Flávia Morais",
+      "electoral_name": "Flávia Morais",
+      "civil_name": "FLÁVIA CARREIRO ALBUQUERQUE MORAIS",
+      "party": "MDB",
+      "state": "GO",
+      "state_name": "Goiás"
+    },
+    {
+      "external_id": 160599,
+      "name": "Dimas Fabiano",
+      "electoral_name": "Dimas Fabiano",
+      "civil_name": "DIMAS FABIANO TOLEDO JÚNIOR",
+      "party": "PP",
+      "state": "MG",
+      "state_name": "Minas Gerais"
+    },
+    {
+      "external_id": 160600,
+      "name": "Arthur Oliveira Maia",
+      "electoral_name": "Arthur Oliveira Maia",
+      "civil_name": "ARTHUR DE OLIVEIRA MAIA DA SILVA",
+      "party": "UNIÃO",
+      "state": "BA",
+      "state_name": "Bahia"
+    },
+    {
+      "external_id": 160601,
+      "name": "Pr. Marco Feliciano",
+      "electoral_name": "Pr. Marco Feliciano",
+      "civil_name": "MARCO ANTÔNIO FELICIANO",
+      "party": "PL",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 160604,
+      "name": "Pedro Uczai",
+      "electoral_name": "Pedro Uczai",
+      "civil_name": "PEDRO FRANCISCO UCZAI",
+      "party": "PT",
+      "state": "SC",
+      "state_name": "Santa Catarina"
+    },
+    {
+      "external_id": 160610,
+      "name": "Valmir Assunção",
+      "electoral_name": "Valmir Assunção",
+      "civil_name": "VALMIR CARLOS DA ASSUNÇÃO",
+      "party": "PT",
+      "state": "BA",
+      "state_name": "Bahia"
+    },
+    {
+      "external_id": 160621,
+      "name": "Sandro Alex",
+      "electoral_name": "Sandro Alex",
+      "civil_name": "SANDRO ALEX CRUZ DE OLIVEIRA",
+      "party": "PSD",
+      "state": "PR",
+      "state_name": "Paraná"
+    },
+    {
+      "external_id": 160629,
+      "name": "Romero Rodrigues",
+      "electoral_name": "Romero Rodrigues",
+      "civil_name": "ROMERO RODRIGUES VEIGA",
+      "party": "PODE",
+      "state": "PB",
+      "state_name": "Paraíba"
+    },
+    {
+      "external_id": 160632,
+      "name": "Zé Silva",
+      "electoral_name": "Zé Silva",
+      "civil_name": "JOSÉ SILVA SOARES",
+      "party": "UNIÃO",
+      "state": "MG",
+      "state_name": "Minas Gerais"
+    },
+    {
+      "external_id": 160635,
+      "name": "Ruy Carneiro",
+      "electoral_name": "Ruy Carneiro",
+      "civil_name": "RUY MANUEL CARNEIRO BARBOSA DE ACA BELCHIOR",
+      "party": "PODE",
+      "state": "PB",
+      "state_name": "Paraíba"
+    },
+    {
+      "external_id": 160640,
+      "name": "Eros Biondini",
+      "electoral_name": "Eros Biondini",
+      "civil_name": "EROS FERREIRA BIONDINI",
+      "party": "PL",
+      "state": "MG",
+      "state_name": "Minas Gerais"
+    },
+    {
+      "external_id": 160641,
+      "name": "Professora Marcivania",
+      "electoral_name": "Professora Marcivania",
+      "civil_name": "MARCIVANIA DO SOCORRO DA ROCHA FLEXA",
+      "party": "PCdoB",
+      "state": "AP",
+      "state_name": "Amapá"
+    },
+    {
+      "external_id": 160642,
+      "name": "Pastor Eurico",
+      "electoral_name": "Pastor Eurico",
+      "civil_name": "FRANCISCO EURICO DA SILVA",
+      "party": "PSDB",
+      "state": "PE",
+      "state_name": "Pernambuco"
+    },
+    {
+      "external_id": 160665,
+      "name": "Augusto Coutinho",
+      "electoral_name": "Augusto Coutinho",
+      "civil_name": "AUGUSTO RODRIGUES COUTINHO DE MELO",
+      "party": "REPUBLICANOS",
+      "state": "PE",
+      "state_name": "Pernambuco"
+    },
+    {
+      "external_id": 160666,
+      "name": "Félix Mendonça Júnior",
+      "electoral_name": "Félix Mendonça Júnior",
+      "civil_name": "FELIX DE ALMEIDA MENDONÇA JÚNIOR",
+      "party": "PDT",
+      "state": "BA",
+      "state_name": "Bahia"
+    },
+    {
+      "external_id": 160673,
+      "name": "Giovani Cherini",
+      "electoral_name": "Giovani Cherini",
+      "civil_name": "GIOVANI CHERINI",
+      "party": "PL",
+      "state": "RS",
+      "state_name": "Rio Grande do Sul"
+    },
+    {
+      "external_id": 160674,
+      "name": "Hugo Motta",
+      "electoral_name": "Hugo Motta",
+      "civil_name": "HUGO MOTTA WANDERLEY DA NÓBREGA",
+      "party": "REPUBLICANOS",
+      "state": "PB",
+      "state_name": "Paraíba"
+    },
+    {
+      "external_id": 160758,
+      "name": "Domingos Sávio",
+      "electoral_name": "Domingos Sávio",
+      "civil_name": "DOMINGOS SÁVIO CAMPOS RESENDE",
+      "party": "PL",
+      "state": "MG",
+      "state_name": "Minas Gerais"
+    },
+    {
+      "external_id": 160976,
+      "name": "Tiririca",
+      "electoral_name": "Tiririca",
+      "civil_name": "FRANCISCO EVERARDO TIRIRICA OLIVEIRA SILVA",
+      "party": "PSD",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 161440,
+      "name": "Pezenti",
+      "electoral_name": "Pezenti",
+      "civil_name": "RAFAEL PEZENTI",
+      "party": "MDB",
+      "state": "SC",
+      "state_name": "Santa Catarina"
+    },
+    {
+      "external_id": 161550,
+      "name": "Emidinho Madeira",
+      "electoral_name": "Emidinho Madeira",
+      "civil_name": "EMIDIO ALVES MADEIRA JUNIOR",
+      "party": "PL",
+      "state": "MG",
+      "state_name": "Minas Gerais"
+    },
+    {
+      "external_id": 162067,
+      "name": "Kiko Celeguim",
+      "electoral_name": "Kiko Celeguim",
+      "civil_name": "FRANCISCO DANIEL CELEGUIM DE MORAIS",
+      "party": "PT",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 162332,
+      "name": "Luiz Nishimori",
+      "electoral_name": "Luiz Nishimori",
+      "civil_name": "LUIZ HILOSHI NISHIMORI",
+      "party": "PSD",
+      "state": "PR",
+      "state_name": "Paraná"
+    },
+    {
+      "external_id": 165470,
+      "name": "Rodrigo Valadares",
+      "electoral_name": "Rodrigo Valadares",
+      "civil_name": "RODRIGO SANTANA VALADARES",
+      "party": "PL",
+      "state": "SE",
+      "state_name": "Sergipe"
+    },
+    {
+      "external_id": 166402,
+      "name": "Magda Mofatto",
+      "electoral_name": "Magda Mofatto",
+      "civil_name": "MAGDA MOFATTO HON",
+      "party": "PL",
+      "state": "GO",
+      "state_name": "Goiás"
+    },
+    {
+      "external_id": 171617,
+      "name": "Paulão",
+      "electoral_name": "Paulão",
+      "civil_name": "PAULO FERNANDO DOS SANTOS",
+      "party": "PT",
+      "state": "AL",
+      "state_name": "Alagoas"
+    },
+    {
+      "external_id": 171623,
+      "name": "Fabio Reis",
+      "electoral_name": "Fabio Reis",
+      "civil_name": "FABIO DE ALMEIDA REIS",
+      "party": "PSD",
+      "state": "SE",
+      "state_name": "Sergipe"
+    },
+    {
+      "external_id": 171786,
+      "name": "Miguel Ângelo",
+      "electoral_name": "Miguel Ângelo",
+      "civil_name": "MIGUEL ÂNGELO MONTEIRO ANDRADE",
+      "party": "PT",
+      "state": "MG",
+      "state_name": "Minas Gerais"
+    },
+    {
+      "external_id": 175765,
+      "name": "Ribamar Silva",
+      "electoral_name": "Ribamar Silva",
+      "civil_name": "RIBAMAR ANTONIO DA SILVA",
+      "party": "PODE",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 178829,
+      "name": "Capitão Augusto",
+      "electoral_name": "Capitão Augusto",
+      "civil_name": "JOSE AUGUSTO ROSA",
+      "party": "PL",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 178831,
+      "name": "André Abdon",
+      "electoral_name": "André Abdon",
+      "civil_name": "ANDRE DOS SANTOS ABDON",
+      "party": "PP",
+      "state": "AP",
+      "state_name": "Amapá"
+    },
+    {
+      "external_id": 178832,
+      "name": "Leandre",
+      "electoral_name": "Leandre",
+      "civil_name": "LEANDRE DAL PONTE",
+      "party": "PSD",
+      "state": "PR",
+      "state_name": "Paraná"
+    },
+    {
+      "external_id": 178835,
+      "name": "Afonso Motta",
+      "electoral_name": "Afonso Motta",
+      "civil_name": "AFONSO ANTUNES DA MOTTA",
+      "party": "PDT",
+      "state": "RS",
+      "state_name": "Rio Grande do Sul"
+    },
+    {
+      "external_id": 178843,
+      "name": "Marx Beltrão",
+      "electoral_name": "Marx Beltrão",
+      "civil_name": "MARX BELTRÃO LIMA SIQUEIRA",
+      "party": "UNIÃO",
+      "state": "AL",
+      "state_name": "Alagoas"
+    },
+    {
+      "external_id": 178854,
+      "name": "Elmar Nascimento",
+      "electoral_name": "Elmar Nascimento",
+      "civil_name": "ELMAR JOSE VIEIRA NASCIMENTO",
+      "party": "UNIÃO",
+      "state": "BA",
+      "state_name": "Bahia"
+    },
+    {
+      "external_id": 178857,
+      "name": "Jorge Solla",
+      "electoral_name": "Jorge Solla",
+      "civil_name": "JORGE JOSE SANTOS PEREIRA SOLLA",
+      "party": "PT",
+      "state": "BA",
+      "state_name": "Bahia"
+    },
+    {
+      "external_id": 178858,
+      "name": "Mário Negromonte Jr.",
+      "electoral_name": "Mário Negromonte Jr.",
+      "civil_name": "MARIO SILVIO MENDES NEGROMONTE JÚNIOR",
+      "party": "PSB",
+      "state": "BA",
+      "state_name": "Bahia"
+    },
+    {
+      "external_id": 178860,
+      "name": "Paulo Azi",
+      "electoral_name": "Paulo Azi",
+      "civil_name": "PAULO VELLOSO DANTAS AZI",
+      "party": "UNIÃO",
+      "state": "BA",
+      "state_name": "Bahia"
+    },
+    {
+      "external_id": 178866,
+      "name": "Luizianne Lins",
+      "electoral_name": "Luizianne Lins",
+      "civil_name": "LUIZIANNE DE OLIVEIRA LINS",
+      "party": "REDE",
+      "state": "CE",
+      "state_name": "Ceará"
+    },
+    {
+      "external_id": 178871,
+      "name": "Evair Vieira de Melo",
+      "electoral_name": "Evair Vieira de Melo",
+      "civil_name": "EVAIR VIEIRA DE MELO",
+      "party": "REPUBLICANOS",
+      "state": "ES",
+      "state_name": "Espírito Santo"
+    },
+    {
+      "external_id": 178873,
+      "name": "Helder Salomão",
+      "electoral_name": "Helder Salomão",
+      "civil_name": "HELDER IGNACIO SALOMAO",
+      "party": "PT",
+      "state": "ES",
+      "state_name": "Espírito Santo"
+    },
+    {
+      "external_id": 178876,
+      "name": "Célio Silveira",
+      "electoral_name": "Célio Silveira",
+      "civil_name": "CELIO ANTONIO DA SILVEIRA",
+      "party": "MDB",
+      "state": "GO",
+      "state_name": "Goiás"
+    },
+    {
+      "external_id": 178881,
+      "name": "Aluisio Mendes",
+      "electoral_name": "Aluisio Mendes",
+      "civil_name": "ALUISIO GUIMARAES MENDES FILHO",
+      "party": "REPUBLICANOS",
+      "state": "MA",
+      "state_name": "Maranhão"
+    },
+    {
+      "external_id": 178882,
+      "name": "André Fufuca",
+      "electoral_name": "André Fufuca",
+      "civil_name": "ANDRE LUIZ CARVALHO RIBEIRO",
+      "party": "PP",
+      "state": "MA",
+      "state_name": "Maranhão"
+    },
+    {
+      "external_id": 178884,
+      "name": "Hildo Rocha",
+      "electoral_name": "Hildo Rocha",
+      "civil_name": "HILDO AUGUSTO DA ROCHA NETO",
+      "party": "MDB",
+      "state": "MA",
+      "state_name": "Maranhão"
+    },
+    {
+      "external_id": 178886,
+      "name": "Juscelino Filho",
+      "electoral_name": "Juscelino Filho",
+      "civil_name": "JOSE JUSCELINO DOS SANTOS REZENDE FILHO",
+      "party": "PSDB",
+      "state": "MA",
+      "state_name": "Maranhão"
+    },
+    {
+      "external_id": 178887,
+      "name": "Rubens Pereira Júnior",
+      "electoral_name": "Rubens Pereira Júnior",
+      "civil_name": "RUBENS PEREIRA E SILVA JUNIOR",
+      "party": "PT",
+      "state": "MA",
+      "state_name": "Maranhão"
+    },
+    {
+      "external_id": 178895,
+      "name": "Misael Varella",
+      "electoral_name": "Misael Varella",
+      "civil_name": "MISAEL ARTUR FERREIRA VARELLA",
+      "party": "PSD",
+      "state": "MG",
+      "state_name": "Minas Gerais"
+    },
+    {
+      "external_id": 178896,
+      "name": "Newton Cardoso Jr",
+      "electoral_name": "Newton Cardoso Jr",
+      "civil_name": "NEWTON CARDOSO JUNIOR",
+      "party": "MDB",
+      "state": "MG",
+      "state_name": "Minas Gerais"
+    },
+    {
+      "external_id": 178905,
+      "name": "Fabio Garcia",
+      "electoral_name": "Fabio Garcia",
+      "civil_name": "FABIO PAULINO GARCIA",
+      "party": "UNIÃO",
+      "state": "MT",
+      "state_name": "Mato Grosso"
+    },
+    {
+      "external_id": 178908,
+      "name": "Delegado Éder Mauro",
+      "electoral_name": "Delegado Éder Mauro",
+      "civil_name": "EDER MAURO CARDOSO BARRA",
+      "party": "PL",
+      "state": "PA",
+      "state_name": "Pará"
+    },
+    {
+      "external_id": 178910,
+      "name": "Joaquim Passarinho",
+      "electoral_name": "Joaquim Passarinho",
+      "civil_name": "JOAQUIM PASSARINHO PINTO DE SOUZA PORTO",
+      "party": "PL",
+      "state": "PA",
+      "state_name": "Pará"
+    },
+    {
+      "external_id": 178927,
+      "name": "Aliel Machado",
+      "electoral_name": "Aliel Machado",
+      "civil_name": "ALIEL MACHADO BARK",
+      "party": "PV",
+      "state": "PR",
+      "state_name": "Paraná"
+    },
+    {
+      "external_id": 178929,
+      "name": "Diego Garcia",
+      "electoral_name": "Diego Garcia",
+      "civil_name": "DIEGO ALEXSANDER GONCALO PAULA GARCIA",
+      "party": "UNIÃO",
+      "state": "PR",
+      "state_name": "Paraná"
+    },
+    {
+      "external_id": 178931,
+      "name": "Luciano Ducci",
+      "electoral_name": "Luciano Ducci",
+      "civil_name": "LUCIANO DUCCI",
+      "party": "PSB",
+      "state": "PR",
+      "state_name": "Paraná"
+    },
+    {
+      "external_id": 178933,
+      "name": "Sergio Souza",
+      "electoral_name": "Sergio Souza",
+      "civil_name": "SERGIO DE SOUZA",
+      "party": "MDB",
+      "state": "PR",
+      "state_name": "Paraná"
+    },
+    {
+      "external_id": 178934,
+      "name": "Toninho Wandscheer",
+      "electoral_name": "Toninho Wandscheer",
+      "civil_name": "ANTONIO WANDSCHEER",
+      "party": "PP",
+      "state": "PR",
+      "state_name": "Paraná"
+    },
+    {
+      "external_id": 178937,
+      "name": "Altineu Côrtes",
+      "electoral_name": "Altineu Côrtes",
+      "civil_name": "ALTINEU CÔRTES FREITAS COUTINHO",
+      "party": "PL",
+      "state": "RJ",
+      "state_name": "Rio de Janeiro"
+    },
+    {
+      "external_id": 178943,
+      "name": "Marcos Soares",
+      "electoral_name": "Marcos Soares",
+      "civil_name": "MARCOS BEZERRA RIBEIRO SOARES",
+      "party": "PSDB",
+      "state": "RJ",
+      "state_name": "Rio de Janeiro"
+    },
+    {
+      "external_id": 178945,
+      "name": "Rosangela Gomes",
+      "electoral_name": "Rosangela Gomes",
+      "civil_name": "ROSANGELA DE SOUZA GOMES",
+      "party": "REPUBLICANOS",
+      "state": "RJ",
+      "state_name": "Rio de Janeiro"
+    },
+    {
+      "external_id": 178946,
+      "name": "Soraya Santos",
+      "electoral_name": "Soraya Santos",
+      "civil_name": "SORAYA ALENCAR DOS SANTOS",
+      "party": "PL",
+      "state": "RJ",
+      "state_name": "Rio de Janeiro"
+    },
+    {
+      "external_id": 178947,
+      "name": "Sóstenes Cavalcante",
+      "electoral_name": "Sóstenes Cavalcante",
+      "civil_name": "SOSTENES SILVA CAVALCANTE",
+      "party": "PL",
+      "state": "RJ",
+      "state_name": "Rio de Janeiro"
+    },
+    {
+      "external_id": 178954,
+      "name": "Lucio Mosquini",
+      "electoral_name": "Lucio Mosquini",
+      "civil_name": "LUCIO ANTONIO MOSQUINI",
+      "party": "PL",
+      "state": "RO",
+      "state_name": "Rondônia"
+    },
+    {
+      "external_id": 178962,
+      "name": "Carlos Gomes",
+      "electoral_name": "Carlos Gomes",
+      "civil_name": "ANTONIO CARLOS GOMES DA SILVA",
+      "party": "REPUBLICANOS",
+      "state": "RS",
+      "state_name": "Rio Grande do Sul"
+    },
+    {
+      "external_id": 178963,
+      "name": "Covatti Filho",
+      "electoral_name": "Covatti Filho",
+      "civil_name": "LUIS ANTONIO FRANCISCATTO COVATTI",
+      "party": "PP",
+      "state": "RS",
+      "state_name": "Rio Grande do Sul"
+    },
+    {
+      "external_id": 178964,
+      "name": "Heitor Schuch",
+      "electoral_name": "Heitor Schuch",
+      "civil_name": "HEITOR JOSE SCHUCH",
+      "party": "PSD",
+      "state": "RS",
+      "state_name": "Rio Grande do Sul"
+    },
+    {
+      "external_id": 178966,
+      "name": "Geovania de Sá",
+      "electoral_name": "Geovania de Sá",
+      "civil_name": "Geovânia de Sá",
+      "party": "REPUBLICANOS",
+      "state": "SC",
+      "state_name": "Santa Catarina"
+    },
+    {
+      "external_id": 178970,
+      "name": "João Daniel",
+      "electoral_name": "João Daniel",
+      "civil_name": "JOAO SOMARIVA DANIEL",
+      "party": "PT",
+      "state": "SE",
+      "state_name": "Sergipe"
+    },
+    {
+      "external_id": 178972,
+      "name": "Alex Manente",
+      "electoral_name": "Alex Manente",
+      "civil_name": "ALEX SPINELLI MANENTE",
+      "party": "CIDADANIA",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 178975,
+      "name": "Baleia Rossi",
+      "electoral_name": "Baleia Rossi",
+      "civil_name": "LUIZ FELIPE BALEIA TENUTO ROSSI",
+      "party": "MDB",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 178983,
+      "name": "Marcio Alvino",
+      "electoral_name": "Marcio Alvino",
+      "civil_name": "MARCIO LUIZ ALVINO DE SOUZA",
+      "party": "PL",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 178985,
+      "name": "Miguel Lombardi",
+      "electoral_name": "Miguel Lombardi",
+      "civil_name": "MIGUEL LOMBARDI",
+      "party": "PL",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 178986,
+      "name": "Nilto Tatto",
+      "electoral_name": "Nilto Tatto",
+      "civil_name": "NILTO IGNACIO TATTO",
+      "party": "PT",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 178987,
+      "name": "Orlando Silva",
+      "electoral_name": "Orlando Silva",
+      "civil_name": "ORLANDO SILVA DE JESUS JUNIOR",
+      "party": "PCdoB",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 178989,
+      "name": "Renata Abreu",
+      "electoral_name": "Renata Abreu",
+      "civil_name": "RENATA HELLMEISTER DE ABREU MELO",
+      "party": "PODE",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 178992,
+      "name": "Vitor Lippi",
+      "electoral_name": "Vitor Lippi",
+      "civil_name": "VITOR LIPPI",
+      "party": "PSD",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 178993,
+      "name": "Carlos Henrique Gaguim",
+      "electoral_name": "Carlos Henrique Gaguim",
+      "civil_name": "CARLOS HENRIQUE AMORIM",
+      "party": "UNIÃO",
+      "state": "TO",
+      "state_name": "Tocantins"
+    },
+    {
+      "external_id": 178997,
+      "name": "Moses Rodrigues",
+      "electoral_name": "Moses Rodrigues",
+      "civil_name": "MOSES HAENDEL MELO SPÍNDOLA RODRIGUES",
+      "party": "UNIÃO",
+      "state": "CE",
+      "state_name": "Ceará"
+    },
+    {
+      "external_id": 179000,
+      "name": "Marcelo Álvaro Antônio",
+      "electoral_name": "Marcelo Álvaro Antônio",
+      "civil_name": "MARCELO HENRIQUE TEIXEIRA DIAS",
+      "party": "PL",
+      "state": "MG",
+      "state_name": "Minas Gerais"
+    },
+    {
+      "external_id": 179001,
+      "name": "Márcio Biolchi",
+      "electoral_name": "Márcio Biolchi",
+      "civil_name": "MARCIO DELLA VALLE BIOLCHI",
+      "party": "MDB",
+      "state": "RS",
+      "state_name": "Rio Grande do Sul"
+    },
+    {
+      "external_id": 180214,
+      "name": "Pastor Diniz",
+      "electoral_name": "Pastor Diniz",
+      "civil_name": "RAIMUNDO DINIZ ARAÚJO",
+      "party": "UNIÃO",
+      "state": "RR",
+      "state_name": "Roraima"
+    },
+    {
+      "external_id": 188097,
+      "name": "Merlong Solano",
+      "electoral_name": "Merlong Solano",
+      "civil_name": "MERLONG SOLANO NOGUEIRA",
+      "party": "PT",
+      "state": "PI",
+      "state_name": "Piauí"
+    },
+    {
+      "external_id": 191923,
+      "name": "Flávio Nogueira",
+      "electoral_name": "Flávio Nogueira",
+      "civil_name": "FLÁVIO RODRIGUES NOGUEIRA",
+      "party": "PT",
+      "state": "PI",
+      "state_name": "Piauí"
+    },
+    {
+      "external_id": 198197,
+      "name": "Greyce Elias",
+      "electoral_name": "Greyce Elias",
+      "civil_name": "GREYCE DE QUEIROZ ELIAS",
+      "party": "PL",
+      "state": "MG",
+      "state_name": "Minas Gerais"
+    },
+    {
+      "external_id": 198783,
+      "name": "Emanuel Pinheiro Neto",
+      "electoral_name": "Emanuel Pinheiro Neto",
+      "civil_name": "EMANUEL PINHEIRO DA SILVA PRIMO",
+      "party": "PSD",
+      "state": "MT",
+      "state_name": "Mato Grosso"
+    },
+    {
+      "external_id": 204351,
+      "name": "Dr. Luiz Ovando",
+      "electoral_name": "Dr. Luiz Ovando",
+      "civil_name": "LUIZ ALBERTO OVANDO",
+      "party": "PP",
+      "state": "MS",
+      "state_name": "Mato Grosso do Sul"
+    },
+    {
+      "external_id": 204353,
+      "name": "Aline Gurgel",
+      "electoral_name": "Aline Gurgel",
+      "civil_name": "ALINE PARANHOS VARONIL GURGEL",
+      "party": "UNIÃO",
+      "state": "AP",
+      "state_name": "Amapá"
+    },
+    {
+      "external_id": 204355,
+      "name": "Da Vitoria",
+      "electoral_name": "Da Vitoria",
+      "civil_name": "JOSIAS MARIO DA VITORIA",
+      "party": "PP",
+      "state": "ES",
+      "state_name": "Espírito Santo"
+    },
+    {
+      "external_id": 204356,
+      "name": "Amaro Neto",
+      "electoral_name": "Amaro Neto",
+      "civil_name": "AMARO ROCHA NASCIMENTO NETO",
+      "party": "PP",
+      "state": "ES",
+      "state_name": "Espírito Santo"
+    },
+    {
+      "external_id": 204358,
+      "name": "Beto Pereira",
+      "electoral_name": "Beto Pereira",
+      "civil_name": "HUMBERTO REZENDE PEREIRA",
+      "party": "REPUBLICANOS",
+      "state": "MS",
+      "state_name": "Mato Grosso do Sul"
+    },
+    {
+      "external_id": 204360,
+      "name": "Silvia Cristina",
+      "electoral_name": "Silvia Cristina",
+      "civil_name": "SILVIA CRISTINA AMANCIO CHAGAS",
+      "party": "PP",
+      "state": "RO",
+      "state_name": "Rondônia"
+    },
+    {
+      "external_id": 204361,
+      "name": "Carlos Chiodini",
+      "electoral_name": "Carlos Chiodini",
+      "civil_name": "CARLOS ALBERTO CHIODINI",
+      "party": "MDB",
+      "state": "SC",
+      "state_name": "Santa Catarina"
+    },
+    {
+      "external_id": 204362,
+      "name": "Ricardo Guidi",
+      "electoral_name": "Ricardo Guidi",
+      "civil_name": "RICARDO ZANATTA GUIDI",
+      "party": "PL",
+      "state": "SC",
+      "state_name": "Santa Catarina"
+    },
+    {
+      "external_id": 204364,
+      "name": "Eli Borges",
+      "electoral_name": "Eli Borges",
+      "civil_name": "ELI DIAS BORGES",
+      "party": "REPUBLICANOS",
+      "state": "TO",
+      "state_name": "Tocantins"
+    },
+    {
+      "external_id": 204365,
+      "name": "Gilson Marques",
+      "electoral_name": "Gilson Marques",
+      "civil_name": "GILSON MARQUES VIEIRA",
+      "party": "NOVO",
+      "state": "SC",
+      "state_name": "Santa Catarina"
+    },
+    {
+      "external_id": 204367,
+      "name": "Daniel Freitas",
+      "electoral_name": "Daniel Freitas",
+      "civil_name": "DANIEL COSTA DE FREITAS",
+      "party": "PL",
+      "state": "SC",
+      "state_name": "Santa Catarina"
+    },
+    {
+      "external_id": 204368,
+      "name": "Fabio Schiochet",
+      "electoral_name": "Fabio Schiochet",
+      "civil_name": "FÁBIO LUIZ SCHIOCHET FILHO",
+      "party": "UNIÃO",
+      "state": "SC",
+      "state_name": "Santa Catarina"
+    },
+    {
+      "external_id": 204369,
+      "name": "Caroline de Toni",
+      "electoral_name": "Caroline de Toni",
+      "civil_name": "CAROLINE RODRIGUES DE TONI",
+      "party": "PL",
+      "state": "SC",
+      "state_name": "Santa Catarina"
+    },
+    {
+      "external_id": 204372,
+      "name": "Julio Cesar Ribeiro",
+      "electoral_name": "Julio Cesar Ribeiro",
+      "civil_name": "JULIO CESAR RIBEIRO",
+      "party": "REPUBLICANOS",
+      "state": "DF",
+      "state_name": "Distrito Federal"
+    },
+    {
+      "external_id": 204374,
+      "name": "Bia Kicis",
+      "electoral_name": "Bia Kicis",
+      "civil_name": "BEATRIZ KICIS TORRENTS DE SORDI",
+      "party": "PL",
+      "state": "DF",
+      "state_name": "Distrito Federal"
+    },
+    {
+      "external_id": 204378,
+      "name": "Coronel Chrisóstomo",
+      "electoral_name": "Coronel Chrisóstomo",
+      "civil_name": "JOÃO CHRISÓSTOMO DE MOURA",
+      "party": "PL",
+      "state": "RO",
+      "state_name": "Rondônia"
+    },
+    {
+      "external_id": 204379,
+      "name": "Acácio Favacho",
+      "electoral_name": "Acácio Favacho",
+      "civil_name": "ACÁCIO DA SILVA FAVACHO NETO",
+      "party": "MDB",
+      "state": "AP",
+      "state_name": "Amapá"
+    },
+    {
+      "external_id": 204387,
+      "name": "Sargento Fahur",
+      "electoral_name": "Sargento Fahur",
+      "civil_name": "GILSON CARDOSO FAHUR",
+      "party": "PL",
+      "state": "PR",
+      "state_name": "Paraná"
+    },
+    {
+      "external_id": 204388,
+      "name": "Bibo Nunes",
+      "electoral_name": "Bibo Nunes",
+      "civil_name": "ALCIBIO MESQUITA BIBO NUNES",
+      "party": "PL",
+      "state": "RS",
+      "state_name": "Rio Grande do Sul"
+    },
+    {
+      "external_id": 204390,
+      "name": "Professor Alcides",
+      "electoral_name": "Professor Alcides",
+      "civil_name": "ALCIDES RIBEIRO FILHO",
+      "party": "PSDB",
+      "state": "GO",
+      "state_name": "Goiás"
+    },
+    {
+      "external_id": 204391,
+      "name": "José Nelto",
+      "electoral_name": "José Nelto",
+      "civil_name": "JOSÉ NELTO LAGARES DAS MERCEZ",
+      "party": "UNIÃO",
+      "state": "GO",
+      "state_name": "Goiás"
+    },
+    {
+      "external_id": 204394,
+      "name": "Gervásio Maia",
+      "electoral_name": "Gervásio Maia",
+      "civil_name": "GERVÁSIO AGRIPINO MAIA",
+      "party": "PCdoB",
+      "state": "PB",
+      "state_name": "Paraíba"
+    },
+    {
+      "external_id": 204395,
+      "name": "Pedro Lupion",
+      "electoral_name": "Pedro Lupion",
+      "civil_name": "PEDRO DEBONI LUPION MELLO",
+      "party": "REPUBLICANOS",
+      "state": "PR",
+      "state_name": "Paraná"
+    },
+    {
+      "external_id": 204396,
+      "name": "Vermelho",
+      "electoral_name": "Vermelho",
+      "civil_name": "NELSI COGUETTO MARIA",
+      "party": "PL",
+      "state": "PR",
+      "state_name": "Paraná"
+    },
+    {
+      "external_id": 204398,
+      "name": "Felipe Francischini",
+      "electoral_name": "Felipe Francischini",
+      "civil_name": "LUIS FELIPE BONATTO FRANCISCHINI",
+      "party": "PODE",
+      "state": "PR",
+      "state_name": "Paraná"
+    },
+    {
+      "external_id": 204404,
+      "name": "Lucas Redecker",
+      "electoral_name": "Lucas Redecker",
+      "civil_name": "LUCAS BELLO REDECKER",
+      "party": "PSD",
+      "state": "RS",
+      "state_name": "Rio Grande do Sul"
+    },
+    {
+      "external_id": 204406,
+      "name": "Pedro Westphalen",
+      "electoral_name": "Pedro Westphalen",
+      "civil_name": "PEDRO BANDARRA WESTPHALEN",
+      "party": "PP",
+      "state": "RS",
+      "state_name": "Rio Grande do Sul"
+    },
+    {
+      "external_id": 204407,
+      "name": "Fernanda Melchionna",
+      "electoral_name": "Fernanda Melchionna",
+      "civil_name": "FERNANDA MELCHIONNA E SILVA",
+      "party": "PSOL",
+      "state": "RS",
+      "state_name": "Rio Grande do Sul"
+    },
+    {
+      "external_id": 204408,
+      "name": "Gustinho Ribeiro",
+      "electoral_name": "Gustinho Ribeiro",
+      "civil_name": "LUIZ AUGUSTO CARVALHO RIBEIRO FILHO",
+      "party": "PP",
+      "state": "SE",
+      "state_name": "Sergipe"
+    },
+    {
+      "external_id": 204409,
+      "name": "Daniel Trzeciak",
+      "electoral_name": "Daniel Trzeciak",
+      "civil_name": "DANIEL TRZECIAK DUARTE",
+      "party": "PSDB",
+      "state": "RS",
+      "state_name": "Rio Grande do Sul"
+    },
+    {
+      "external_id": 204410,
+      "name": "Luisa Canziani",
+      "electoral_name": "Luisa Canziani",
+      "civil_name": "LUISA CANZIANI DOS SANTOS SILVEIRA",
+      "party": "UNIÃO",
+      "state": "PR",
+      "state_name": "Paraná"
+    },
+    {
+      "external_id": 204411,
+      "name": "Filipe Barros",
+      "electoral_name": "Filipe Barros",
+      "civil_name": "FILIPE BARROS BAPTISTA DE TOLEDO RIBEIRO",
+      "party": "PL",
+      "state": "PR",
+      "state_name": "Paraná"
+    },
+    {
+      "external_id": 204412,
+      "name": "Dr. Zacharias Calil",
+      "electoral_name": "Dr. Zacharias Calil",
+      "civil_name": "ZACARIAS CALIL HAMU",
+      "party": "MDB",
+      "state": "GO",
+      "state_name": "Goiás"
+    },
+    {
+      "external_id": 204416,
+      "name": "Sanderson",
+      "electoral_name": "Sanderson",
+      "civil_name": "UBIRATAN ANTUNES SANDERSON",
+      "party": "PL",
+      "state": "RS",
+      "state_name": "Rio Grande do Sul"
+    },
+    {
+      "external_id": 204419,
+      "name": "Glaustin da Fokus",
+      "electoral_name": "Glaustin da Fokus",
+      "civil_name": "GLAUSKSTON BATISTA RIOS",
+      "party": "PODE",
+      "state": "GO",
+      "state_name": "Goiás"
+    },
+    {
+      "external_id": 204423,
+      "name": "André Ferreira",
+      "electoral_name": "André Ferreira",
+      "civil_name": "ANDRÉ FERREIRA RODRIGUES",
+      "party": "PL",
+      "state": "PE",
+      "state_name": "Pernambuco"
+    },
+    {
+      "external_id": 204425,
+      "name": "Silvio Costa Filho",
+      "electoral_name": "Silvio Costa Filho",
+      "civil_name": "SILVIO SERAFIM COSTA FILHO",
+      "party": "REPUBLICANOS",
+      "state": "PE",
+      "state_name": "Pernambuco"
+    },
+    {
+      "external_id": 204426,
+      "name": "Carlos Veras",
+      "electoral_name": "Carlos Veras",
+      "civil_name": "JOSÉ CARLOS VERAS DOS SANTOS",
+      "party": "PT",
+      "state": "PE",
+      "state_name": "Pernambuco"
+    },
+    {
+      "external_id": 204427,
+      "name": "Fernando Rodolfo",
+      "electoral_name": "Fernando Rodolfo",
+      "civil_name": "FERNANDO RODOLFO TENORIO DE VASCONCELOS",
+      "party": "PRD",
+      "state": "PE",
+      "state_name": "Pernambuco"
+    },
+    {
+      "external_id": 204431,
+      "name": "Marcos Aurélio Sampaio",
+      "electoral_name": "Marcos Aurélio Sampaio",
+      "civil_name": "MARCOS AURÉLIO  PÁDUA RIBEIRO GONÇALVES DE SAMPAIO",
+      "party": "MDB",
+      "state": "PI",
+      "state_name": "Piauí"
+    },
+    {
+      "external_id": 204436,
+      "name": "Isnaldo Bulhões Jr.",
+      "electoral_name": "Isnaldo Bulhões Jr.",
+      "civil_name": "ISNALDO BULHOES BARROS JUNIOR",
+      "party": "MDB",
+      "state": "AL",
+      "state_name": "Alagoas"
+    },
+    {
+      "external_id": 204441,
+      "name": "Otoni de Paula",
+      "electoral_name": "Otoni de Paula",
+      "civil_name": "OTONI MOURA DE PAULO JUNIOR",
+      "party": "PSD",
+      "state": "RJ",
+      "state_name": "Rio de Janeiro"
+    },
+    {
+      "external_id": 204444,
+      "name": "Helio Lopes",
+      "electoral_name": "Helio Lopes",
+      "civil_name": "HELIO FERNANDO BARBOSA LOPES",
+      "party": "PL",
+      "state": "RJ",
+      "state_name": "Rio de Janeiro"
+    },
+    {
+      "external_id": 204445,
+      "name": "Fernando Mineiro",
+      "electoral_name": "Fernando Mineiro",
+      "civil_name": "FERNANDO WANDERLEY VARGAS DA SILVA",
+      "party": "PT",
+      "state": "RN",
+      "state_name": "Rio Grande do Norte"
+    },
+    {
+      "external_id": 204449,
+      "name": "Nelson Barbudo",
+      "electoral_name": "Nelson Barbudo",
+      "civil_name": "NELSON NED PREVIDENTE",
+      "party": "PODE",
+      "state": "MT",
+      "state_name": "Mato Grosso"
+    },
+    {
+      "external_id": 204450,
+      "name": "Doutor Luizinho",
+      "electoral_name": "Doutor Luizinho",
+      "civil_name": "LUIZ ANTONIO DE SOUZA TEIXEIRA JÚNIOR",
+      "party": "PP",
+      "state": "RJ",
+      "state_name": "Rio de Janeiro"
+    },
+    {
+      "external_id": 204453,
+      "name": "Natália Bonavides",
+      "electoral_name": "Natália Bonavides",
+      "civil_name": "NATÁLIA BASTOS BONAVIDES",
+      "party": "PT",
+      "state": "RN",
+      "state_name": "Rio Grande do Norte"
+    },
+    {
+      "external_id": 204455,
+      "name": "Luiz Lima",
+      "electoral_name": "Luiz Lima",
+      "civil_name": "LUIZ EDUARDO CARNEIRO DA SILVA DE SOUZA LIMA",
+      "party": "NOVO",
+      "state": "RJ",
+      "state_name": "Rio de Janeiro"
+    },
+    {
+      "external_id": 204456,
+      "name": "Gutemberg Reis",
+      "electoral_name": "Gutemberg Reis",
+      "civil_name": "GUTEMBERG REIS DE OLIVEIRA",
+      "party": "MDB",
+      "state": "RJ",
+      "state_name": "Rio de Janeiro"
+    },
+    {
+      "external_id": 204457,
+      "name": "Juninho do Pneu",
+      "electoral_name": "Juninho do Pneu",
+      "civil_name": "ROGERIO TEIXEIRA JUNIOR",
+      "party": "PSDB",
+      "state": "RJ",
+      "state_name": "Rio de Janeiro"
+    },
+    {
+      "external_id": 204459,
+      "name": "Daniela do Waguinho",
+      "electoral_name": "Daniela do Waguinho",
+      "civil_name": "DANIELA MOTE DE SOUZA CARNEIRO",
+      "party": "REPUBLICANOS",
+      "state": "RJ",
+      "state_name": "Rio de Janeiro"
+    },
+    {
+      "external_id": 204460,
+      "name": "Carlos Jordy",
+      "electoral_name": "Carlos Jordy",
+      "civil_name": "Carlos Roberto Jordy Coelho de Mattos",
+      "party": "PL",
+      "state": "RJ",
+      "state_name": "Rio de Janeiro"
+    },
+    {
+      "external_id": 204462,
+      "name": "Chris Tonietto",
+      "electoral_name": "Chris Tonietto",
+      "civil_name": "CHRISTINE NOGUEIRA DOS REIS TONIETTO",
+      "party": "PL",
+      "state": "RJ",
+      "state_name": "Rio de Janeiro"
+    },
+    {
+      "external_id": 204464,
+      "name": "Talíria Petrone",
+      "electoral_name": "Talíria Petrone",
+      "civil_name": "TALIRIA PETRONE SOARES",
+      "party": "PSOL",
+      "state": "RJ",
+      "state_name": "Rio de Janeiro"
+    },
+    {
+      "external_id": 204472,
+      "name": "José Medeiros",
+      "electoral_name": "José Medeiros",
+      "civil_name": "JOSE ANTONIO DOS SANTOS MEDEIROS",
+      "party": "PL",
+      "state": "MT",
+      "state_name": "Mato Grosso"
+    },
+    {
+      "external_id": 204473,
+      "name": "General Girão",
+      "electoral_name": "General Girão",
+      "civil_name": "ELIÉSER GIRÃO MONTEIRO FILHO",
+      "party": "PL",
+      "state": "RN",
+      "state_name": "Rio Grande do Norte"
+    },
+    {
+      "external_id": 204474,
+      "name": "Juarez Costa",
+      "electoral_name": "Juarez Costa",
+      "civil_name": "JUAREZ ALVES DA COSTA",
+      "party": "REPUBLICANOS",
+      "state": "MT",
+      "state_name": "Mato Grosso"
+    },
+    {
+      "external_id": 204479,
+      "name": "Nicoletti",
+      "electoral_name": "Nicoletti",
+      "civil_name": "ANTONIO CARLOS NICOLETTI",
+      "party": "PL",
+      "state": "RR",
+      "state_name": "Roraima"
+    },
+    {
+      "external_id": 204480,
+      "name": "Rogério Correia",
+      "electoral_name": "Rogério Correia",
+      "civil_name": "ROGÉRIO CORREIA DE MOURA BAPTISTA",
+      "party": "PT",
+      "state": "MG",
+      "state_name": "Minas Gerais"
+    },
+    {
+      "external_id": 204481,
+      "name": "Dr. Jaziel",
+      "electoral_name": "Dr. Jaziel",
+      "civil_name": "JAZIEL PEREIRA DE SOUSA",
+      "party": "PL",
+      "state": "CE",
+      "state_name": "Ceará"
+    },
+    {
+      "external_id": 204482,
+      "name": "Euclydes Pettersen",
+      "electoral_name": "Euclydes Pettersen",
+      "civil_name": "EUCLYDES MARCOS PETTERSEN NETO",
+      "party": "REPUBLICANOS",
+      "state": "MG",
+      "state_name": "Minas Gerais"
+    },
+    {
+      "external_id": 204485,
+      "name": "Luiz Carlos Motta",
+      "electoral_name": "Luiz Carlos Motta",
+      "civil_name": "LUIZ CARLOS MOTTA",
+      "party": "PL",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 204486,
+      "name": "Mauro Benevides Filho",
+      "electoral_name": "Mauro Benevides Filho",
+      "civil_name": "CARLOS MAURO BENEVIDES FILHO",
+      "party": "UNIÃO",
+      "state": "CE",
+      "state_name": "Ceará"
+    },
+    {
+      "external_id": 204488,
+      "name": "Célio Studart",
+      "electoral_name": "Célio Studart",
+      "civil_name": "CELIO STUDART BARBOSA",
+      "party": "PSD",
+      "state": "CE",
+      "state_name": "Ceará"
+    },
+    {
+      "external_id": 204489,
+      "name": "Robério Monteiro",
+      "electoral_name": "Robério Monteiro",
+      "civil_name": "MARCOS ROBERIO RIBEIRO MONTEIRO",
+      "party": "PSB",
+      "state": "CE",
+      "state_name": "Ceará"
+    },
+    {
+      "external_id": 204491,
+      "name": "Gilberto Abramo",
+      "electoral_name": "Gilberto Abramo",
+      "civil_name": "GILBERTO APARECIDO ABRAMO",
+      "party": "REPUBLICANOS",
+      "state": "MG",
+      "state_name": "Minas Gerais"
+    },
+    {
+      "external_id": 204492,
+      "name": "Paulo Guedes",
+      "electoral_name": "Paulo Guedes",
+      "civil_name": "PAULO JOSE CARLOS GUEDES",
+      "party": "PT",
+      "state": "MG",
+      "state_name": "Minas Gerais"
+    },
+    {
+      "external_id": 204494,
+      "name": "Fred Costa",
+      "electoral_name": "Fred Costa",
+      "civil_name": "FREDERICO BORGES DA COSTA",
+      "party": "PRD",
+      "state": "MG",
+      "state_name": "Minas Gerais"
+    },
+    {
+      "external_id": 204495,
+      "name": "Airton Faleiro",
+      "electoral_name": "Airton Faleiro",
+      "civil_name": "AIRTON LUIZ FALEIRO",
+      "party": "PT",
+      "state": "PA",
+      "state_name": "Pará"
+    },
+    {
+      "external_id": 204496,
+      "name": "Celso Sabino",
+      "electoral_name": "Celso Sabino",
+      "civil_name": "CELSO SABINO DE OLIVEIRA",
+      "party": "PDT",
+      "state": "PA",
+      "state_name": "Pará"
+    },
+    {
+      "external_id": 204497,
+      "name": "Júnior Ferrari",
+      "electoral_name": "Júnior Ferrari",
+      "civil_name": "JOÃO FERRARI JÚNIOR",
+      "party": "PSD",
+      "state": "PA",
+      "state_name": "Pará"
+    },
+    {
+      "external_id": 204498,
+      "name": "Olival Marques",
+      "electoral_name": "Olival Marques",
+      "civil_name": "OLIVAL HENRIQUE MARQUES DE SOUZA",
+      "party": "PODE",
+      "state": "PA",
+      "state_name": "Pará"
+    },
+    {
+      "external_id": 204501,
+      "name": "Alencar Santana",
+      "electoral_name": "Alencar Santana",
+      "civil_name": "ALENCAR SANTANA BRAGA",
+      "party": "PT",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 204504,
+      "name": "Cezinha de Madureira",
+      "electoral_name": "Cezinha de Madureira",
+      "civil_name": "ANTONIO CEZAR CORREIA FREIRE",
+      "party": "PL",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 204506,
+      "name": "Marcos Pereira",
+      "electoral_name": "Marcos Pereira",
+      "civil_name": "MARCOS ANTONIO PEREIRA",
+      "party": "REPUBLICANOS",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 204508,
+      "name": "Igor Timo",
+      "electoral_name": "Igor Timo",
+      "civil_name": "IGOR TARCIANO TIMO",
+      "party": "UNIÃO",
+      "state": "MG",
+      "state_name": "Minas Gerais"
+    },
+    {
+      "external_id": 204511,
+      "name": "David Soares",
+      "electoral_name": "David Soares",
+      "civil_name": "DAVID BEZERRA RIBEIRO SOARES",
+      "party": "PODE",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 204512,
+      "name": "Delegado Marcelo Freitas",
+      "electoral_name": "Delegado Marcelo Freitas",
+      "civil_name": "MARCELO EDUARDO FREITAS",
+      "party": "UNIÃO",
+      "state": "MG",
+      "state_name": "Minas Gerais"
+    },
+    {
+      "external_id": 204515,
+      "name": "André Janones",
+      "electoral_name": "André Janones",
+      "civil_name": "ANDRE LUIS GASPAR JANONES",
+      "party": "REDE",
+      "state": "MG",
+      "state_name": "Minas Gerais"
+    },
+    {
+      "external_id": 204517,
+      "name": "Zé Vitor",
+      "electoral_name": "Zé Vitor",
+      "civil_name": "JOSE VITOR DE RESENDE AGUIAR",
+      "party": "PL",
+      "state": "MG",
+      "state_name": "Minas Gerais"
+    },
+    {
+      "external_id": 204518,
+      "name": "Dr. Frederico",
+      "electoral_name": "Dr. Frederico",
+      "civil_name": "FREDERICO DE CASTRO ESCALEIRA",
+      "party": "PL",
+      "state": "MG",
+      "state_name": "Minas Gerais"
+    },
+    {
+      "external_id": 204520,
+      "name": "Junio Amaral",
+      "electoral_name": "Junio Amaral",
+      "civil_name": "GERALDO JUNIO DO AMARAL",
+      "party": "PL",
+      "state": "MG",
+      "state_name": "Minas Gerais"
+    },
+    {
+      "external_id": 204524,
+      "name": "Pinheirinho",
+      "electoral_name": "Pinheirinho",
+      "civil_name": "ANTÔNIO PINHEIRO NETO",
+      "party": "PP",
+      "state": "MG",
+      "state_name": "Minas Gerais"
+    },
+    {
+      "external_id": 204525,
+      "name": "Rosana Valle",
+      "electoral_name": "Rosana Valle",
+      "civil_name": "ROSANA DE OLIVEIRA VALLE",
+      "party": "PL",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 204526,
+      "name": "Luiz Philippe de Orleans e Bragança",
+      "electoral_name": "Luiz Philippe de Orleans e Bragança",
+      "civil_name": "LUIZ PHILIPPE DE ORLEANS BRAGANÇA",
+      "party": "PL",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 204528,
+      "name": "Adriana Ventura",
+      "electoral_name": "Adriana Ventura",
+      "civil_name": "ADRIANA MIGUEL VENTURA",
+      "party": "NOVO",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 204531,
+      "name": "Guilherme Derrite",
+      "electoral_name": "Guilherme Derrite",
+      "civil_name": "GUILHERME MURARO DERRITE",
+      "party": "PP",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 204533,
+      "name": "Idilvan Alencar",
+      "electoral_name": "Idilvan Alencar",
+      "civil_name": "ANTONIO IDILVAN DE LIMA ALENCAR",
+      "party": "PSB",
+      "state": "CE",
+      "state_name": "Ceará"
+    },
+    {
+      "external_id": 204534,
+      "name": "Tabata Amaral",
+      "electoral_name": "Tabata Amaral",
+      "civil_name": "TABATA CLAUDIA AMARAL DE PONTES",
+      "party": "PSB",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 204535,
+      "name": "Sâmia Bomfim",
+      "electoral_name": "Sâmia Bomfim",
+      "civil_name": "SAMIA DE SOUZA BOMFIM",
+      "party": "PSOL",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 204536,
+      "name": "Kim Kataguiri",
+      "electoral_name": "Kim Kataguiri",
+      "civil_name": "KIM PATROCA KATAGUIRI",
+      "party": "MISSÃO",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 204539,
+      "name": "Hercílio Coelho Diniz",
+      "electoral_name": "Hercílio Coelho Diniz",
+      "civil_name": "HERCÍLIO ARAÚJO DINIZ FILHO",
+      "party": "MDB",
+      "state": "MG",
+      "state_name": "Minas Gerais"
+    },
+    {
+      "external_id": 204540,
+      "name": "Maria Rosas",
+      "electoral_name": "Maria Rosas",
+      "civil_name": "MARIA DO PARTO MENDES ROSAS",
+      "party": "REPUBLICANOS",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 204541,
+      "name": "Eduardo Bismarck",
+      "electoral_name": "Eduardo Bismarck",
+      "civil_name": "EDUARDO HENRIQUE MAIA BISMARCK",
+      "party": "PV",
+      "state": "CE",
+      "state_name": "Ceará"
+    },
+    {
+      "external_id": 204549,
+      "name": "AJ Albuquerque",
+      "electoral_name": "AJ Albuquerque",
+      "civil_name": "ANTONIO JOSE AGUIAR ALBUQUERQUE",
+      "party": "PP",
+      "state": "CE",
+      "state_name": "Ceará"
+    },
+    {
+      "external_id": 204550,
+      "name": "Júnior Mano",
+      "electoral_name": "Júnior Mano",
+      "civil_name": "ANTÔNIO LUIZ RODRIGUES MANO JÚNIOR",
+      "party": "PSB",
+      "state": "CE",
+      "state_name": "Ceará"
+    },
+    {
+      "external_id": 204553,
+      "name": "Pastor Sargento Isidório",
+      "electoral_name": "Pastor Sargento Isidório",
+      "civil_name": "MANOEL ISIDORIO DE SANTANA JUNIOR",
+      "party": "PODE",
+      "state": "BA",
+      "state_name": "Bahia"
+    },
+    {
+      "external_id": 204557,
+      "name": "Sidney Leite",
+      "electoral_name": "Sidney Leite",
+      "civil_name": "SIDNEY RICARDO DE OLIVEIRA LEITE",
+      "party": "PSD",
+      "state": "AM",
+      "state_name": "Amazonas"
+    },
+    {
+      "external_id": 204558,
+      "name": "Marcelo Nilo",
+      "electoral_name": "Marcelo Nilo",
+      "civil_name": "JOSÉ MARCELO DO NASCIMENTO NILO",
+      "party": "REPUBLICANOS",
+      "state": "BA",
+      "state_name": "Bahia"
+    },
+    {
+      "external_id": 204559,
+      "name": "Zé Neto",
+      "electoral_name": "Zé Neto",
+      "civil_name": "JOSÉ CERQUEIRA DE SANTANA NETO",
+      "party": "PT",
+      "state": "BA",
+      "state_name": "Bahia"
+    },
+    {
+      "external_id": 204560,
+      "name": "Adolfo Viana",
+      "electoral_name": "Adolfo Viana",
+      "civil_name": "ADOLFO VIANA DE CASTRO NETO",
+      "party": "PSDB",
+      "state": "BA",
+      "state_name": "Bahia"
+    },
+    {
+      "external_id": 204563,
+      "name": "Josimar Maranhãozinho",
+      "electoral_name": "Josimar Maranhãozinho",
+      "civil_name": "JOSIMAR CUNHA RODRIGUES",
+      "party": "PL",
+      "state": "MA",
+      "state_name": "Maranhão"
+    },
+    {
+      "external_id": 204566,
+      "name": "Marreca Filho",
+      "electoral_name": "Marreca Filho",
+      "civil_name": "ANTONIO DA CRUZ FILGUEIRA NETO",
+      "party": "PODE",
+      "state": "MA",
+      "state_name": "Maranhão"
+    },
+    {
+      "external_id": 204567,
+      "name": "Raimundo Costa",
+      "electoral_name": "Raimundo Costa",
+      "civil_name": "RAIMUNDO MAGALHÃES COSTA",
+      "party": "PSD",
+      "state": "BA",
+      "state_name": "Bahia"
+    },
+    {
+      "external_id": 204570,
+      "name": "Pastor Gil",
+      "electoral_name": "Pastor Gil",
+      "civil_name": "GILDENEMIR DE LIMA SOUSA",
+      "party": "PL",
+      "state": "MA",
+      "state_name": "Maranhão"
+    },
+    {
+      "external_id": 204572,
+      "name": "Capitão Alberto Neto",
+      "electoral_name": "Capitão Alberto Neto",
+      "civil_name": "ALBERTO BARROS CAVALCANTE NETO",
+      "party": "PL",
+      "state": "AM",
+      "state_name": "Amazonas"
+    },
+    {
+      "external_id": 204574,
+      "name": "Junior Lourenço",
+      "electoral_name": "Junior Lourenço",
+      "civil_name": "JOSE LOURENÇO BOMFIM JUNIOR",
+      "party": "MDB",
+      "state": "MA",
+      "state_name": "Maranhão"
+    },
+    {
+      "external_id": 205476,
+      "name": "Charles Fernandes",
+      "electoral_name": "Charles Fernandes",
+      "civil_name": "CHARLES FERNANDES SILVEIRA SANTANA",
+      "party": "PSD",
+      "state": "BA",
+      "state_name": "Bahia"
+    },
+    {
+      "external_id": 205550,
+      "name": "Jorge Braz",
+      "electoral_name": "Jorge Braz",
+      "civil_name": "JORGE BRAZ DE OLIVEIRA",
+      "party": "REPUBLICANOS",
+      "state": "RJ",
+      "state_name": "Rio de Janeiro"
+    },
+    {
+      "external_id": 206018,
+      "name": "Célia Xakriabá",
+      "electoral_name": "Célia Xakriabá",
+      "civil_name": "CÉLIA NUNES CORREA",
+      "party": "PSOL",
+      "state": "MG",
+      "state_name": "Minas Gerais"
+    },
+    {
+      "external_id": 209189,
+      "name": "Joseildo Ramos",
+      "electoral_name": "Joseildo Ramos",
+      "civil_name": "JOSEILDO RIBEIRO RAMOS",
+      "party": "PT",
+      "state": "BA",
+      "state_name": "Bahia"
+    },
+    {
+      "external_id": 209787,
+      "name": "Nikolas Ferreira",
+      "electoral_name": "Nikolas Ferreira",
+      "civil_name": "NIKOLAS FERREIRA DE OLIVEIRA",
+      "party": "PL",
+      "state": "MG",
+      "state_name": "Minas Gerais"
+    },
+    {
+      "external_id": 210989,
+      "name": "Bruno Farias",
+      "electoral_name": "Bruno Farias",
+      "civil_name": "BRUNO SOUZA FARIAS",
+      "party": "REPUBLICANOS",
+      "state": "MG",
+      "state_name": "Minas Gerais"
+    },
+    {
+      "external_id": 213762,
+      "name": "Carla Dickson",
+      "electoral_name": "Carla Dickson",
+      "civil_name": "HILKEA CARLA DE SOUZA MEDEIROS LIMA",
+      "party": "PL",
+      "state": "RN",
+      "state_name": "Rio Grande do Norte"
+    },
+    {
+      "external_id": 214694,
+      "name": "Jorge Goetten",
+      "electoral_name": "Jorge Goetten",
+      "civil_name": "JORGE GOETTEN DE LIMA",
+      "party": "REPUBLICANOS",
+      "state": "SC",
+      "state_name": "Santa Catarina"
+    },
+    {
+      "external_id": 215043,
+      "name": "Josivaldo JP",
+      "electoral_name": "Josivaldo JP",
+      "civil_name": "JOSIVALDO DOS SANTOS MELO",
+      "party": "UNIÃO",
+      "state": "MA",
+      "state_name": "Maranhão"
+    },
+    {
+      "external_id": 220526,
+      "name": "Gilvan da Federal",
+      "electoral_name": "Gilvan da Federal",
+      "civil_name": "GILVAN AGUIAR COSTA",
+      "party": "PL",
+      "state": "ES",
+      "state_name": "Espírito Santo"
+    },
+    {
+      "external_id": 220527,
+      "name": "Jack Rocha",
+      "electoral_name": "Jack Rocha",
+      "civil_name": "JACKELINE OLIVEIRA ROCHA",
+      "party": "PT",
+      "state": "ES",
+      "state_name": "Espírito Santo"
+    },
+    {
+      "external_id": 220528,
+      "name": "Dr. Victor Linhalis",
+      "electoral_name": "Dr. Victor Linhalis",
+      "civil_name": "VICTOR GAROZI LINHALIS",
+      "party": "PSB",
+      "state": "ES",
+      "state_name": "Espírito Santo"
+    },
+    {
+      "external_id": 220529,
+      "name": "Gilson Daniel",
+      "electoral_name": "Gilson Daniel",
+      "civil_name": "GILSON DANIEL BATISTA",
+      "party": "PODE",
+      "state": "ES",
+      "state_name": "Espírito Santo"
+    },
+    {
+      "external_id": 220530,
+      "name": "Messias Donato",
+      "electoral_name": "Messias Donato",
+      "civil_name": "Manoel Messias Donato Bezerra",
+      "party": "UNIÃO",
+      "state": "ES",
+      "state_name": "Espírito Santo"
+    },
+    {
+      "external_id": 220532,
+      "name": "Rafael Prudente",
+      "electoral_name": "Rafael Prudente",
+      "civil_name": "RAFAEL CAVALCANTI PRUDENTE",
+      "party": "MDB",
+      "state": "DF",
+      "state_name": "Distrito Federal"
+    },
+    {
+      "external_id": 220533,
+      "name": "Prof. Reginaldo Veras",
+      "electoral_name": "Prof. Reginaldo Veras",
+      "civil_name": "Reginaldo Veras Coelho",
+      "party": "PV",
+      "state": "DF",
+      "state_name": "Distrito Federal"
+    },
+    {
+      "external_id": 220534,
+      "name": "Fred Linhares",
+      "electoral_name": "Fred Linhares",
+      "civil_name": "DAVYS FREDERICO TEIXEIRA LINHARES",
+      "party": "REPUBLICANOS",
+      "state": "DF",
+      "state_name": "Distrito Federal"
+    },
+    {
+      "external_id": 220536,
+      "name": "Zé Haroldo Cathedral",
+      "electoral_name": "Zé Haroldo Cathedral",
+      "civil_name": "JOSÉ HAROLDO FIGUEIREDO CAMPOS",
+      "party": "UNIÃO",
+      "state": "RR",
+      "state_name": "Roraima"
+    },
+    {
+      "external_id": 220537,
+      "name": "Helena Lima",
+      "electoral_name": "Helena Lima",
+      "civil_name": "MARIA HELENA TEIXEIRA LIMA",
+      "party": "PSD",
+      "state": "RR",
+      "state_name": "Roraima"
+    },
+    {
+      "external_id": 220538,
+      "name": "Albuquerque",
+      "electoral_name": "Albuquerque",
+      "civil_name": "JOSÉ FRANCISCO LOPES DE ALBUQUERQUE",
+      "party": "REPUBLICANOS",
+      "state": "RR",
+      "state_name": "Roraima"
+    },
+    {
+      "external_id": 220539,
+      "name": "Defensor Stélio Dener",
+      "electoral_name": "Defensor Stélio Dener",
+      "civil_name": "STÉLIO DENER DE SOUZA CRUZ",
+      "party": "UNIÃO",
+      "state": "RR",
+      "state_name": "Roraima"
+    },
+    {
+      "external_id": 220540,
+      "name": "Duda Ramos",
+      "electoral_name": "Duda Ramos",
+      "civil_name": "DUDA BRITO RAMOS",
+      "party": "PODE",
+      "state": "RR",
+      "state_name": "Roraima"
+    },
+    {
+      "external_id": 220542,
+      "name": "Alexandre Guimarães",
+      "electoral_name": "Alexandre Guimarães",
+      "civil_name": "JOSÉ ALEXANDRE DOMINGUES GUIMARÃES",
+      "party": "MDB",
+      "state": "TO",
+      "state_name": "Tocantins"
+    },
+    {
+      "external_id": 220543,
+      "name": "Ricardo Ayres",
+      "electoral_name": "Ricardo Ayres",
+      "civil_name": "RICARDO AYRES DE CARVALHO",
+      "party": "REPUBLICANOS",
+      "state": "TO",
+      "state_name": "Tocantins"
+    },
+    {
+      "external_id": 220544,
+      "name": "Antonio Andrade",
+      "electoral_name": "Antonio Andrade",
+      "civil_name": "ANTONIO POINCARE ANDRADE FILHO",
+      "party": "PSDB",
+      "state": "TO",
+      "state_name": "Tocantins"
+    },
+    {
+      "external_id": 220545,
+      "name": "Filipe Martins",
+      "electoral_name": "Filipe Martins",
+      "civil_name": "FILIPE MARTINS DOS SANTOS",
+      "party": "PL",
+      "state": "TO",
+      "state_name": "Tocantins"
+    },
+    {
+      "external_id": 220546,
+      "name": "Rodolfo Nogueira",
+      "electoral_name": "Rodolfo Nogueira",
+      "civil_name": "RODOLFO OLIVEIRA NOGUEIRA",
+      "party": "PL",
+      "state": "MS",
+      "state_name": "Mato Grosso do Sul"
+    },
+    {
+      "external_id": 220547,
+      "name": "Marcos Pollon",
+      "electoral_name": "Marcos Pollon",
+      "civil_name": "MARCOS SBOROWSKI POLLON",
+      "party": "PL",
+      "state": "MS",
+      "state_name": "Mato Grosso do Sul"
+    },
+    {
+      "external_id": 220548,
+      "name": "Camila Jara",
+      "electoral_name": "Camila Jara",
+      "civil_name": "CAMILA BAZACHI JARA MARZOCHI",
+      "party": "PT",
+      "state": "MS",
+      "state_name": "Mato Grosso do Sul"
+    },
+    {
+      "external_id": 220549,
+      "name": "Any Ortiz",
+      "electoral_name": "Any Ortiz",
+      "civil_name": "ANY MACHADO ORTIZ",
+      "party": "PP",
+      "state": "RS",
+      "state_name": "Rio Grande do Sul"
+    },
+    {
+      "external_id": 220550,
+      "name": "Mauricio Marcon",
+      "electoral_name": "Mauricio Marcon",
+      "civil_name": "MAURICIO BEDIN MARCON",
+      "party": "PL",
+      "state": "RS",
+      "state_name": "Rio Grande do Sul"
+    },
+    {
+      "external_id": 220551,
+      "name": "Franciane Bayer",
+      "electoral_name": "Franciane Bayer",
+      "civil_name": "FRANCIANE ABADE BAYER MULLER",
+      "party": "REPUBLICANOS",
+      "state": "RS",
+      "state_name": "Rio Grande do Sul"
+    },
+    {
+      "external_id": 220552,
+      "name": "Zucco",
+      "electoral_name": "Zucco",
+      "civil_name": "LUCIANO LORENZINI ZUCCO",
+      "party": "PL",
+      "state": "RS",
+      "state_name": "Rio Grande do Sul"
+    },
+    {
+      "external_id": 220553,
+      "name": "Denise Pessôa",
+      "electoral_name": "Denise Pessôa",
+      "civil_name": "DENISE DA SILVA PESSÔA",
+      "party": "PT",
+      "state": "RS",
+      "state_name": "Rio Grande do Sul"
+    },
+    {
+      "external_id": 220554,
+      "name": "Alexandre Lindenmeyer",
+      "electoral_name": "Alexandre Lindenmeyer",
+      "civil_name": "ALEXANDRE DUARTE LINDENMEYER",
+      "party": "PT",
+      "state": "RS",
+      "state_name": "Rio Grande do Sul"
+    },
+    {
+      "external_id": 220555,
+      "name": "Daiana Santos",
+      "electoral_name": "Daiana Santos",
+      "civil_name": "DAIANA SILVA DOS SANTOS",
+      "party": "PCdoB",
+      "state": "RS",
+      "state_name": "Rio Grande do Sul"
+    },
+    {
+      "external_id": 220556,
+      "name": "Ana Paula Lima",
+      "electoral_name": "Ana Paula Lima",
+      "civil_name": "ANA PAULA DE SOUZA LIMA",
+      "party": "PT",
+      "state": "SC",
+      "state_name": "Santa Catarina"
+    },
+    {
+      "external_id": 220557,
+      "name": "Daniela Reinehr",
+      "electoral_name": "Daniela Reinehr",
+      "civil_name": "DANIELA CRISTINA REINEHR",
+      "party": "PL",
+      "state": "SC",
+      "state_name": "Santa Catarina"
+    },
+    {
+      "external_id": 220558,
+      "name": "Zé Trovão",
+      "electoral_name": "Zé Trovão",
+      "civil_name": "MARCOS ANTONIO PEREIRA GOMES",
+      "party": "PL",
+      "state": "SC",
+      "state_name": "Santa Catarina"
+    },
+    {
+      "external_id": 220559,
+      "name": "Julia Zanatta",
+      "electoral_name": "Julia Zanatta",
+      "civil_name": "JULIA PEDROSO ZANATTA",
+      "party": "PL",
+      "state": "SC",
+      "state_name": "Santa Catarina"
+    },
+    {
+      "external_id": 220560,
+      "name": "Thiago de Joaldo",
+      "electoral_name": "Thiago de Joaldo",
+      "civil_name": "JOSE THIAGO ALVES DE CARVALHO",
+      "party": "REPUBLICANOS",
+      "state": "SE",
+      "state_name": "Sergipe"
+    },
+    {
+      "external_id": 220561,
+      "name": "Delegada Katarina",
+      "electoral_name": "Delegada Katarina",
+      "civil_name": "KATARINA FEITOZA LIMA SANTANA",
+      "party": "PSD",
+      "state": "SE",
+      "state_name": "Sergipe"
+    },
+    {
+      "external_id": 220563,
+      "name": "Icaro de Valmir",
+      "electoral_name": "Icaro de Valmir",
+      "civil_name": "ICARO BARBOSA COSTA",
+      "party": "REPUBLICANOS",
+      "state": "SE",
+      "state_name": "Sergipe"
+    },
+    {
+      "external_id": 220564,
+      "name": "Yandra Moura",
+      "electoral_name": "Yandra Moura",
+      "civil_name": "YANDRA BARRETO FERREIRA",
+      "party": "UNIÃO",
+      "state": "SE",
+      "state_name": "Sergipe"
+    },
+    {
+      "external_id": 220565,
+      "name": "Delegada Adriana Accorsi",
+      "electoral_name": "Delegada Adriana Accorsi",
+      "civil_name": "ADRIANA SAUTHIER ACCORSI",
+      "party": "PT",
+      "state": "GO",
+      "state_name": "Goiás"
+    },
+    {
+      "external_id": 220566,
+      "name": "Lêda Borges",
+      "electoral_name": "Lêda Borges",
+      "civil_name": "Lêda Borges de Moura",
+      "party": "REPUBLICANOS",
+      "state": "GO",
+      "state_name": "Goiás"
+    },
+    {
+      "external_id": 220567,
+      "name": "Jeferson Rodrigues",
+      "electoral_name": "Jeferson Rodrigues",
+      "civil_name": "JEFERSON RODRIGUES LEMOS",
+      "party": "PSDB",
+      "state": "GO",
+      "state_name": "Goiás"
+    },
+    {
+      "external_id": 220568,
+      "name": "Gustavo Gayer",
+      "electoral_name": "Gustavo Gayer",
+      "civil_name": "GUSTAVO GAYER MACHADO DE ARAUJO",
+      "party": "PL",
+      "state": "GO",
+      "state_name": "Goiás"
+    },
+    {
+      "external_id": 220569,
+      "name": "Silvye Alves",
+      "electoral_name": "Silvye Alves",
+      "civil_name": "SILVYE ALVES DA SILVA",
+      "party": "UNIÃO",
+      "state": "GO",
+      "state_name": "Goiás"
+    },
+    {
+      "external_id": 220570,
+      "name": "Dr. Ismael Alexandrino",
+      "electoral_name": "Dr. Ismael Alexandrino",
+      "civil_name": "ISMAEL ALEXANDRINO JUNIOR",
+      "party": "PSD",
+      "state": "GO",
+      "state_name": "Goiás"
+    },
+    {
+      "external_id": 220571,
+      "name": "Daniel Agrobom",
+      "electoral_name": "Daniel Agrobom",
+      "civil_name": "DANIEL VIEIRA RAMOS",
+      "party": "PSD",
+      "state": "GO",
+      "state_name": "Goiás"
+    },
+    {
+      "external_id": 220572,
+      "name": "Marussa Boldrin",
+      "electoral_name": "Marussa Boldrin",
+      "civil_name": "MARUSSA CASSIA FAVARO BOLDRIN",
+      "party": "REPUBLICANOS",
+      "state": "GO",
+      "state_name": "Goiás"
+    },
+    {
+      "external_id": 220573,
+      "name": "Dorinaldo Malafaia",
+      "electoral_name": "Dorinaldo Malafaia",
+      "civil_name": "DORINALDO BARBOSA MALAFAIA",
+      "party": "PT",
+      "state": "AP",
+      "state_name": "Amapá"
+    },
+    {
+      "external_id": 220574,
+      "name": "Cabo Gilberto Silva",
+      "electoral_name": "Cabo Gilberto Silva",
+      "civil_name": "GILBERTO GOMES DA SILVA",
+      "party": "PL",
+      "state": "PB",
+      "state_name": "Paraíba"
+    },
+    {
+      "external_id": 220576,
+      "name": "Alfredo Gaspar",
+      "electoral_name": "Alfredo Gaspar",
+      "civil_name": "ALFREDO GASPAR DE MENDONÇA NETO",
+      "party": "PL",
+      "state": "AL",
+      "state_name": "Alagoas"
+    },
+    {
+      "external_id": 220578,
+      "name": "Josenildo",
+      "electoral_name": "Josenildo",
+      "civil_name": "JOSENILDO SANTOS ABRANTES",
+      "party": "REPUBLICANOS",
+      "state": "AP",
+      "state_name": "Amapá"
+    },
+    {
+      "external_id": 220581,
+      "name": "Luciano Amaral",
+      "electoral_name": "Luciano Amaral",
+      "civil_name": "LUCIANO SURUAGY DO AMARAL FILHO",
+      "party": "PSD",
+      "state": "AL",
+      "state_name": "Alagoas"
+    },
+    {
+      "external_id": 220582,
+      "name": "Daniel Barbosa",
+      "electoral_name": "Daniel Barbosa",
+      "civil_name": "DANIEL BARBOSA DE ALMEIDA SILVA",
+      "party": "PP",
+      "state": "AL",
+      "state_name": "Alagoas"
+    },
+    {
+      "external_id": 220583,
+      "name": "Delegado Fabio Costa",
+      "electoral_name": "Delegado Fabio Costa",
+      "civil_name": "FABIO MICHEY COSTA DA SILVA",
+      "party": "PP",
+      "state": "AL",
+      "state_name": "Alagoas"
+    },
+    {
+      "external_id": 220584,
+      "name": "Murilo Galdino",
+      "electoral_name": "Murilo Galdino",
+      "civil_name": "CÁSSIO MURILO GALDINO DE ARAÚJO",
+      "party": "REPUBLICANOS",
+      "state": "PB",
+      "state_name": "Paraíba"
+    },
+    {
+      "external_id": 220585,
+      "name": "Mersinho Lucena",
+      "electoral_name": "Mersinho Lucena",
+      "civil_name": "FRANCISCO EMERSON ASSIS DE LUCENA",
+      "party": "PSD",
+      "state": "PB",
+      "state_name": "Paraíba"
+    },
+    {
+      "external_id": 220586,
+      "name": "Rafael Brito",
+      "electoral_name": "Rafael Brito",
+      "civil_name": "RAFAEL DE GOES BRITO",
+      "party": "MDB",
+      "state": "AL",
+      "state_name": "Alagoas"
+    },
+    {
+      "external_id": 220588,
+      "name": "Roberto Duarte",
+      "electoral_name": "Roberto Duarte",
+      "civil_name": "ROBERTO DUARTE JUNIOR",
+      "party": "REPUBLICANOS",
+      "state": "AC",
+      "state_name": "Acre"
+    },
+    {
+      "external_id": 220589,
+      "name": "Eduardo Velloso",
+      "electoral_name": "Eduardo Velloso",
+      "civil_name": "EDUARDO OVÍDIO BORGES DE VELLOSO VIANNA",
+      "party": "SOLIDARIEDADE",
+      "state": "AC",
+      "state_name": "Acre"
+    },
+    {
+      "external_id": 220590,
+      "name": "Coronel Ulysses",
+      "electoral_name": "Coronel Ulysses",
+      "civil_name": "ULYSSES FREITAS PEREIRA DE ARAÚJO",
+      "party": "UNIÃO",
+      "state": "AC",
+      "state_name": "Acre"
+    },
+    {
+      "external_id": 220591,
+      "name": "Meire Serafim",
+      "electoral_name": "Meire Serafim",
+      "civil_name": "ROZIMEIRE RIBEIRO ANDRADE",
+      "party": "UNIÃO",
+      "state": "AC",
+      "state_name": "Acre"
+    },
+    {
+      "external_id": 220592,
+      "name": "Zezinho Barbary",
+      "electoral_name": "Zezinho Barbary",
+      "civil_name": "JOSÉ ESTEPHAN AMORIM BARBARY FILHO",
+      "party": "PP",
+      "state": "AC",
+      "state_name": "Acre"
+    },
+    {
+      "external_id": 220594,
+      "name": "Coronel Assis",
+      "electoral_name": "Coronel Assis",
+      "civil_name": "JONILDO JOSÉ DE ASSIS",
+      "party": "PL",
+      "state": "MT",
+      "state_name": "Mato Grosso"
+    },
+    {
+      "external_id": 220595,
+      "name": "Coronel Fernanda",
+      "electoral_name": "Coronel Fernanda",
+      "civil_name": "RUBIA FERNANDA DINIZ ROBSON SANTOS DE SIQUEIRA",
+      "party": "PL",
+      "state": "MT",
+      "state_name": "Mato Grosso"
+    },
+    {
+      "external_id": 220597,
+      "name": "Thiago Flores",
+      "electoral_name": "Thiago Flores",
+      "civil_name": "THIAGO LEITE FLORES PEREIRA",
+      "party": "UNIÃO",
+      "state": "RO",
+      "state_name": "Rondônia"
+    },
+    {
+      "external_id": 220598,
+      "name": "Tarcísio Motta",
+      "electoral_name": "Tarcísio Motta",
+      "civil_name": "TARCISIO MOTTA DE CARVALHO",
+      "party": "PSOL",
+      "state": "RJ",
+      "state_name": "Rio de Janeiro"
+    },
+    {
+      "external_id": 220599,
+      "name": "Marcelo Crivella",
+      "electoral_name": "Marcelo Crivella",
+      "civil_name": "MARCELO BEZERRA  CRIVELLA",
+      "party": "REPUBLICANOS",
+      "state": "RJ",
+      "state_name": "Rio de Janeiro"
+    },
+    {
+      "external_id": 220602,
+      "name": "Dimas Gadelha",
+      "electoral_name": "Dimas Gadelha",
+      "civil_name": "DIMAS DE PAIVA GADELHA JUNIOR",
+      "party": "PT",
+      "state": "RJ",
+      "state_name": "Rio de Janeiro"
+    },
+    {
+      "external_id": 220603,
+      "name": "Dani Cunha",
+      "electoral_name": "Dani Cunha",
+      "civil_name": "DANIELLE DYTZ DA CUNHA",
+      "party": "PL",
+      "state": "RJ",
+      "state_name": "Rio de Janeiro"
+    },
+    {
+      "external_id": 220604,
+      "name": "Marcos Tavares",
+      "electoral_name": "Marcos Tavares",
+      "civil_name": "MARCOS PAULO BARBOSA TAVARES",
+      "party": "PODE",
+      "state": "RJ",
+      "state_name": "Rio de Janeiro"
+    },
+    {
+      "external_id": 220605,
+      "name": "Bandeira de Mello",
+      "electoral_name": "Bandeira de Mello",
+      "civil_name": "EDUARDO CARVALHO BANDEIRA DE MELLO",
+      "party": "PV",
+      "state": "RJ",
+      "state_name": "Rio de Janeiro"
+    },
+    {
+      "external_id": 220606,
+      "name": "Reimont",
+      "electoral_name": "Reimont",
+      "civil_name": "REIMONT LUIZ OTONI SANTA BARBARA",
+      "party": "PT",
+      "state": "RJ",
+      "state_name": "Rio de Janeiro"
+    },
+    {
+      "external_id": 220607,
+      "name": "Max Lemos",
+      "electoral_name": "Max Lemos",
+      "civil_name": "MAX RODRIGUES LEMOS",
+      "party": "UNIÃO",
+      "state": "RJ",
+      "state_name": "Rio de Janeiro"
+    },
+    {
+      "external_id": 220608,
+      "name": "Cristiane Lopes",
+      "electoral_name": "Cristiane Lopes",
+      "civil_name": "CRISTIANE LOPES DA LUZ",
+      "party": "PODE",
+      "state": "RO",
+      "state_name": "Rondônia"
+    },
+    {
+      "external_id": 220609,
+      "name": "Maurício Carvalho",
+      "electoral_name": "Maurício Carvalho",
+      "civil_name": "MAURICIO FONSECA RIBEIRO CARVALHO DE MORAES",
+      "party": "UNIÃO",
+      "state": "RO",
+      "state_name": "Rondônia"
+    },
+    {
+      "external_id": 220610,
+      "name": "Dr. Fernando Máximo",
+      "electoral_name": "Dr. Fernando Máximo",
+      "civil_name": "FERNANDO RODRIGUES MÁXIMO",
+      "party": "PL",
+      "state": "RO",
+      "state_name": "Rondônia"
+    },
+    {
+      "external_id": 220611,
+      "name": "General Pazuello",
+      "electoral_name": "General Pazuello",
+      "civil_name": "EDUARDO PAZUELLO",
+      "party": "PL",
+      "state": "RJ",
+      "state_name": "Rio de Janeiro"
+    },
+    {
+      "external_id": 220612,
+      "name": "Bebeto",
+      "electoral_name": "Bebeto",
+      "civil_name": "Carlos Roberto Rodrigues",
+      "party": "PP",
+      "state": "RJ",
+      "state_name": "Rio de Janeiro"
+    },
+    {
+      "external_id": 220613,
+      "name": "Roberto Monteiro Pai",
+      "electoral_name": "Roberto Monteiro Pai",
+      "civil_name": "ROBERTO LUIZ RODRIGUES DE OLIVEIRA",
+      "party": "PL",
+      "state": "RJ",
+      "state_name": "Rio de Janeiro"
+    },
+    {
+      "external_id": 220614,
+      "name": "Dr. Daniel Soranz",
+      "electoral_name": "Dr. Daniel Soranz",
+      "civil_name": "DANIEL RICARDO SORANZ PINTO",
+      "party": "PSD",
+      "state": "RJ",
+      "state_name": "Rio de Janeiro"
+    },
+    {
+      "external_id": 220615,
+      "name": "Pastor Henrique Vieira",
+      "electoral_name": "Pastor Henrique Vieira",
+      "civil_name": "HENRIQUE DOS SANTOS VIEIRA LIMA",
+      "party": "PSOL",
+      "state": "RJ",
+      "state_name": "Rio de Janeiro"
+    },
+    {
+      "external_id": 220616,
+      "name": "Luciano Vieira",
+      "electoral_name": "Luciano Vieira",
+      "civil_name": "LUCIANO VIEIRA MENDES",
+      "party": "PSDB",
+      "state": "RJ",
+      "state_name": "Rio de Janeiro"
+    },
+    {
+      "external_id": 220617,
+      "name": "Murillo Gouvea",
+      "electoral_name": "Murillo Gouvea",
+      "civil_name": "MURILLO GOUVEA RODRIGUES",
+      "party": "PSDB",
+      "state": "RJ",
+      "state_name": "Rio de Janeiro"
+    },
+    {
+      "external_id": 220618,
+      "name": "Sargento Portugal",
+      "electoral_name": "Sargento Portugal",
+      "civil_name": "JOSÉ PORTUGAL NETO",
+      "party": "PODE",
+      "state": "RJ",
+      "state_name": "Rio de Janeiro"
+    },
+    {
+      "external_id": 220620,
+      "name": "Rosângela Reis",
+      "electoral_name": "Rosângela Reis",
+      "civil_name": "ROSANGELA DE OLIVEIRA CAMPOS REIS",
+      "party": "PL",
+      "state": "MG",
+      "state_name": "Minas Gerais"
+    },
+    {
+      "external_id": 220621,
+      "name": "Sargento Gonçalves",
+      "electoral_name": "Sargento Gonçalves",
+      "civil_name": "Evandro Gonçalves da Silva Júnior",
+      "party": "PL",
+      "state": "RN",
+      "state_name": "Rio Grande do Norte"
+    },
+    {
+      "external_id": 220622,
+      "name": "Nely Aquino",
+      "electoral_name": "Nely Aquino",
+      "civil_name": "NELI PEREIRA DE AQUINO",
+      "party": "PODE",
+      "state": "MG",
+      "state_name": "Minas Gerais"
+    },
+    {
+      "external_id": 220623,
+      "name": "Duda Salabert",
+      "electoral_name": "Duda Salabert",
+      "civil_name": "DUDA SALABERT ROSA",
+      "party": "PSOL",
+      "state": "MG",
+      "state_name": "Minas Gerais"
+    },
+    {
+      "external_id": 220624,
+      "name": "Robinson Faria",
+      "electoral_name": "Robinson Faria",
+      "civil_name": "ROBINSON MESQUITA DE FARIA",
+      "party": "PP",
+      "state": "RN",
+      "state_name": "Rio Grande do Norte"
+    },
+    {
+      "external_id": 220625,
+      "name": "Delegada Ione",
+      "electoral_name": "Delegada Ione",
+      "civil_name": "IONE MARIA MOREIRA DIAS BARBOSA",
+      "party": "PL",
+      "state": "MG",
+      "state_name": "Minas Gerais"
+    },
+    {
+      "external_id": 220626,
+      "name": "Rafael Simoes",
+      "electoral_name": "Rafael Simoes",
+      "civil_name": "RAFAEL TADEU SIMÕES",
+      "party": "UNIÃO",
+      "state": "MG",
+      "state_name": "Minas Gerais"
+    },
+    {
+      "external_id": 220628,
+      "name": "Mauricio do Vôlei",
+      "electoral_name": "Mauricio do Vôlei",
+      "civil_name": "MAURICIO LUIZ DE SOUZA",
+      "party": "PL",
+      "state": "MG",
+      "state_name": "Minas Gerais"
+    },
+    {
+      "external_id": 220629,
+      "name": "Dandara",
+      "electoral_name": "Dandara",
+      "civil_name": "DANDARA TONANTZIN SILVA CASTRO",
+      "party": "PT",
+      "state": "MG",
+      "state_name": "Minas Gerais"
+    },
+    {
+      "external_id": 220630,
+      "name": "Pedro Aihara",
+      "electoral_name": "Pedro Aihara",
+      "civil_name": "PEDRO DOSHIKAZU PIANCHAO AIHARA",
+      "party": "PP",
+      "state": "MG",
+      "state_name": "Minas Gerais"
+    },
+    {
+      "external_id": 220631,
+      "name": "Samuel Viana",
+      "electoral_name": "Samuel Viana",
+      "civil_name": "SAMUEL JOSÉ RODRIGUES DE VIANA",
+      "party": "UNIÃO",
+      "state": "MG",
+      "state_name": "Minas Gerais"
+    },
+    {
+      "external_id": 220632,
+      "name": "Ana Pimentel",
+      "electoral_name": "Ana Pimentel",
+      "civil_name": "ANA CRISTINA DE LIMA PIMENTEL",
+      "party": "PT",
+      "state": "MG",
+      "state_name": "Minas Gerais"
+    },
+    {
+      "external_id": 220633,
+      "name": "Ricardo Salles",
+      "electoral_name": "Ricardo Salles",
+      "civil_name": "RICARDO DE AQUINO SALLES",
+      "party": "NOVO",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 220635,
+      "name": "Bruno Ganem",
+      "electoral_name": "Bruno Ganem",
+      "civil_name": "BRUNO AREVALO GANEM",
+      "party": "PODE",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 220637,
+      "name": "Marina Silva",
+      "electoral_name": "Marina Silva",
+      "civil_name": "MARIA OSMARINA MARINA DA SILVA VAZ DE LIMA",
+      "party": "REDE",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 220638,
+      "name": "Antonio Carlos Rodrigues",
+      "electoral_name": "Antonio Carlos Rodrigues",
+      "civil_name": "ANTONIO CARLOS RODRIGUES",
+      "party": "PODE",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 220640,
+      "name": "Juliana Cardoso",
+      "electoral_name": "Juliana Cardoso",
+      "civil_name": "JULIANA CARDOSO",
+      "party": "PT",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 220641,
+      "name": "Rodrigo Gambale",
+      "electoral_name": "Rodrigo Gambale",
+      "civil_name": "RODRIGO GAMBALE VIEIRA",
+      "party": "PODE",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 220642,
+      "name": "Delegado Bruno Lima",
+      "electoral_name": "Delegado Bruno Lima",
+      "civil_name": "BRUNO MARCELLO DE OLIVEIRA LIMA",
+      "party": "PODE",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 220643,
+      "name": "Sônia Guajajara",
+      "electoral_name": "Sônia Guajajara",
+      "civil_name": "SONIA BONE DE SOUSA SILVA",
+      "party": "PSOL",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 220644,
+      "name": "Rosangela Moro",
+      "electoral_name": "Rosangela Moro",
+      "civil_name": "ROSANGELA MARIA WOLFF DE QUADROS MORO",
+      "party": "PL",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 220645,
+      "name": "Erika Hilton",
+      "electoral_name": "Erika Hilton",
+      "civil_name": "ERIKA SANTOS SILVA",
+      "party": "PSOL",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 220646,
+      "name": "Felipe Becari",
+      "electoral_name": "Felipe Becari",
+      "civil_name": "FELIPE BECARI COMENALE",
+      "party": "PODE",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 220647,
+      "name": "Mauricio Neves",
+      "electoral_name": "Mauricio Neves",
+      "civil_name": "MANOEL MAURICIO SILVA NEVES",
+      "party": "PP",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 220648,
+      "name": "Marangoni",
+      "electoral_name": "Marangoni",
+      "civil_name": "FERNANDO JOSE DE SOUZA MARANGONI",
+      "party": "PODE",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 220649,
+      "name": "Delegado da Cunha",
+      "electoral_name": "Delegado da Cunha",
+      "civil_name": "CARLOS ALBERTO DA CUNHA",
+      "party": "UNIÃO",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 220650,
+      "name": "Paulo Alexandre Barbosa",
+      "electoral_name": "Paulo Alexandre Barbosa",
+      "civil_name": "PAULO ALEXANDRE PEREIRA BARBOSA",
+      "party": "PSD",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 220651,
+      "name": "Simone Marquetto",
+      "electoral_name": "Simone Marquetto",
+      "civil_name": "SIMONE APARECIDA MARQUETO CURRALADAS",
+      "party": "PP",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 220652,
+      "name": "Delegado Palumbo",
+      "electoral_name": "Delegado Palumbo",
+      "civil_name": "MARIO PALUMBO JUNIOR",
+      "party": "PODE",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 220653,
+      "name": "Fábio Teruel",
+      "electoral_name": "Fábio Teruel",
+      "civil_name": "Fábio Eduardo de Oliveira Teruel",
+      "party": "MDB",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 220654,
+      "name": "Delegado Paulo Bilynskyj",
+      "electoral_name": "Delegado Paulo Bilynskyj",
+      "civil_name": "PAULO FRANCISCO MUNIZ BILYNSKYJ",
+      "party": "PL",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 220655,
+      "name": "Mario Frias",
+      "electoral_name": "Mario Frias",
+      "civil_name": "MARIO LUIS FRIAS",
+      "party": "PL",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 220656,
+      "name": "Fernanda Pessoa",
+      "electoral_name": "Fernanda Pessoa",
+      "civil_name": "FERNANDA ENEIDA PESSOA CARACAS DE SOUZA",
+      "party": "PSD",
+      "state": "CE",
+      "state_name": "Ceará"
+    },
+    {
+      "external_id": 220657,
+      "name": "André Fernandes",
+      "electoral_name": "André Fernandes",
+      "civil_name": "ANDRÉ FERNANDES DE MOURA",
+      "party": "PL",
+      "state": "CE",
+      "state_name": "Ceará"
+    },
+    {
+      "external_id": 220658,
+      "name": "Luiz Gastão",
+      "electoral_name": "Luiz Gastão",
+      "civil_name": "LUIZ GASTÃO BITTENCOURT DA SILVA",
+      "party": "PSD",
+      "state": "CE",
+      "state_name": "Ceará"
+    },
+    {
+      "external_id": 220660,
+      "name": "Yury Bruno",
+      "electoral_name": "Yury Bruno",
+      "civil_name": "YURY BRUNO ALENCAR ARAUJO",
+      "party": "MDB",
+      "state": "CE",
+      "state_name": "Ceará"
+    },
+    {
+      "external_id": 220661,
+      "name": "Matheus Noronha",
+      "electoral_name": "Matheus Noronha",
+      "civil_name": "MATHEUS SOARES NORONHA",
+      "party": "PL",
+      "state": "CE",
+      "state_name": "Ceará"
+    },
+    {
+      "external_id": 220662,
+      "name": "Lucas Ramos",
+      "electoral_name": "Lucas Ramos",
+      "civil_name": "LUCAS CAVALCANTI RAMOS",
+      "party": "PSB",
+      "state": "PE",
+      "state_name": "Pernambuco"
+    },
+    {
+      "external_id": 220663,
+      "name": "Eriberto Medeiros",
+      "electoral_name": "Eriberto Medeiros",
+      "civil_name": "JOSÉ ERIBERTO MEDEIROS DE OLIVEIRA",
+      "party": "PSB",
+      "state": "PE",
+      "state_name": "Pernambuco"
+    },
+    {
+      "external_id": 220664,
+      "name": "Guilherme Uchoa",
+      "electoral_name": "Guilherme Uchoa",
+      "civil_name": "GUILHERME A. UCHOA CAVALCANTI PESSOA DE MELO JUNIOR",
+      "party": "PSD",
+      "state": "PE",
+      "state_name": "Pernambuco"
+    },
+    {
+      "external_id": 220665,
+      "name": "Clarissa Tércio",
+      "electoral_name": "Clarissa Tércio",
+      "civil_name": "ERICA CLARISSA BORBA CORDEIRO DE MOURA",
+      "party": "PP",
+      "state": "PE",
+      "state_name": "Pernambuco"
+    },
+    {
+      "external_id": 220666,
+      "name": "Coronel Meira",
+      "electoral_name": "Coronel Meira",
+      "civil_name": "LUIZ DE FRANÇA E SILVA MEIRA",
+      "party": "PL",
+      "state": "PE",
+      "state_name": "Pernambuco"
+    },
+    {
+      "external_id": 220667,
+      "name": "Pedro Campos",
+      "electoral_name": "Pedro Campos",
+      "civil_name": "PEDRO HENRIQUE DE A. L. C. CAMPOS",
+      "party": "PSB",
+      "state": "PE",
+      "state_name": "Pernambuco"
+    },
+    {
+      "external_id": 220668,
+      "name": "Maria Arraes",
+      "electoral_name": "Maria Arraes",
+      "civil_name": "MARIA LEAL ARRAES DE ALENCAR",
+      "party": "PSB",
+      "state": "PE",
+      "state_name": "Pernambuco"
+    },
+    {
+      "external_id": 220669,
+      "name": "Lula da Fonte",
+      "electoral_name": "Lula da Fonte",
+      "civil_name": "LUIZ EDUARDO DE QUEIROZ CAMPOS DA FONTE ALBUQUERQUE",
+      "party": "PP",
+      "state": "PE",
+      "state_name": "Pernambuco"
+    },
+    {
+      "external_id": 220670,
+      "name": "Iza Arruda",
+      "electoral_name": "Iza Arruda",
+      "civil_name": "IZA PAULA DE DEUS E MELLO ALBUQUERQUE ARRUDA",
+      "party": "MDB",
+      "state": "PE",
+      "state_name": "Pernambuco"
+    },
+    {
+      "external_id": 220671,
+      "name": "Dilvanda Faro",
+      "electoral_name": "Dilvanda Faro",
+      "civil_name": "DILVANDA FURTADO FARO",
+      "party": "PT",
+      "state": "PA",
+      "state_name": "Pará"
+    },
+    {
+      "external_id": 220672,
+      "name": "Henderson Pinto",
+      "electoral_name": "Henderson Pinto",
+      "civil_name": "HENDERSON LIRA PINTO",
+      "party": "UNIÃO",
+      "state": "PA",
+      "state_name": "Pará"
+    },
+    {
+      "external_id": 220673,
+      "name": "Delegado Caveira",
+      "electoral_name": "Delegado Caveira",
+      "civil_name": "LENILDO MENDES DOS SANTOS SERTÃO",
+      "party": "PL",
+      "state": "PA",
+      "state_name": "Pará"
+    },
+    {
+      "external_id": 220674,
+      "name": "Dra. Alessandra Haber",
+      "electoral_name": "Dra. Alessandra Haber",
+      "civil_name": "ALESSANDRA HABER CARVALHO SANTOS",
+      "party": "PODE",
+      "state": "PA",
+      "state_name": "Pará"
+    },
+    {
+      "external_id": 220675,
+      "name": "Antônio Doido",
+      "electoral_name": "Antônio Doido",
+      "civil_name": "ANTONIO LEOCÁDIO DOS SANTOS",
+      "party": "MDB",
+      "state": "PA",
+      "state_name": "Pará"
+    },
+    {
+      "external_id": 220676,
+      "name": "Andreia Siqueira",
+      "electoral_name": "Andreia Siqueira",
+      "civil_name": "ANDREIA BRITO GONÇALVES SIQUEIRA",
+      "party": "PSB",
+      "state": "PA",
+      "state_name": "Pará"
+    },
+    {
+      "external_id": 220677,
+      "name": "Keniston Braga",
+      "electoral_name": "Keniston Braga",
+      "civil_name": "KENISTON DE JESUS REGO BRAGA",
+      "party": "MDB",
+      "state": "PA",
+      "state_name": "Pará"
+    },
+    {
+      "external_id": 220681,
+      "name": "Fábio Macedo",
+      "electoral_name": "Fábio Macedo",
+      "civil_name": "FÁBIO HENRIQUE DIAS DE  MACEDO",
+      "party": "PODE",
+      "state": "MA",
+      "state_name": "Maranhão"
+    },
+    {
+      "external_id": 220682,
+      "name": "Tadeu Veneri",
+      "electoral_name": "Tadeu Veneri",
+      "civil_name": "ANTONIO TADEU VENERI",
+      "party": "PT",
+      "state": "PR",
+      "state_name": "Paraná"
+    },
+    {
+      "external_id": 220683,
+      "name": "Beto Richa",
+      "electoral_name": "Beto Richa",
+      "civil_name": "CARLOS ALBERTO RICHA",
+      "party": "PSDB",
+      "state": "PR",
+      "state_name": "Paraná"
+    },
+    {
+      "external_id": 220684,
+      "name": "Tião Medeiros",
+      "electoral_name": "Tião Medeiros",
+      "civil_name": "SEBASTIÃO HENRIQUE DE MEDEIROS",
+      "party": "PP",
+      "state": "PR",
+      "state_name": "Paraná"
+    },
+    {
+      "external_id": 220685,
+      "name": "Paulo Litro",
+      "electoral_name": "Paulo Litro",
+      "civil_name": "PAULO HENRIQUE COLETTI FERNANDES",
+      "party": "UNIÃO",
+      "state": "PR",
+      "state_name": "Paraná"
+    },
+    {
+      "external_id": 220686,
+      "name": "Duarte Jr.",
+      "electoral_name": "Duarte Jr.",
+      "civil_name": "HILDELIS SILVA DUARTE JUNIOR",
+      "party": "AVANTE",
+      "state": "MA",
+      "state_name": "Maranhão"
+    },
+    {
+      "external_id": 220687,
+      "name": "Márcio Honaiser",
+      "electoral_name": "Márcio Honaiser",
+      "civil_name": "MARCIO JOSE HONAISER",
+      "party": "SOLIDARIEDADE",
+      "state": "MA",
+      "state_name": "Maranhão"
+    },
+    {
+      "external_id": 220688,
+      "name": "Dr. Francisco",
+      "electoral_name": "Dr. Francisco",
+      "civil_name": "FRANCISCO DE ASSIS DE OLIVEIRA COSTA",
+      "party": "PT",
+      "state": "PI",
+      "state_name": "Piauí"
+    },
+    {
+      "external_id": 220689,
+      "name": "Detinha",
+      "electoral_name": "Detinha",
+      "civil_name": "MARIA DEUSDETE LIMA CUNHA RODRIGUES",
+      "party": "PL",
+      "state": "MA",
+      "state_name": "Maranhão"
+    },
+    {
+      "external_id": 220690,
+      "name": "Capitão Alden",
+      "electoral_name": "Capitão Alden",
+      "civil_name": "ALDEN JOSE LAZARO DA SILVA",
+      "party": "PL",
+      "state": "BA",
+      "state_name": "Bahia"
+    },
+    {
+      "external_id": 220691,
+      "name": "Diego Coronel",
+      "electoral_name": "Diego Coronel",
+      "civil_name": "DIEGO HENRIQUE SILVA CERQUEIRA MARTINS",
+      "party": "REPUBLICANOS",
+      "state": "BA",
+      "state_name": "Bahia"
+    },
+    {
+      "external_id": 220692,
+      "name": "Dal Barreto",
+      "electoral_name": "Dal Barreto",
+      "civil_name": "ADALBERTO ROSA BARRETO",
+      "party": "UNIÃO",
+      "state": "BA",
+      "state_name": "Bahia"
+    },
+    {
+      "external_id": 220693,
+      "name": "Roberta Roma",
+      "electoral_name": "Roberta Roma",
+      "civil_name": "Roberta de Araujo Costa Roma",
+      "party": "PL",
+      "state": "BA",
+      "state_name": "Bahia"
+    },
+    {
+      "external_id": 220694,
+      "name": "Ricardo Maia",
+      "electoral_name": "Ricardo Maia",
+      "civil_name": "RICARDO MAIA CHAVES DE SOUZA",
+      "party": "MDB",
+      "state": "BA",
+      "state_name": "Bahia"
+    },
+    {
+      "external_id": 220695,
+      "name": "Rogéria Santos",
+      "electoral_name": "Rogéria Santos",
+      "civil_name": "ROGÉRIA DE ALMEIDA PEREIRA DOS SANTOS",
+      "party": "REPUBLICANOS",
+      "state": "BA",
+      "state_name": "Bahia"
+    },
+    {
+      "external_id": 220696,
+      "name": "Ivoneide Caetano",
+      "electoral_name": "Ivoneide Caetano",
+      "civil_name": "IVONEIDE SOUZA CAETANO",
+      "party": "PT",
+      "state": "BA",
+      "state_name": "Bahia"
+    },
+    {
+      "external_id": 220697,
+      "name": "Jadyel Alencar",
+      "electoral_name": "Jadyel Alencar",
+      "civil_name": "JADYEL SILVA ALENCAR",
+      "party": "REPUBLICANOS",
+      "state": "PI",
+      "state_name": "Piauí"
+    },
+    {
+      "external_id": 220698,
+      "name": "Beto Preto",
+      "electoral_name": "Beto Preto",
+      "civil_name": "CARLOS ALBERTO GEBRIM PRETO",
+      "party": "PSD",
+      "state": "PR",
+      "state_name": "Paraná"
+    },
+    {
+      "external_id": 220699,
+      "name": "Castro Neto",
+      "electoral_name": "Castro Neto",
+      "civil_name": "JOSÉ DIAS DE CASTRO NETO",
+      "party": "MDB",
+      "state": "PI",
+      "state_name": "Piauí"
+    },
+    {
+      "external_id": 220700,
+      "name": "Florentino Neto",
+      "electoral_name": "Florentino Neto",
+      "civil_name": "FLORENTINO ALVES VERAS NETO",
+      "party": "PT",
+      "state": "PI",
+      "state_name": "Piauí"
+    },
+    {
+      "external_id": 220701,
+      "name": "Delegado Matheus Laiola",
+      "electoral_name": "Delegado Matheus Laiola",
+      "civil_name": "MATHEUS ARAUJO LAIOLA",
+      "party": "UNIÃO",
+      "state": "PR",
+      "state_name": "Paraná"
+    },
+    {
+      "external_id": 220702,
+      "name": "Geraldo Mendes",
+      "electoral_name": "Geraldo Mendes",
+      "civil_name": "GERALDO GABRIEL MENDES",
+      "party": "UNIÃO",
+      "state": "PR",
+      "state_name": "Paraná"
+    },
+    {
+      "external_id": 220703,
+      "name": "Neto Carletto",
+      "electoral_name": "Neto Carletto",
+      "civil_name": "ORLANDO SULZ DE ALMEIDA NETO",
+      "party": "PODE",
+      "state": "BA",
+      "state_name": "Bahia"
+    },
+    {
+      "external_id": 220704,
+      "name": "Carol Dartora",
+      "electoral_name": "Carol Dartora",
+      "civil_name": "ANA CAROLINA MOURA MELO DARTORA",
+      "party": "PT",
+      "state": "PR",
+      "state_name": "Paraná"
+    },
+    {
+      "external_id": 220706,
+      "name": "Padovani",
+      "electoral_name": "Padovani",
+      "civil_name": "NELSON FERNANDO PADOVANI",
+      "party": "PP",
+      "state": "PR",
+      "state_name": "Paraná"
+    },
+    {
+      "external_id": 220707,
+      "name": "Amanda Gentil",
+      "electoral_name": "Amanda Gentil",
+      "civil_name": "AMANDA KELLY GENTIL GUIMARÃES ROSA",
+      "party": "PP",
+      "state": "MA",
+      "state_name": "Maranhão"
+    },
+    {
+      "external_id": 220708,
+      "name": "Gabriel Nunes",
+      "electoral_name": "Gabriel Nunes",
+      "civil_name": "GABRIEL JOSE MOURA NUNES SOARES",
+      "party": "PSD",
+      "state": "BA",
+      "state_name": "Bahia"
+    },
+    {
+      "external_id": 220712,
+      "name": "Fausto Jr.",
+      "electoral_name": "Fausto Jr.",
+      "civil_name": "FAUSTO VIEIRA DOS SANTOS JUNIOR",
+      "party": "UNIÃO",
+      "state": "AM",
+      "state_name": "Amazonas"
+    },
+    {
+      "external_id": 220713,
+      "name": "Saullo Vianna",
+      "electoral_name": "Saullo Vianna",
+      "civil_name": "SAULLO VELAME VIANNA",
+      "party": "MDB",
+      "state": "AM",
+      "state_name": "Amazonas"
+    },
+    {
+      "external_id": 220714,
+      "name": "Adail Filho",
+      "electoral_name": "Adail Filho",
+      "civil_name": "ADAIL JOSÉ FIGUEIREDO PINHEIRO",
+      "party": "MDB",
+      "state": "AM",
+      "state_name": "Amazonas"
+    },
+    {
+      "external_id": 220715,
+      "name": "Amom Mandel",
+      "electoral_name": "Amom Mandel",
+      "civil_name": "AMOM MANDEL LINS FILHO",
+      "party": "REPUBLICANOS",
+      "state": "AM",
+      "state_name": "Amazonas"
+    },
+    {
+      "external_id": 221148,
+      "name": "Alfredinho",
+      "electoral_name": "Alfredinho",
+      "civil_name": "ALFREDO ALVES CAVALCANTE",
+      "party": "PT",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 221328,
+      "name": "Adilson Barroso",
+      "electoral_name": "Adilson Barroso",
+      "civil_name": "ADILSON BARROSO OLIVEIRA",
+      "party": "PL",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 221329,
+      "name": "Ricardo Abrão",
+      "electoral_name": "Ricardo Abrão",
+      "civil_name": "RICARDO MARTINS DAVID",
+      "party": "PSDB",
+      "state": "RJ",
+      "state_name": "Rio de Janeiro"
+    },
+    {
+      "external_id": 221338,
+      "name": "Professora Luciene Cavalcante",
+      "electoral_name": "Professora Luciene Cavalcante",
+      "civil_name": "LUCIENE CAVALCANTE DA SILVA",
+      "party": "PSOL",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 224117,
+      "name": "Gabriel Mota",
+      "electoral_name": "Gabriel Mota",
+      "civil_name": "GABRIEL MOTA E SILVA",
+      "party": "UNIÃO",
+      "state": "RR",
+      "state_name": "Roraima"
+    },
+    {
+      "external_id": 224333,
+      "name": "Welter",
+      "electoral_name": "Welter",
+      "civil_name": "ELTON CARLOS WELTER",
+      "party": "PT",
+      "state": "PR",
+      "state_name": "Paraná"
+    },
+    {
+      "external_id": 226075,
+      "name": "Priscila Costa",
+      "electoral_name": "Priscila Costa",
+      "civil_name": "PRISCILA BEZERRA DA COSTA",
+      "party": "PL",
+      "state": "CE",
+      "state_name": "Ceará"
+    },
+    {
+      "external_id": 226837,
+      "name": "Saulo Pedroso",
+      "electoral_name": "Saulo Pedroso",
+      "civil_name": "SAULO PEDROSO DE SOUZA",
+      "party": "PSD",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 227991,
+      "name": "Dr Flávio",
+      "electoral_name": "Dr Flávio",
+      "civil_name": "FLAVIO CAMPOS FERREIRA",
+      "party": "PL",
+      "state": "RJ",
+      "state_name": "Rio de Janeiro"
+    },
+    {
+      "external_id": 230765,
+      "name": "Enfermeira Rejane",
+      "electoral_name": "Enfermeira Rejane",
+      "civil_name": "REJANE DE ALMEIDA",
+      "party": "PCdoB",
+      "state": "RJ",
+      "state_name": "Rio de Janeiro"
+    },
+    {
+      "external_id": 230767,
+      "name": "Rodrigo da Zaeli",
+      "electoral_name": "Rodrigo da Zaeli",
+      "civil_name": "RODRIGO LUGLI",
+      "party": "PL",
+      "state": "MT",
+      "state_name": "Mato Grosso"
+    },
+    {
+      "external_id": 230768,
+      "name": "Zé Adriano",
+      "electoral_name": "Zé Adriano",
+      "civil_name": "JOSE ADRIANO RIBEIRO DA SILVA",
+      "party": "PP",
+      "state": "AC",
+      "state_name": "Acre"
+    },
+    {
+      "external_id": 230957,
+      "name": "João Cury",
+      "electoral_name": "João Cury",
+      "civil_name": "João Cury Neto",
+      "party": "MDB",
+      "state": "SP",
+      "state_name": "São Paulo"
+    },
+    {
+      "external_id": 233592,
+      "name": "Paulo Lemos",
+      "electoral_name": "Paulo Lemos",
+      "civil_name": "PAULO CESAR LEMOS DE OLIVEIRA",
+      "party": "PT",
+      "state": "AP",
+      "state_name": "Amapá"
+    },
+    {
+      "external_id": 233594,
+      "name": "Rafael Fera",
+      "electoral_name": "Rafael Fera",
+      "civil_name": "RAFAEL BENTO PEREIRA",
+      "party": "PODE",
+      "state": "RO",
+      "state_name": "Rondônia"
+    },
+    {
+      "external_id": 238160,
+      "name": "Moaceny Félix",
+      "electoral_name": "Moaceny Félix",
+      "civil_name": "JOSÉ MOACENY FÉLIX RODRIGUES FILHO",
+      "party": "MDB",
+      "state": "CE",
+      "state_name": "Ceará"
+    }
+  ],
+  "parties": [
+    {
+      "identifier": "AVANTE",
+      "name": "Avante"
+    },
+    {
+      "identifier": "CIDADANIA",
+      "name": "Cidadania"
+    },
+    {
+      "identifier": "MDB",
+      "name": "Movimento Democrático Brasileiro"
+    },
+    {
+      "identifier": "MISSÃO",
+      "name": "Partido Missão"
+    },
+    {
+      "identifier": "NOVO",
+      "name": "Partido Novo"
+    },
+    {
+      "identifier": "PCdoB",
+      "name": "Partido Comunista do Brasil"
+    },
+    {
+      "identifier": "PDT",
+      "name": "Partido Democrático Trabalhista"
+    },
+    {
+      "identifier": "PL",
+      "name": "Partido Liberal"
+    },
+    {
+      "identifier": "PODE",
+      "name": "Podemos"
+    },
+    {
+      "identifier": "PP",
+      "name": "Progressistas"
+    },
+    {
+      "identifier": "PRD",
+      "name": "Partido Renovação Democrática"
+    },
+    {
+      "identifier": "PSB",
+      "name": "Partido Socialista Brasileiro"
+    },
+    {
+      "identifier": "PSD",
+      "name": "Partido Social Democrático"
+    },
+    {
+      "identifier": "PSDB",
+      "name": "Partido da Social Democracia Brasileira"
+    },
+    {
+      "identifier": "PSOL",
+      "name": "Partido Socialismo e Liberdade"
+    },
+    {
+      "identifier": "PT",
+      "name": "Partido dos Trabalhadores"
+    },
+    {
+      "identifier": "PV",
+      "name": "Partido Verde"
+    },
+    {
+      "identifier": "REDE",
+      "name": "Rede Sustentabilidade"
+    },
+    {
+      "identifier": "REPUBLICANOS",
+      "name": "Republicanos"
+    },
+    {
+      "identifier": "SOLIDARIEDADE",
+      "name": "Solidariedade"
+    },
+    {
+      "identifier": "UNIÃO",
+      "name": "União Brasil"
+    }
+  ]
+}

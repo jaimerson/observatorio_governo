@@ -12,6 +12,7 @@ parties:
   PL: { ambiguous: true }
   PODE: { forms: [Podemos], ambiguous: true }
   PP: { forms: [Progressistas], ambiguous: true }
+  PSOL: { forms: [Psol] }
   REDE: { forms: [Rede], ambiguous: true }
   REPUBLICANOS: { forms: [Republicanos], ambiguous: true }
   SOLIDARIEDADE: { forms: [Solidariedade], ambiguous: true }

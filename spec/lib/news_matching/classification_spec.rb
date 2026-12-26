@@ -89,6 +89,7 @@ RSpec.describe NewsClassification do
     expect(about("Deputado do PT é investigado")).to eq([])
     expect(about("Relator, Fulano (PT-SP), lê parecer", "O deputado Beltrano, do PT, discordou.")).to eq([])
     expect(about("Líder do PL critica decisão")).to eq([])
+    expect(about("Comissão ouve convidados", "Para o líder da bancada do PT, o texto é bom.")).to eq([])
     expect(about("PL 1234 é aprovado", "O PL das apostas segue ao Senado.")).to eq([])
     expect(about("Novo ministro toma posse", "Um novo nome. Novo cargo.")).to eq([])
     expect(about("Comissão aprova texto", "O pt não comentou.")).to eq([])
