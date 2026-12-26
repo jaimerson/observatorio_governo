@@ -67,6 +67,7 @@ pt-BR:
         analytics_policy: "política de privacidade do Google"
         analytics_opt_out: "complemento do Google para desativar o Analytics no navegador"
         infra: "Provedores de infraestrutura que hospedam o site podem tratar os dados técnicos em nosso nome e sob nossas instruções. Também podemos fornecer dados a autoridades quando a lei exigir."
+        ai: "Os resumos marcados com IA ✨ nas páginas dos deputados são escritos pelo Claude, um serviço de inteligência artificial da Anthropic (Estados Unidos), a partir de dados públicos sobre o mandato: nome, partido, estado, gênero, projetos, votos e gastos anuais. Nenhum dado de quem visita o site é enviado, nem CPF. Como o serviço fica fora do Brasil, há transferência internacional de dados (LGPD, art. 33). Os textos podem conter erros; para pedir a correção ou a retirada de um resumo, escreva para o contato desta política."
         monitoring: "Usamos o Sentry (Functional Software, Inc., com servidores nos Estados Unidos) para saber quando o site falha. Quando ocorre um erro, enviamos o tipo do erro, o trecho de código e a página em que ocorreu, sem a parte da busca do endereço, sem cookies e sem seu endereço IP. Como os servidores ficam fora do Brasil, isso é uma transferência internacional de dados (LGPD, art. 33)."
       rights:
         title: Seus direitos

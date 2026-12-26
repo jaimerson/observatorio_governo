@@ -23,6 +23,11 @@ class DeputyDecorator < SimpleDelegator
                                                place: [ birth_city, birth_state&.abbreviation ].compact_blank.join("/"))
   end
 
+  # The AI summary in the page's language, unless somebody hid it.
+  def summary_text
+    ai_summary&.[](I18n.locale.to_s).presence unless ai_summary_hidden?
+  end
+
   def deceased
     @view.l(died_on, format: :long) if died_on
   end

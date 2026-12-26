@@ -28,6 +28,14 @@ Rails.application.config.x.sidekiq_schedule = {
     "queue" => "default",
     "active_job" => true
   },
+  # AI summaries of the deputies whose records changed, after the morning's data is in (docs/ai_summaries.md).
+  # Does nothing without ANTHROPIC_API_KEY.
+  "ai_summaries" => {
+    "cron" => "0 12 * * * America/Sao_Paulo",
+    "class" => "StartAiSummariesJob",
+    "queue" => "default",
+    "active_job" => true
+  },
   "schedule_votings_backfill" => {
     "cron" => "5,35 * * * *",
     "class" => "ScheduleVotingsBackfillJob",

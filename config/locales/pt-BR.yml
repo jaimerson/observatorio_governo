@@ -97,6 +97,10 @@ pt-BR:
         view_all: "Ver os bens declarados em %{year}"
         none: Ainda não carregamos nenhuma declaração de bens deste deputado.
         note: "Valores declarados pelo próprio candidato, em geral pelo custo de aquisição: não são valores de mercado. Fonte: Tribunal Superior Eleitoral (dados abertos)."
+      summary:
+        title: Resumo
+        label: IA
+        tooltip: Texto gerado por inteligência artificial a partir de dados públicos da Câmara. Pode conter erros.
       about:
         title: Sobre
         civil_name: Nome civil

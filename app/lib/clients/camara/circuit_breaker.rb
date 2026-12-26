@@ -32,7 +32,7 @@ module Camara
       return 0
     LUA
 
-    # ARGV: base_ms, max_ms, retry_after_ms, alert_after, reason
+    # ARGV: base_ms, max_ms, retry_after_ms, alert_after, reason, alert_now (0/1), memory_ms
     # Returns { failures, cooldown_ms, alert (0/1), outage_ms }.
     FAILURE = <<~LUA.freeze
       local key = KEYS[1]
@@ -55,13 +55,13 @@ module Camara
       if failures == 1 then redis.call('HSET', key, 'since', now) end
 
       local alert = 0
-      if failures >= tonumber(ARGV[4]) and redis.call('HGET', key, 'alerted') ~= '1' then
+      if (failures >= tonumber(ARGV[4]) or ARGV[6] == '1') and redis.call('HGET', key, 'alerted') ~= '1' then
         redis.call('HSET', key, 'alerted', 1)
         alert = 1
       end
 
       -- State forgets itself if nobody tries again for a long while.
-      redis.call('PEXPIRE', key, cooldown + max)
+      redis.call('PEXPIRE', key, math.max(cooldown + max, tonumber(ARGV[7])))
       local since = tonumber(redis.call('HGET', key, 'since')) or now
       return { failures, cooldown, alert, now - since }
     LUA
@@ -96,16 +96,20 @@ module Camara
       )
     end
 
-    # base_delay / max_delay: seconds. alert_after: consecutive failed attempts that
+    # base_delay / max_delay: seconds. memory: at least how long (seconds) an open circuit is remembered.
+    # alert_after: consecutive failed attempts that
     # count as persistent. notifier: called with a Hash (no personal data) once per outage.
+    # label: what the log lines call the thing being protected (News::Client reuses this class per outlet).
     def initialize(base_delay: 30, max_delay: 900, alert_after: 5, key: "camara:breaker",
-                   redis: Throttle.default_redis, notifier: DEFAULT_NOTIFIER)
+                   redis: Throttle.default_redis, notifier: DEFAULT_NOTIFIER, label: "Camara API", memory: 0)
+      @memory_ms = (memory * 1000).to_i
       @base_ms = (base_delay * 1000).to_i
       @max_ms = (max_delay * 1000).to_i
       @alert_after = alert_after
       @key = key
       @redis = redis
       @notifier = notifier
+      @label = label
     end
 
     # Call before each API request. Returns if it may go ahead; otherwise raises
@@ -113,9 +117,9 @@ module Camara
     # (like Throttle: protecting their servers matters more than our latency).
     def allow!
       wait_ms = @redis.eval(ALLOW, keys: [ @key ], argv: [ PROBE_TTL_MS, PROBE_RETRY_MS ])
-      raise CircuitOpen.new(wait_ms / 1000.0) if wait_ms.positive?
+      raise open_error(wait_ms / 1000.0) if wait_ms.positive?
     rescue Redis::BaseError => e
-      raise Camara::Error, "Circuit breaker unavailable (#{e.class}): #{e.message}"
+      raise unavailable_error("Circuit breaker unavailable (#{e.class}): #{e.message}")
     end
 
     # The API answered properly: close the circuit if it was recovering.
@@ -123,22 +127,24 @@ module Camara
       recovered, failures, _alerted, outage_ms = @redis.eval(SUCCESS, keys: [ @key ])
       return unless recovered == 1
 
-      Rails.logger.info("Camara API recovered after #{failures} failed attempts over #{(outage_ms / 1000.0).round}s")
+      Rails.logger.info("#{@label} recovered after #{failures} failed attempts over #{(outage_ms / 1000.0).round}s")
     rescue Redis::BaseError => e
       log_unavailable(e)
     end
 
     # The API failed (429, 5xx, timeout...): open the circuit. `reason` is a short,
-    # non-identifying label ("HTTP 503"); retry_after (seconds) comes from a 429.
+    # non-identifying label ("HTTP 503"); retry_after (seconds) comes from a 429; alert_now reports at once
+    # (still once per outage), for failures that will not cure themselves.
     # Returns the cooldown in seconds (0 for a straggler that changed nothing).
-    def failure(reason:, retry_after: nil)
+    def failure(reason:, retry_after: nil, alert_now: false)
       failures, cooldown_ms, alert, outage_ms = @redis.eval(
         FAILURE, keys: [ @key ],
-                 argv: [ @base_ms, @max_ms, ((retry_after || 0) * 1000).to_i, @alert_after, reason.to_s.first(100) ]
+                 argv: [ @base_ms, @max_ms, ((retry_after || 0) * 1000).to_i, @alert_after, reason.to_s.first(100),
+                         alert_now ? 1 : 0, @memory_ms ]
       )
       cooldown = cooldown_ms / 1000.0
       if cooldown_ms.positive?
-        Rails.logger.warn("Camara API failure ##{failures} (#{reason}); pausing requests for #{cooldown.round(1)}s")
+        Rails.logger.warn("#{@label} failure ##{failures} (#{reason}); pausing requests for #{cooldown.round(1)}s")
       end
       if alert == 1
         notify(failures: failures, outage_seconds: (outage_ms / 1000.0).round, reason: reason.to_s,
@@ -151,6 +157,10 @@ module Camara
     end
 
     private
+
+    # What subclasses (Claude::CircuitBreaker) change.
+    def open_error(seconds) = CircuitOpen.new(seconds)
+    def unavailable_error(message) = Camara::Error.new(message)
 
     def notify(info)
       @notifier.call(info)

@@ -26,6 +26,8 @@ the purpose and the development environment.
    **The TSE's election data** (candidates and declared assets, `docs/elections.md`) comes only through `Tse::Client`,
    from jobs and rake tasks like the Câmara's. It is bulk ZIPs, not an API, so there is no throttle: files are imported
    one at a time (`ImportElectionFileJob`). Candidates' CPFs are kept only to tie them to deputies.
+   **Claude** is called only through `Claude::Client`, from jobs and rake tasks, behind `Claude::CircuitBreaker`;
+   send it nothing that is not public on the site (`docs/ai_summaries.md`).
 4. Jobs must be **idempotent** (upsert by the API's id, `upsert_all ... unique_by`),
    and one job should make **one API call**; enqueue a follow-up job for the next
    page (see `PaginatedFetch`). The daily refresh is a chain (states, legislatures,

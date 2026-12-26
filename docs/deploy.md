@@ -176,6 +176,7 @@ the **environment**.
 | `S3_DATABASE_BACKUPS_BUCKET` | for backups | bucket for the daily production dump ([docs/backups.md](backups.md)) |
 | `S3_DEV_DATABASE_BACKUPS_BUCKET` | for backups | bucket for the scrubbed development dump |
 | `AWS_REGION` | for backups | the buckets' AWS region |
+| `AI_SUMMARY_MODEL` | no | model for the AI summaries, default `claude-haiku-5-5` ([docs/ai_summaries.md](ai_summaries.md)) |
 | `CSP_REPORT_ONLY` | no | `1` makes the Content-Security-Policy report instead of block (handy right after a CSP change) |
 
 The `LGPD_*` values are published on the site anyway, but they live in variables rather than
@@ -188,6 +189,7 @@ in git because the repo is public. The app **refuses to boot** without the two r
 |---|---|
 | `DEPLOY_SSH_KEY` | the **private** key (`deploy_key`) for the `deploy` user |
 | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | for the database backup CronJobs; become the `backup-credentials` Secret on each deploy |
+| `ANTHROPIC_API_KEY` | optional, for the AI summaries; becomes the `ai-credentials` Secret ([docs/ai_summaries.md](ai_summaries.md), rotation included) |
 
 `SENTRY_RELEASE` is set by the workflow to the commit SHA. The workflow turns the variables
 into `release.env`, and `script/deploy.sh` loads that as the `site-config` ConfigMap.

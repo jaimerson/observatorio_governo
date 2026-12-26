@@ -28,6 +28,7 @@ spec:
             - configMapRef: { name: app-config }
             - configMapRef: { name: site-config }
             - secretRef: { name: app }
+            - secretRef: { name: ai-credentials, optional: true } # AI summaries (docs/ai_summaries.md)
           env:
             # database.yml sizes the AR pool from this; it must cover SIDEKIQ_CONCURRENCY (5).
             - { name: RAILS_MAX_THREADS, value: "5" }
