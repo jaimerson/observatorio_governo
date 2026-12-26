@@ -262,6 +262,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_162838) do
     t.index ["party_id", "legislature_number", "deputy_external_id"], name: "idx_on_party_id_legislature_number_deputy_external__b566fd0ecc", unique: true
   end
 
+  create_table "party_member_fetches", force: :cascade do |t|
+    t.bigint "party_id", null: false
+    t.integer "source_external_id", null: false
+    t.integer "legislature_number", null: false
+    t.datetime "fetched_at", null: false
+    t.index ["party_id", "source_external_id", "legislature_number"], name: "idx_on_party_id_source_external_id_legislature_numb_cf19ab60ea", unique: true
+  end
+
   create_table "party_memberships", force: :cascade do |t|
     t.bigint "deputy_id", null: false
     t.string "party_identifier", null: false
@@ -404,6 +412,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_162838) do
   add_foreign_key "office_periods", "deputies"
   add_foreign_key "parties", "deputies", column: "leader_id", on_delete: :nullify
   add_foreign_key "party_legislature_members", "parties", on_delete: :cascade
+  add_foreign_key "party_member_fetches", "parties", on_delete: :cascade
   add_foreign_key "party_memberships", "deputies", on_delete: :cascade
   add_foreign_key "party_news_articles", "news_articles", on_delete: :cascade
   add_foreign_key "party_news_articles", "parties", on_delete: :cascade
