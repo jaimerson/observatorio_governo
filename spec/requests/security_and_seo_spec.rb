@@ -9,10 +9,10 @@ RSpec.describe "Security headers, SEO tags and accessibility", type: :request do
       csp = response.headers["Content-Security-Policy"]
 
       expect(csp).to include("default-src 'none'", "frame-ancestors 'none'", "object-src 'none'")
-      expect(csp).to match(/script-src 'self' 'nonce-[\w+\/=]+'/)
+      expect(csp).to match(%r{script-src 'self' https://www\.googletagmanager\.com 'nonce-[\w+/=]+'})
       expect(csp).to include("img-src 'self' data: https://www.camara.leg.br")
       expect(csp).not_to include("unsafe-inline", "unsafe-eval")
-      nonce = csp[/script-src 'self' 'nonce-([^']+)'/, 1]
+      nonce = csp[/script-src [^;]*'nonce-([^']+)'/, 1]
       expect(response.body).to include(%(nonce="#{nonce}"))
     end
 

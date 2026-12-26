@@ -8,6 +8,7 @@ pt-BR:
   cookie_banner:
     label: Aviso de cookies
     message: "Usamos um único cookie opcional, para lembrar o idioma que você escolheu. Não há anúncios nem rastreamento."
+    message_analytics: "Se você aceitar, usamos cookies para lembrar o idioma que escolheu e para medir o uso do site com o Google Analytics. Não há anúncios."
     accept: Aceitar
     decline: Recusar
     learn_more: Política de cookies
@@ -56,10 +57,15 @@ pt-BR:
         title: Dados de quem visita o site
         body: "Não há cadastro nem login, e não pedimos nome, e-mail ou qualquer outro dado pessoal. Como em qualquer site, nossos servidores registram dados técnicos de cada acesso: endereço IP, data e hora, página pedida, tipo de navegador e, nas buscas, o termo digitado. Usamos esses registros apenas para segurança, estabilidade e correção de erros, e os mantemos pelo tempo necessário a essas finalidades."
       cookies_html: "Usamos no máximo dois cookies, descritos na %{link}. O cookie de idioma só é gravado se você aceitar."
+      cookies_analytics_html: "Os cookies que usamos estão descritos na %{link}. O cookie de idioma e os do Google Analytics só são gravados se você aceitar."
       third_parties:
         title: Terceiros
         photos: "As fotos dos deputados são carregadas diretamente dos servidores da Câmara dos Deputados (camara.leg.br). Ao exibir uma foto, seu navegador se conecta a esses servidores, que veem seu endereço IP, conforme as políticas deles."
         none: "Não usamos ferramentas de análise, publicidade nem rastreamento, e não vendemos nem compartilhamos dados de visitantes para fins comerciais."
+        none_analytics: "Não usamos publicidade, e não vendemos dados de visitantes nem os compartilhamos para fins comerciais."
+        analytics_html: "Se você aceitar, usamos o Google Analytics (Google LLC), que trata os dados como operador em nosso nome, para saber quantas visitas o site recebe e quais páginas são mais vistas, inclusive as de quais deputados. São enviados o endereço da página (sem os termos de busca e filtros) e o título dela, a página de onde você veio, um identificador aleatório guardado em cookie, informações sobre o navegador e o aparelho, e a localização aproximada, que o Google deduz do endereço IP sem armazená-lo. Desativamos os sinais do Google e a personalização de anúncios. Os dados associados ao identificador são mantidos por 2 meses. Como o Google pode tratá-los fora do Brasil, há transferência internacional de dados (LGPD, art. 33). Você pode retirar o consentimento na política de cookies. Veja a %{policy} e o %{opt_out}."
+        analytics_policy: "política de privacidade do Google"
+        analytics_opt_out: "complemento do Google para desativar o Analytics no navegador"
         infra: "Provedores de infraestrutura que hospedam o site podem tratar os dados técnicos em nosso nome e sob nossas instruções. Também podemos fornecer dados a autoridades quando a lei exigir."
         monitoring: "Usamos o Sentry (Functional Software, Inc., com servidores nos Estados Unidos) para saber quando o site falha. Quando ocorre um erro, enviamos o tipo do erro, o trecho de código e a página em que ocorreu, sem a parte da busca do endereço, sem cookies e sem seu endereço IP. Como os servidores ficam fora do Brasil, isso é uma transferência internacional de dados (LGPD, art. 33)."
       rights:
@@ -87,21 +93,31 @@ pt-BR:
           purpose: Guarda o idioma que você escolheu (português ou inglês). Só é gravado se você aceitar.
           kind: Opcional (preferência)
         duration_value: 1 ano
+        analytics:
+          visitor: Google Analytics. Identificador aleatório que distingue um navegador de outro, para contar visitas. Só é gravado se você aceitar.
+          session: Google Analytics. Guarda o estado da visita atual. Só é gravado se você aceitar.
+          kind: Opcional (estatísticas de uso)
       none:
         title: O que não usamos
         body: "Não usamos cookies de publicidade, de análise de audiência nem de rastreamento, e não usamos outros meios de armazenamento no navegador para identificar você."
+        body_analytics: "Não usamos cookies de publicidade nem de rastreamento entre sites, e não usamos outros meios de armazenamento no navegador para identificar você."
       third_parties:
         title: Cookies de terceiros
         body: "As fotos dos deputados vêm dos servidores da Câmara dos Deputados, que podem definir seus próprios cookies ao entregá-las. Não temos controle sobre eles; consulte a política da Câmara."
+        analytics: "Os cookies do Google Analytics são gravados em nome deste site, e o que eles medem é enviado ao Google. Veja a política de privacidade."
       choice:
         title: Sua escolha
         status:
           accepted: "Você aceitou o cookie opcional de idioma."
+          all: "Você aceitou os cookies opcionais: idioma e Google Analytics."
           declined: "Você recusou o cookie opcional de idioma."
           undecided: "Você ainda não fez uma escolha."
         change: "Você pode mudar de ideia a qualquer momento: recusar apaga o cookie de idioma. Também é possível apagar cookies nas configurações do navegador."
+        change_analytics: "Você pode mudar de ideia a qualquer momento: recusar apaga o cookie de idioma e os do Google Analytics. Também é possível apagar cookies nas configurações do navegador."
         accept: Aceitar o cookie de idioma
+        accept_all: Aceitar os cookies opcionais
         decline: Recusar o cookie de idioma
+        decline_all: Recusar os cookies opcionais
   seo:
     no_details: sem partido
     deputies: Lista de deputados federais com busca por nome, partido e estado, a partir dos dados abertos da Câmara dos Deputados.
