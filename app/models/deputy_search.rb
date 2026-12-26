@@ -8,8 +8,12 @@ class DeputySearch
   MIN_TYPO_QUERY_LENGTH = 4
   # name/electoral_name matter most, then party, then state; search_text lets a
   # query mix attributes ("maria PT").
-  # Deputies in office come first. unmapped_type: an index built before the field existed.
-  IN_OFFICE_FIRST = { in_office: { order: :desc, unmapped_type: "boolean" } }.freeze
+  # The list is alphabetical. A search ranks by relevance, then those in office, then by name.
+  # unmapped_type: an index built before the fields existed (it is rebuilt at the end of the deploy), which `name`
+  # still orders.
+  ALPHABETICAL = { sort_name: { order: :asc, unmapped_type: "keyword" },
+                   sort_id: { order: :asc, unmapped_type: "long" }, name: :asc }.freeze
+  RELEVANCE = { _score: :desc, in_office: { order: :desc, unmapped_type: "boolean" } }.merge(ALPHABETICAL).freeze
   FIELDS = %w[name^10 electoral_name^10 party_identifier^6 state_abbreviation^3 search_text].freeze
   SEARCH_ERRORS = [ Faraday::Error, Searchkick::Error, Elastic::Transport::Transport::Error ].freeze
 
@@ -42,7 +46,7 @@ class DeputySearch
     return [] if query.blank?
 
     Deputy.search(query, fields: FIELDS, match: :word_start, misspellings: false,
-                         order: IN_OFFICE_FIRST.merge(_score: :desc, name: :asc),
+                         order: RELEVANCE,
                          limit: limit, includes: %i[party state]).to_a
   rescue *SEARCH_ERRORS => e
     IssueReporter.warn("DeputySearch.suggest: falling back to SQL (#{e.class}: #{e.message})",
@@ -66,7 +70,7 @@ class DeputySearch
       query.presence || "*",
       fields: FIELDS, match: :word_start, where: where,
       misspellings: misspellings,
-      order: IN_OFFICE_FIRST.merge(query.present? ? { _score: :desc, name: :asc } : { name: :asc }),
+      order: query.present? ? RELEVANCE : ALPHABETICAL,
       page: @page, per_page: PER_PAGE, includes: %i[party state]
     )
     Page.new(deputies: hits.to_a, total: hits.total_count, page: @page, per_page: PER_PAGE)
@@ -85,7 +89,9 @@ class DeputySearch
   end
 
   def sql_scope
-    scope = Deputy.includes(:party, :state).left_joins(:party, :state).order(Deputy.in_office_first, :name)
+    scope = Deputy.includes(:party, :state).left_joins(:party, :state)
+    scope = scope.order(Deputy.in_office_first) if query.present? # the database has no relevance to rank by
+    scope = scope.order(Deputy::NAME_ORDER, :id)
     scope = scope.where(states: { abbreviation: state }) if state
     scope = scope.where(parties: { identifier: party }) if party
     return scope if query.blank?
