@@ -1,0 +1,117 @@
+require "rails_helper"
+
+RSpec.describe "Party pages", type: :request do
+  let(:party) { create(:party, identifier: "ABC", name: "Partido ABC", members_count: 2) }
+  let(:state) { create(:state, abbreviation: "PE", name: "Pernambuco") }
+  let(:other_state) { create(:state, abbreviation: "SP", name: "São Paulo") }
+
+  def member(name, state:, situation: "Exercício")
+    create(:deputy, name: name, party: party, state: state, situation: situation)
+  end
+
+  def joined(deputy, from:, to: Date.new(2027, 1, 31), of: party)
+    PartyMembership.create!(deputy: deputy, party_identifier: of.identifier, party_external_id: of.external_id,
+                            started_on: from, ended_on: to)
+  end
+
+  def bill(number, presented_on, author)
+    proposition = Proposition.create!(external_id: number, type_code: "PL", number: number, year: presented_on.year,
+                                      presented_on: presented_on)
+    PropositionAuthorship.create!(deputy: author, proposition: proposition)
+  end
+
+  it "lists the parties with their sitting deputies" do
+    member("Ana", state: state)
+    member("Bia", state: state, situation: "Licença")
+
+    get parties_path
+
+    expect(response.body).to include("Partido ABC", "1 deputado em exercício")
+  end
+
+  it "shows the sitting members, filtered by state, and the leader" do
+    ana = member("Ana Souza", state: state)
+    member("Bruno Lima", state: other_state)
+    member("Carla Reis", state: state, situation: "Licença")
+    party.update!(leader: ana)
+
+    get party_path(party)
+    expect(response.body).to include("Ana Souza", "Bruno Lima", "Líder na Câmara")
+    expect(response.body).not_to include("Carla Reis")
+
+    get party_path(party, uf: "PE")
+    expect(response.body).not_to include("Bruno Lima")
+  end
+
+  it "counts bills and spending by the party the deputy was in on their date" do
+    create(:legislature, external_id: 57, starts_on: Date.new(2023, 2, 1), ends_on: Date.new(2027, 1, 31))
+    ana = member("Ana", state: state)
+    joined(ana, from: Date.new(2024, 1, 1))
+    bill(11, Date.new(2023, 5, 1), ana) # before joining
+    bill(22, Date.new(2024, 5, 1), ana)
+    month = ana.expense_months.create!(year: 2024, month: 3, fetched_at: Time.current)
+    month.expenses.create!(page: 1, issued_on: Date.new(2024, 3, 2), document_cents: 123_400)
+    old = ana.expense_months.create!(year: 2023, month: 3, fetched_at: Time.current)
+    old.expenses.create!(page: 1, issued_on: Date.new(2023, 3, 2), document_cents: 900_000)
+
+    get party_path(party)
+
+    expect(response.body).to include("PL 22/2024", "1.234", "0 de 1 membros")
+    expect(response.body).not_to include("PL 11/2023", "10.234")
+  end
+
+  it "counts what was done under the party's former ids, and says so" do
+    create(:legislature, external_id: 57, starts_on: Date.new(2023, 2, 1), ends_on: Date.new(2027, 1, 31))
+    pp = create(:party, external_id: 37_903, identifier: "PP")
+    ana = create(:deputy, name: "Ana", party: pp, situation: "Exercício")
+    PartyMembership.create!(deputy: ana, party_identifier: "PP", party_external_id: 36_809,
+                            started_on: Date.new(2019, 2, 1), ended_on: Date.new(2023, 1, 31))
+    PartyMembership.create!(deputy: ana, party_identifier: "PP", party_external_id: 37_903,
+                            started_on: Date.new(2023, 2, 1), ended_on: Date.new(2027, 1, 31))
+    bill(11, Date.new(2020, 5, 1), ana)
+    bill(22, Date.new(2024, 5, 1), ana)
+
+    get party_path(pp)
+
+    expect(response.body).to include("PL 11/2020", "PL 22/2024", "nomes anteriores")
+  end
+
+  it "keeps each form's filters when the other is submitted" do
+    ana = member("Ana", state: state)
+    joined(ana, from: Date.new(2023, 1, 1))
+    bill(11, Date.new(2024, 5, 1), ana)
+
+    get party_path(party, uf: "PE", ano: "2024")
+
+    expect(response.body).to include('type="hidden" name="ano" value="2024"', 'type="hidden" name="uf" value="PE"')
+  end
+
+  it "shows the size of the bench over the legislatures" do
+    create(:legislature, external_id: 56, starts_on: Date.new(2019, 2, 1), ends_on: Date.new(2023, 1, 31))
+    [ 1, 2 ].each { |id| PartyLegislatureMember.create!(party: party, legislature_number: 56, deputy_external_id: id) }
+
+    get party_path(party)
+
+    expect(response.body).to include("Tamanho da bancada", "56ª", "2019–2023")
+  end
+
+  it "ignores filters that match nothing" do
+    get party_path(party, uf: "ZZ", ano: "abc", tipo: "'--", pagina: "99")
+
+    expect(response).to have_http_status(:ok)
+  end
+
+  it "is in the sitemap" do
+    party
+
+    get sitemap_path
+
+    expect(response.body).to include(party_path(party))
+  end
+
+  it "has no page for an unknown party" do
+    get "/partidos/0-nada"
+
+    expect(response).to have_http_status(:not_found)
+  end
+end

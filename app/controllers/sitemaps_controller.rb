@@ -10,6 +10,8 @@ class SitemapsController < ApplicationController
   def show
     @pages = [ root_path, deputies_path, privacy_path, cookies_policy_path ]
     @entries = SitemapEntries.call
+    @pages += [ parties_path, *Party.order(:identifier).map { |party| party_path(party, locale: nil) } ]
+    @pages += [ states_path, *State.order(:abbreviation).map { |state| state_path(state, locale: nil) } ]
     expires_in CACHE_FOR, public: true
     return unless stale?(last_modified: @entries.filter_map(&:lastmod).max || Time.zone.at(0), public: true)
 

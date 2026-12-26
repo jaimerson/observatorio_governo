@@ -21,7 +21,12 @@
     <% end %>
 
     <p class="mt-6">
-      <%= link_to t(".browse"), deputies_path, class: "text-sm font-medium text-emerald-700 hover:text-emerald-900 hover:underline" %>
+      <% link_class = "text-sm font-medium text-emerald-700 hover:text-emerald-900 hover:underline" %>
+      <%= link_to t(".browse"), deputies_path, class: link_class %>
+      <span aria-hidden="true" class="mx-2 text-slate-400">·</span>
+      <%= link_to t("app.nav.parties"), parties_path, class: link_class %>
+      <span aria-hidden="true" class="mx-2 text-slate-400">·</span>
+      <%= link_to t("app.nav.states"), states_path, class: link_class %>
     </p>
   </div>
 </section>

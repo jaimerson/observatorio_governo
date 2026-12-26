@@ -13,7 +13,7 @@
         <% vm.rows.each do |row| %>
           <tr>
             <td class="py-1 pr-3"><%= link_to row.deputy.name, deputy_path(row.deputy), class: "text-slate-900 hover:underline", data: { turbo_frame: "_top" } %></td>
-            <td class="px-2 py-1 text-slate-600"><%= row.party.presence || "—" %></td>
+            <td class="px-2 py-1 text-slate-600"><%= row.party.presence || t("propositions.show.no_party") %></td>
             <td class="px-2 py-1 font-medium <%= { yes: 'text-blue-700', no: 'text-red-700', other: 'text-slate-700', absent: 'text-slate-400' }[row.kind] %>">
               <%= row.kind == :absent ? t("propositions.show.choice.absent") : row.choice %>
             </td>

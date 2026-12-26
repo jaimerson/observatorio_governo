@@ -27,7 +27,9 @@
           <img src="/icon.svg" alt="" width="24" height="24" class="size-6 rounded-md">
           <%= t("app.name") %>
         <% end %>
-        <div class="flex items-center gap-5">
+        <div class="flex flex-wrap items-center justify-end gap-x-5 gap-y-1">
+          <%= link_to t("app.nav.states"), states_path, class: "text-sm font-medium text-slate-700 hover:text-slate-900" %>
+          <%= link_to t("app.nav.parties"), parties_path, class: "text-sm font-medium text-slate-700 hover:text-slate-900" %>
           <%= link_to t("app.nav.propositions"), propositions_path, class: "text-sm font-medium text-slate-700 hover:text-slate-900" %>
           <% nav_link = "text-sm font-medium text-slate-700 hover:text-slate-900" %>
           <%# Error pages (not an ApplicationController) don't know who is signed in, and must not ask the database. %>

@@ -10,6 +10,8 @@ pt-BR:
     nav:
       sign_in: "Entrar"
       account: "Minha conta"
+      states: "Estados"
+      parties: Partidos
       propositions: Proposições
     footer:
       github: Código-fonte no GitHub
@@ -164,6 +166,8 @@ pt-BR:
         collecting: Estamos reunindo o histórico de votações; votos mais antigos podem ainda não aparecer.
 
   breadcrumbs:
+    states: "Estados"
+    parties: Partidos
     label: Você está em
     home: Início
     propositions: Proposições
@@ -204,7 +208,7 @@ pt-BR:
       bar: "Sim: %{yes}, não: %{no}, outros: %{other}, ausentes: %{absent}"
       by_party: Votos por partido
       party: Partido
-      no_party: Sem partido
+      no_party: Partido não identificado
       ratio: Proporção de votos
       partial: "Mostrando %{shown} dos %{of} votos: só os deputados que temos neste site."
       partial_unknown: "Mostrando %{shown} votos: só os deputados que temos neste site."
@@ -325,3 +329,83 @@ pt-BR:
       delete: "Quero excluir minha conta"
       delete_warning: "Seu nome, e-mail e tudo ligado à conta serão apagados. Não dá para desfazer."
       delete_confirm: "Excluir definitivamente"
+  parties:
+    index:
+      title: "Partidos"
+      intro: "Os partidos da Câmara dos Deputados e seus deputados em exercício."
+      none: "Nenhum partido carregado ainda."
+      deputies:
+        one: "1 deputado em exercício"
+        other: "%{count} deputados em exercício"
+    show:
+      former_names: "Inclui o que foi feito sob os nomes anteriores deste mesmo partido."
+      description: "Deputados, gastos e projetos do %{party} (%{identifier}) na Câmara."
+      electoral_number: "Número eleitoral"
+      members_count: "Membros"
+      sworn_in_count: "Empossados na legislatura"
+      leader: "Líder na Câmara:"
+      filter: "Filtrar"
+      stats:
+        title: "Números"
+        spending: "Gastos da cota parlamentar"
+        average:
+          one: "Média de %{value} por deputado (1 deputado)"
+          other: "Média de %{value} por deputado (%{count} deputados)"
+        spending_note: "Desde %{date}, contando cada gasto para o partido do deputado na data do documento."
+        coverage: "Histórico de gastos completo para %{count} de %{total} membros atuais; o total pode estar incompleto."
+        alignment: "Alinhamento nas votações"
+        by_state: "Membros por estado"
+      history:
+        title: "Tamanho da bancada"
+        note: "Deputados que foram do partido em algum momento de cada legislatura, incluindo suplentes. Não é o número de cadeiras."
+        legislature: "Legislatura"
+        years: "Anos"
+        members: "Deputados"
+        number: "%{number}ª"
+      members:
+        title: "Deputados em exercício"
+        state: "Estado"
+        all_states: "Todos os estados"
+        none: "Nenhum deputado em exercício."
+      bills_note: "Projetos apresentados por deputados enquanto estavam no partido. Mandatos antigos podem não ter essa informação."
+
+  shared:
+    bills:
+      title: "Projetos"
+      year: "Ano"
+      type: "Tipo"
+      all: "Todos"
+      filter: "Filtrar"
+      count:
+        one: "1 projeto"
+        other: "%{count} projetos"
+
+  states:
+    index:
+      title: "Estados"
+      intro: "Os 26 estados e o Distrito Federal, com os deputados federais em exercício de cada um."
+      none: "Nenhum estado carregado ainda."
+      deputies:
+        one: "1 deputado em exercício"
+        other: "%{count} deputados em exercício"
+    show:
+      description: "Deputados federais, gastos e projetos da bancada de %{state}."
+      bench:
+        one: "1 deputado em exercício"
+        other: "%{count} deputados em exercício"
+      bills_note: "Projetos apresentados pelos deputados que hoje representam o estado."
+      stats:
+        title: "Números"
+        spending: "Gastos da cota parlamentar"
+        average:
+          one: "Média de %{value} por deputado (1 deputado)"
+          other: "Média de %{value} por deputado (%{count} deputados)"
+        spending_note: "Desde %{date}, somando os gastos dos deputados que hoje representam o estado."
+        coverage: "Histórico de gastos completo para %{count} de %{total} deputados atuais; o total pode estar incompleto."
+        votes: "Votações da bancada"
+        by_party: "Bancada por partido"
+      members:
+        title: "Deputados em exercício"
+        party: "Partido"
+        all_parties: "Todos os partidos"
+        none: "Nenhum deputado em exercício."

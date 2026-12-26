@@ -16,6 +16,9 @@ Rails.application.routes.draw do
     get "bens-declarados(/:ano)", to: "deputy_assets#index", as: :assets, constraints: { ano: /\d{4}/ }
   end
 
+  resources :parties, path: "partidos", only: %i[index show]
+  resources :states, path: "estados", only: %i[index show]
+
   resources :propositions, path: "proposicoes", only: %i[index show] do
     resources :votings, path: "votacoes", only: :show, controller: "proposition_votings"
   end

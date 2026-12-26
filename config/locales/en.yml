@@ -10,6 +10,8 @@ en:
     nav:
       sign_in: "Sign in"
       account: "My account"
+      states: "States"
+      parties: Parties
       propositions: Bills
     footer:
       github: Source code on GitHub
@@ -164,6 +166,8 @@ en:
         collecting: We are still collecting the voting history; older votes may not show up yet.
 
   breadcrumbs:
+    states: "States"
+    parties: Parties
     label: You are here
     home: Home
     propositions: Bills
@@ -204,7 +208,7 @@ en:
       bar: "Yes: %{yes}, no: %{no}, others: %{other}, absent: %{absent}"
       by_party: Votes by party
       party: Party
-      no_party: No party
+      no_party: Party not identified
       ratio: Share of votes
       partial: "Showing %{shown} of %{of} votes: only the deputies we have on this site."
       partial_unknown: "Showing %{shown} votes: only the deputies we have on this site."
@@ -325,3 +329,83 @@ en:
       delete: "I want to delete my account"
       delete_warning: "Your name, e-mail and everything tied to the account will be erased. This cannot be undone."
       delete_confirm: "Delete for good"
+  parties:
+    index:
+      title: "Parties"
+      intro: "The parties in the Chamber of Deputies and their sitting deputies."
+      none: "No party loaded yet."
+      deputies:
+        one: "1 sitting deputy"
+        other: "%{count} sitting deputies"
+    show:
+      former_names: "Includes what was done under this same party's earlier names."
+      description: "Deputies, spending and bills of %{party} (%{identifier}) in the Chamber."
+      electoral_number: "Electoral number"
+      members_count: "Members"
+      sworn_in_count: "Sworn in this legislature"
+      leader: "Leader in the Chamber:"
+      filter: "Filter"
+      stats:
+        title: "Figures"
+        spending: "Parliamentary quota spending"
+        average:
+          one: "%{value} per deputy on average (1 deputy)"
+          other: "%{value} per deputy on average (%{count} deputies)"
+        spending_note: "Since %{date}, counting each expense for the party the deputy was in on the document's date."
+        coverage: "Spending history is complete for %{count} of %{total} current members; the total may be short."
+        alignment: "Alignment on roll calls"
+        by_state: "Members by state"
+      history:
+        title: "Size of the bench"
+        note: "Deputies who were in the party at some point of each legislature, substitutes included. It is not the number of seats."
+        legislature: "Legislature"
+        years: "Years"
+        members: "Deputies"
+        number: "%{number}"
+      members:
+        title: "Sitting deputies"
+        state: "State"
+        all_states: "All states"
+        none: "No sitting deputy."
+      bills_note: "Bills deputies presented while they were in the party. Older mandates may lack that information."
+
+  shared:
+    bills:
+      title: "Bills"
+      year: "Year"
+      type: "Type"
+      all: "All"
+      filter: "Filter"
+      count:
+        one: "1 bill"
+        other: "%{count} bills"
+
+  states:
+    index:
+      title: "States"
+      intro: "The 26 states and the Federal District, with the sitting federal deputies of each."
+      none: "No state loaded yet."
+      deputies:
+        one: "1 sitting deputy"
+        other: "%{count} sitting deputies"
+    show:
+      description: "Federal deputies, spending and bills of the %{state} bench."
+      bench:
+        one: "1 sitting deputy"
+        other: "%{count} sitting deputies"
+      bills_note: "Bills presented by the deputies who sit for the state today."
+      stats:
+        title: "Figures"
+        spending: "Parliamentary quota spending"
+        average:
+          one: "%{value} per deputy on average (1 deputy)"
+          other: "%{value} per deputy on average (%{count} deputies)"
+        spending_note: "Since %{date}, adding up the spending of the deputies who sit for the state today."
+        coverage: "Spending history is complete for %{count} of %{total} current deputies; the total may be short."
+        votes: "How the bench voted"
+        by_party: "Bench by party"
+      members:
+        title: "Sitting deputies"
+        party: "Party"
+        all_parties: "All parties"
+        none: "No sitting deputy."
