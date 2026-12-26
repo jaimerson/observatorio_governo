@@ -87,3 +87,6 @@ gem "aws-sdk-s3", "~> 1.250"
 gem "rubyzip", "~> 3.9"
 
 gem "csv", "~> 3.3"
+
+gem "omniauth-google-oauth2", "~> 1.2"
+gem "omniauth-rails_csrf_protection", "~> 2.0"

@@ -54,8 +54,14 @@ pt-BR:
         correction: "Para corrigir uma informação, a fonte é a Câmara dos Deputados: refletimos a correção na atualização seguinte."
       visitors:
         title: Dados de quem visita o site
-        body: "Não há cadastro nem login, e não pedimos nome, e-mail ou qualquer outro dado pessoal. Como em qualquer site, nossos servidores registram dados técnicos de cada acesso: endereço IP, data e hora, página pedida, tipo de navegador e, nas buscas, o termo digitado. Usamos esses registros apenas para segurança, estabilidade e correção de erros, e os mantemos pelo tempo necessário a essas finalidades."
-      cookies_html: "Usamos no máximo dois cookies, descritos na %{link}. O cookie de idioma só é gravado se você aceitar."
+        body: "Você pode usar o site todo sem cadastro. Como em qualquer site, nossos servidores registram dados técnicos de cada acesso: endereço IP, data e hora, página pedida, tipo de navegador e, nas buscas, o termo digitado. Usamos esses registros apenas para segurança, estabilidade e correção de erros, e os mantemos pelo tempo necessário a essas finalidades."
+      cookies_html: "Para quem não entra em uma conta, usamos no máximo dois cookies; quem entra tem também os cookies do login. Todos estão descritos na %{link}. O cookie de idioma só é gravado se você aceitar."
+      accounts:
+        title: "Contas"
+        what: "A conta é opcional. Guardamos só o seu nome completo, o seu e-mail, o identificador que o Google atribui à sua conta (se você entrar pelo Google), um código de sessão nosso (cifrado) e, se você concordar, a data e a versão do texto do consentimento sobre quem você segue. Não guardamos senha, foto nem qualquer token do Google."
+        why: "Usamos esses dados para reconhecer você e, com o seu consentimento, guardar quem você segue, que nunca é mostrado a outras pessoas. A base legal é a execução do serviço que você pediu (art. 7º, V, da LGPD) e, para a lista de quem você segue, o seu consentimento (art. 7º, I, e art. 11, I), que você pode retirar na página da conta."
+        how: "Ao entrar com o Google, o Google (Google LLC, Estados Unidos) fica sabendo que você entrou neste site e nos informa nome, e-mail e identificador. Ao entrar por e-mail, enviamos um código de 6 dígitos por meio de um provedor de e-mail que trata o seu endereço em nosso nome. Nos dois casos pode haver transferência internacional de dados (LGPD, art. 33). Pedidos de cadastro não confirmados são apagados depois que o código vence."
+        keep: "Mantemos a conta até você excluí-la, na própria página da conta; a exclusão apaga o registro na hora. Cópias de segurança do banco podem conservá-lo até serem descartadas."
       third_parties:
         title: Terceiros
         photos: "As fotos dos deputados são carregadas diretamente dos servidores da Câmara dos Deputados (camara.leg.br). Ao exibir uma foto, seu navegador se conecta a esses servidores, que veem seu endereço IP, conforme as políticas deles."
@@ -73,7 +79,7 @@ pt-BR:
         body: "Se esta política mudar de forma relevante, atualizaremos esta página e a data no topo."
     cookies:
       title: Política de cookies
-      intro: "Cookies são pequenos arquivos que o site grava no seu navegador. Usamos o mínimo possível: nada é gravado antes de você escolher, e nada além do cookie que guarda essa escolha é gravado se você recusar."
+      intro: "Cookies são pequenos arquivos que o site grava no seu navegador. Usamos o mínimo possível: quem só navega não recebe nenhum cookie antes de escolher, e nenhum além do que guarda essa escolha se recusar. Entrar em uma conta, por pedido seu, grava os cookies necessários para isso."
       list:
         title: Cookies que usamos
         name: Cookie
@@ -86,6 +92,14 @@ pt-BR:
         locale:
           purpose: Guarda o idioma que você escolheu (português ou inglês). Só é gravado se você aceitar.
           kind: Opcional (preferência)
+        login:
+          purpose: "Mantém você conectado depois de entrar. Só é gravado quando você entra, e é apagado quando você sai."
+          kind: "Necessário"
+          duration: "30 dias"
+        signin:
+          purpose: "Protege os formulários de login e da conta e a ida e volta ao Google. Só aparece nas páginas de login e de conta."
+          kind: "Necessário"
+          duration: "Até fechar o navegador"
         duration_value: 1 ano
       none:
         title: O que não usamos

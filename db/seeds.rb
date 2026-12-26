@@ -7,3 +7,6 @@
 #   ["Action", "Comedy", "Drama", "Horror"].each do |genre_name|
 #     MovieGenre.find_or_create_by!(name: genre_name)
 #   end
+
+# Sample accounts for development (never in production).
+User.connection.execute(File.read(Rails.root.join("script/sample_users.sql"))) if Rails.env.local?

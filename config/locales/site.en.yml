@@ -54,8 +54,14 @@ en:
         correction: "To correct a piece of information, the source is the Chamber of Deputies: we reflect the correction in the next refresh."
       visitors:
         title: Data about people who visit the site
-        body: "There is no sign-up or login, and we don't ask for your name, email or any other personal data. As on any website, our servers log technical data about each visit: IP address, date and time, the page requested, browser type and, for searches, the term typed. We use these logs only for security, stability and fixing errors, and keep them only as long as those purposes require."
-      cookies_html: "We use at most two cookies, described in the %{link}. The language cookie is only stored if you accept."
+        body: "You can use the whole site without an account. As with any website, our servers record technical data about each visit: IP address, date and time, page requested, browser type and, for searches, the term typed. We use these records only for security, stability and fixing errors, and keep them as long as needed for that."
+      cookies_html: "Without signing in we use at most two cookies; signing in adds the login cookies. All are described in the %{link}. The language cookie is only stored if you accept it."
+      accounts:
+        title: "Accounts"
+        what: "An account is optional. We store only your full name, your e-mail address, the identifier Google gives your account (if you sign in with Google), a session code of our own (encrypted) and, if you agree, the date and text version of your consent about who you follow. We store no password, photo or Google token."
+        why: "We use these to recognise you and, with your consent, to keep who you follow, which is never shown to other people. The legal basis is providing the service you asked for (LGPD art. 7, V) and, for the list of who you follow, your consent (art. 7, I and art. 11, I), which you can withdraw on the account page."
+        how: "If you sign in with Google, Google (Google LLC, United States) learns that you signed in to this site and tells us your name, e-mail and identifier. If you sign in by e-mail, we send a 6-digit code through an e-mail provider that handles your address on our behalf. Either way data may be transferred abroad (LGPD art. 33). Unconfirmed sign-ups are erased once the code expires."
+        keep: "We keep the account until you delete it, on the account page; deleting erases the record at once. Database backups may still hold it until they are discarded."
       third_parties:
         title: Third parties
         photos: "Deputies' photos are loaded directly from the Chamber of Deputies' servers (camara.leg.br). When a photo is shown, your browser connects to those servers, which see your IP address, under their own policies."
@@ -73,7 +79,7 @@ en:
         body: "If this policy changes in a meaningful way, we will update this page and the date at the top."
     cookies:
       title: Cookie policy
-      intro: "Cookies are small files a site stores in your browser. We use as few as possible: nothing is stored before you choose, and nothing other than the cookie that remembers your choice is stored if you decline."
+      intro: "Cookies are small files the site stores in your browser. We use as few as possible: someone just browsing gets no cookie before choosing, and none besides the one holding that choice after declining. Signing in to an account, at your request, stores the cookies needed for it."
       list:
         title: The cookies we use
         name: Cookie
@@ -86,6 +92,14 @@ en:
         locale:
           purpose: Remembers the language you chose (Portuguese or English). Only stored if you accept.
           kind: Optional (preference)
+        login:
+          purpose: "Keeps you signed in. Stored only when you sign in, and removed when you sign out."
+          kind: "Necessary"
+          duration: "30 days"
+        signin:
+          purpose: "Protects the sign-in and account forms and the round trip to Google. Only appears on the sign-in and account pages."
+          kind: "Necessary"
+          duration: "Until you close the browser"
         duration_value: 1 year
       none:
         title: What we don't use

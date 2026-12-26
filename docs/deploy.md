@@ -192,7 +192,8 @@ in git because the repo is public. The app **refuses to boot** without the two r
 into `release.env`, and `script/deploy.sh` loads that as the `site-config` ConfigMap.
 
 **Not in GitHub at all** (created by hand on the cluster, so CI never sees them; the AWS backup credentials above are the exception): the
-`app` Secret (`RAILS_MASTER_KEY`, `DATABASE_URL`, `SENTRY_DSN`), the `postgres` Secret,
+`app` Secret (`RAILS_MASTER_KEY`, `DATABASE_URL`, `SENTRY_DSN`, and for accounts the `SMTP_*` and `GOOGLE_CLIENT_*`
+values, see [accounts.md](accounts.md)), the `postgres` Secret,
 and the Let's Encrypt email (applied once with the issuer). Changing any of those is a
 `kubectl` command plus `kubectl -n observatorio rollout restart deploy/web deploy/sidekiq` (or a manual run of the workflow,
 which also replaces the pods).

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_23_202353) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_155313) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -170,6 +170,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_202353) do
     t.index ["external_id"], name: "index_legislatures_on_external_id", unique: true
   end
 
+  create_table "login_codes", force: :cascade do |t|
+    t.string "email", null: false
+    t.string "name"
+    t.boolean "follows_consent", default: false, null: false
+    t.string "code_digest"
+    t.integer "attempts", default: 0, null: false
+    t.datetime "expires_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["email"], name: "index_login_codes_on_email", unique: true
+    t.index ["expires_at"], name: "index_login_codes_on_expires_at"
+  end
+
   create_table "office_periods", force: :cascade do |t|
     t.bigint "deputy_id", null: false
     t.date "started_on", null: false
@@ -227,6 +240,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_202353) do
     t.datetime "updated_at", null: false
     t.index ["abbreviation"], name: "index_states_on_abbreviation", unique: true
     t.index ["external_id"], name: "index_states_on_external_id", unique: true
+  end
+
+  create_table "users", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "email", null: false
+    t.string "google_uid"
+    t.string "token"
+    t.datetime "follows_consented_at"
+    t.string "follows_consent_version"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["email"], name: "index_users_on_email", unique: true
+    t.index ["google_uid"], name: "index_users_on_google_uid", unique: true
   end
 
   create_table "votes", force: :cascade do |t|

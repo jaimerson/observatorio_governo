@@ -112,6 +112,22 @@ RSpec.describe "database backup flows" do
       expect(sql).to include("DELETE FROM candidacies WHERE deputy_id IS NULL;")
       expect(sql).to include("DELETE FROM declared_assets WHERE candidacy_id IN")
     end
+
+    it "drops every account and pending sign-up, leaving the three sample users" do
+      User.create!(name: "Pessoa Real", email: "real@pessoa.test", google_uid: "g-9", token: "secret")
+      LoginCode.start("outra@pessoa.test", name: "Outra Pessoa")
+      # \ir is psql's include: inline it to run the real script here.
+      script = File.read(described_class::OBFUSCATE_SQL).sub("\\ir sample_users.sql") do
+        File.read(Rails.root.join("script/sample_users.sql"))
+      end
+
+      ActiveRecord::Base.connection.execute(script)
+
+      expect(User.order(:email).pluck(:email)).to eq(%w[ana@example.com bruno@example.com carla@example.com])
+      expect(User.samples.count).to eq(3)
+      expect(User.pluck(:google_uid, :token).flatten.compact).to be_empty
+      expect(LoginCode.count).to eq(0)
+    end
   end
 
   describe DatabaseBackup::Fetch do

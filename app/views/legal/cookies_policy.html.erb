@@ -28,6 +28,14 @@
                 <td class="px-4 py-3"><%= t("legal.cookies.list.#{key}.kind") %></td>
               </tr>
             <% end %>
+            <% { login: Authentication::COOKIE, signin: Rails.application.config.session_options[:key] }.each do |key, name| %>
+              <tr>
+                <th scope="row" class="px-4 py-3 font-mono text-xs font-semibold text-slate-900"><%= name %></th>
+                <td class="px-4 py-3"><%= t("legal.cookies.list.#{key}.purpose") %></td>
+                <td class="px-4 py-3"><%= t("legal.cookies.list.#{key}.duration") %></td>
+                <td class="px-4 py-3"><%= t("legal.cookies.list.#{key}.kind") %></td>
+              </tr>
+            <% end %>
           </tbody>
         </table>
       </div>

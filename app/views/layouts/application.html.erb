@@ -29,6 +29,14 @@
         <% end %>
         <div class="flex items-center gap-5">
           <%= link_to t("app.nav.propositions"), propositions_path, class: "text-sm font-medium text-slate-700 hover:text-slate-900" %>
+          <% nav_link = "text-sm font-medium text-slate-700 hover:text-slate-900" %>
+          <%# Error pages (not an ApplicationController) don't know who is signed in, and must not ask the database. %>
+          <% if controller.is_a?(Authentication) && current_user %>
+            <%= link_to t("app.nav.account"), account_path, class: nav_link %>
+          <% elsif AuthSettings.any? %>
+            <%# No prefetch on hover: fetching that page sets its cookie, which only someone who goes there should get. %>
+            <%= link_to t("app.nav.sign_in"), login_path, class: nav_link, data: { turbo_prefetch: false } %>
+          <% end %>
           <%= render "layouts/locale_switcher" %>
         </div>
       </div>

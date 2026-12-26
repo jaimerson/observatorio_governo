@@ -9,7 +9,11 @@ module ErrorReporting
     if request
       request.query_string = nil
       request.url = request.url.to_s.sub(/[?#].*\z/m, "") if request.url
+      # Never the form contents or cookies: names, addresses, codes and the login token travel there.
+      request.data = nil
+      request.cookies = nil
     end
+    event.user = {} if event.respond_to?(:user=)
     event
   end
 end

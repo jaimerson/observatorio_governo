@@ -13,3 +13,8 @@
 DELETE FROM declared_assets WHERE candidacy_id IN (SELECT id FROM candidacies WHERE deputy_id IS NULL);
 DELETE FROM candidacies WHERE deputy_id IS NULL;
 -- What is kept is the deputies' own candidacies, whose CPF is what ties them to deputies (deputies.cpf stays too).
+
+-- Accounts are people: drop every real one and every pending sign-up, and add the sample users.
+DELETE FROM login_codes;
+DELETE FROM users;
+\ir sample_users.sql
