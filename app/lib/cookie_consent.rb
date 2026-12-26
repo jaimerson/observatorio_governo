@@ -1,29 +1,43 @@
-# The visitor's cookie choice and the one optional cookie it governs (language).
+# The visitor's cookie choice and the optional cookies it governs.
 #
 # Nothing is stored in the browser before the visitor chooses, and nothing optional
-# after "declined". Two cookies exist (see the cookie policy page, which must list
-# every cookie we set):
-#   cookie_consent  "accepted" | "declined", strictly necessary: remembers the choice
-#   locale          the language preference, set only after "accepted"
-# Both last a year, so consent is asked for again at least once a year.
+# after "declined". The cookie policy page must list every cookie we set:
+#   cookie_consent  "declined" | "accepted" (language) | "all" (language and analytics),
+#                   strictly necessary: remembers the choice
+#   locale          the language preference, set only after accepting
+#   _ga, _ga_<id>   Google Analytics, set by its script, loaded only after "all"
+# Ours last a year, so consent is asked for again at least once a year.
+#
+# A choice covers only what the banner said when it was made: someone who accepted the language cookie before
+# analytics existed is asked again (`ask?`), and is not tracked meanwhile.
 class CookieConsent
   CONSENT_COOKIE = :cookie_consent
   LOCALE_COOKIE = :locale
-  CHOICES = %w[accepted declined].freeze
+  CHOICES = %w[accepted all declined].freeze
   LIFETIME = 1.year
 
-  def initialize(cookies)
+  def initialize(cookies, analytics_available: Rails.configuration.x.analytics.measurement_id.present?)
     @cookies = cookies
+    @analytics_available = analytics_available
   end
 
+  def analytics_available? = @analytics_available
   def status = (CHOICES.find { |choice| choice == @cookies[CONSENT_COOKIE].to_s })
-  def accepted? = status == "accepted"
+  def accepted? = %w[accepted all].include?(status)
   def declined? = status == "declined"
   def undecided? = status.nil?
+  def analytics? = analytics_available? && status == "all"
+  def ask? = undecided? || (analytics_available? && status == "accepted")
 
-  def accept! = write(CONSENT_COOKIE, "accepted")
+  # The value the "accept" buttons send: what their text describes.
+  def acceptance = analytics_available? ? "all" : "accepted"
 
-  # Declining (or withdrawing) also removes what accepting had allowed.
+  def accept!(choice = "accepted")
+    write(CONSENT_COOKIE, choice == "all" && analytics_available? ? "all" : "accepted")
+  end
+
+  # Declining (or withdrawing) also removes what accepting had allowed. The Analytics cookies are removed by the
+  # page itself (analytics_controller.js), which is where they are set.
   def decline!
     write(CONSENT_COOKIE, "declined")
     forget_locale
