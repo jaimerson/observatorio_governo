@@ -221,3 +221,26 @@ RSpec.describe "Accounts", type: :request do
     expect(defined?(DevSessionsController)).to be_nil
   end
 end
+
+RSpec.describe "Policies with both accounts and analytics", type: :request do
+  around do |example|
+    config = Rails.application.config.x.analytics
+    config.measurement_id = "G-TEST123"
+    example.run
+  ensure
+    config.measurement_id = nil
+  end
+
+  %w[pt-BR en].each do |locale|
+    it "lists the login cookies and the Analytics ones, and describes both (#{locale})" do
+      get cookies_policy_path(locale: locale)
+      expect(response.body).to include(">login<", ">signin<", ">_ga<", ">_ga_TEST123<")
+
+      get privacy_path(locale: locale)
+      body = CGI.unescapeHTML(response.body)
+      expect(body).to include(I18n.t("legal.privacy.accounts.what", locale: locale), "Google Analytics",
+                              I18n.t("legal.privacy.visitors.body", locale: locale))
+      expect(body).to include(locale == "en" ? "adds the login cookies" : "acrescenta os cookies do login")
+    end
+  end
+end

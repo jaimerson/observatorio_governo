@@ -36,6 +36,17 @@
                 <td class="px-4 py-3"><%= t("legal.cookies.list.#{key}.kind") %></td>
               </tr>
             <% end %>
+            <% if cookie_consent.analytics_available? %>
+              <% stream = Rails.configuration.x.analytics.measurement_id.delete_prefix("G-") %>
+              <% { "_ga" => :visitor, "_ga_#{stream}" => :session }.each do |name, key| %>
+                <tr>
+                  <th scope="row" class="px-4 py-3 font-mono text-xs font-semibold text-slate-900"><%= name %></th>
+                  <td class="px-4 py-3"><%= t("legal.cookies.list.analytics.#{key}") %></td>
+                  <td class="px-4 py-3 whitespace-nowrap"><%= t("legal.cookies.list.duration_value") %></td>
+                  <td class="px-4 py-3"><%= t("legal.cookies.list.analytics.kind") %></td>
+                </tr>
+              <% end %>
+            <% end %>
           </tbody>
         </table>
       </div>
@@ -43,18 +54,19 @@
 
     <section aria-labelledby="none">
       <h2 id="none"><%= t("legal.cookies.none.title") %></h2>
-      <p><%= t("legal.cookies.none.body") %></p>
+      <p><%= t("legal.cookies.none.#{cookie_consent.analytics_available? ? "body_analytics" : "body"}") %></p>
     </section>
 
     <section aria-labelledby="third-parties">
       <h2 id="third-parties"><%= t("legal.cookies.third_parties.title") %></h2>
       <p><%= t("legal.cookies.third_parties.body") %></p>
+      <% if cookie_consent.analytics_available? %><p><%= t("legal.cookies.third_parties.analytics") %></p><% end %>
     </section>
 
     <section id="preferencias" aria-labelledby="choice">
       <h2 id="choice"><%= t("legal.cookies.choice.title") %></h2>
-      <p role="status"><strong><%= t("legal.cookies.choice.status.#{cookie_consent.status || 'undecided'}") %></strong></p>
-      <p><%= t("legal.cookies.choice.change") %></p>
+      <p role="status"><strong><%= t("legal.cookies.choice.status.#{cookie_consent.analytics? ? 'all' : cookie_consent.status.to_s.sub('all', 'accepted').presence || 'undecided'}") %></strong></p>
+      <p><%= t("legal.cookies.choice.#{cookie_consent.analytics_available? ? "change_analytics" : "change"}") %></p>
       <div class="mt-4"><%= render "consents/form", layout: :page %></div>
     </section>
   </div>

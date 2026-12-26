@@ -72,7 +72,8 @@ the purpose and the development environment.
    (the TSE candidates who are not deputies are deleted there).
 8. **Nothing is stored in the browser before the visitor consents**, except what is
    strictly necessary. Cookies and `localStorage` count alike: the only cookies are
-   `cookie_consent` and, after accepting, `locale` (see `CookieConsent`). Any new cookie or
+   `cookie_consent` and, after accepting, `locale` and Google Analytics' `_ga`/`_ga_<id>` (see `CookieConsent` and
+   `docs/analytics.md`). Any new cookie or
    browser storage must be listed on the cookie policy page (`legal.cookies.list`) and gated
    by consent unless strictly necessary. Accounts (`docs/accounts.md`) add a `login`
    cookie, set on signing in, and use the session only on the sign-in and account pages: public pages must not read or
@@ -117,6 +118,11 @@ group messages that differ only in numbers or ids, and never put personal data i
   (rake is not a web request) by wrapping client calls in `Camara::Patiently`, which
   sleeps through throttling. Add recurring fetches to the cron list in
   `config/initializers/sidekiq.rb` (sidekiq-cron).
+- The `deputies` table also holds people who are not in office. Search, lists and the sitemap cover everyone, and
+  wherever a name is listed it carries `deputies/status_tag`. The list is alphabetical ignoring case and accents; a
+  search ranks by relevance, then in office, then name (`DeputySearch`). What shows who holds
+  seats now (photo cloud, benches) starts from `Deputy.in_office`; recurring jobs cover `Deputy.active` (in office
+  or on temporary leave). See `spec/requests/former_deputies_spec.rb`.
 - UI: server-rendered ERB with Tailwind CSS (utility classes in views, no custom CSS
   unless unavoidable); small Stimulus controllers for interactivity; keep it accessible
   (labels, ARIA for the autocomplete combobox, keyboard support).
