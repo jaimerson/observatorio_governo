@@ -87,6 +87,8 @@ en:
       back: All deputies
       leader_of: Leader of %{party}
       legislature: "Legislature %{number} (%{starts} to %{ends})"
+      no_data: No data
+      no_data_hint: The Chamber publishes no data to work this out for this deputy.
       details_pending: This deputy's full details are still being loaded.
       updated_at: "Data updated on %{date}"
       source: Source
@@ -145,6 +147,7 @@ en:
           title: Spending
           hint: Total spent from the parliamentary allowance.
           caption: "Parliamentary allowance in legislature %{number}."
+          since: "Parliamentary allowance since %{year}."
           total: "Across all mandates since 2009: %{amount}."
         proposed:
           title: Proposed bills

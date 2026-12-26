@@ -34,6 +34,20 @@ Rails.application.config.x.sidekiq_schedule = {
     "queue" => "default",
     "active_job" => true
   },
+  # Deputies we don't have (voters, authors, members), and records still to be read, a batch at a time.
+  "schedule_catch_up" => {
+    "cron" => "3-59/10 * * * *",
+    "class" => "ScheduleCatchUpJob",
+    "queue" => "default",
+    "active_job" => true
+  },
+  # Votings with voters we did not have, once those have been fetched.
+  "refetch_votes" => {
+    "cron" => "*/15 * * * *",
+    "class" => "RefetchVotesJob",
+    "queue" => "default",
+    "active_job" => true
+  },
   "schedule_stats_backfill" => {
     "cron" => "*/10 * * * *",
     "class" => "ScheduleStatsBackfillJob",

@@ -87,6 +87,8 @@ pt-BR:
       back: Todos os deputados
       leader_of: Líder do %{party}
       legislature: "%{number}ª legislatura (%{starts} a %{ends})"
+      no_data: Sem dados
+      no_data_hint: A Câmara não publica dados para calcular isto sobre este deputado.
       details_pending: Os dados completos deste deputado ainda estão sendo carregados.
       updated_at: "Dados atualizados em %{date}"
       source: Fonte
@@ -145,6 +147,7 @@ pt-BR:
           title: Gastos
           hint: Total gasto com a cota parlamentar.
           caption: "Cota parlamentar na %{number}ª legislatura."
+          since: "Cota parlamentar desde %{year}."
           total: "Em todos os mandatos desde 2009: %{amount}."
         proposed:
           title: Projetos propostos

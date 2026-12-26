@@ -56,11 +56,14 @@ RSpec.describe Camara::SyncFetch do
         .and_return("dados" => { "proposicoesAfetadas" => [ { "id" => 77, "siglaTipo" => "PL", "numero" => 5, "ano" => 2020 } ] })
       allow(client).to receive(:proposition).with(77)
         .and_return("dados" => { "statusProposicao" => { "codSituacao" => 1140, "descricaoSituacao" => "Norma" } })
+      allow(client).to receive(:proposition_authors).with(77)
+        .and_return("dados" => [ { "uri" => "https://x/deputados/#{deputy.external_id}" } ])
 
       fetch.fetch_votings(months: [ [ 2020, 5 ] ])
 
       expect(Vote.count).to eq(1)
       expect(Proposition.find_by!(external_id: 77).status_code).to eq(1140)
+      expect(deputy.propositions.pluck(:external_id)).to eq([ 77 ])
       expect(VotingMonth.find_by!(year: 2020, month: 5)).to have_attributes(listed_at: be_present, completed_at: be_present)
     end
   end

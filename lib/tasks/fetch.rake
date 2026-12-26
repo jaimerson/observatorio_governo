@@ -59,6 +59,11 @@ namespace :fetch do
     Camara::SyncFetch.new.fetch_votings_history(limit: (ENV["MONTHS"] || 1).to_i)
   end
 
+  desc "Fetch LIMIT=n (default 20) deputies we miss (voters, authors), then the votings waiting for them"
+  task unknown_deputies: :environment do
+    Camara::SyncFetch.new.fetch_unknown_deputies(limit: (ENV["LIMIT"] || 20).to_i)
+  end
+
   desc "Import the TSE's candidates and declared assets, every election, one file at a time (FORCE=1: all again)"
   task elections: :environment do
     ElectionFilePlan.refresh(force: ENV["FORCE"].present?)

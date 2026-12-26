@@ -119,19 +119,29 @@ RSpec.describe "Câmara fetch chain" do
       { "dados" => { "id" => 1, "ultimoStatus" => { "nome" => "Ana", "situacao" => situation } } }
     end
 
-    it "reads the history again when the deputy has just left office" do
-      create(:deputy, external_id: 1)
+    it "notes when the deputy has just left office, once" do
+      deputy = create(:deputy, external_id: 1)
       allow(client).to receive(:deputy).and_return(detail("Fim de Mandato"))
 
-      expect { described_class.perform_now(1) }.to have_enqueued_job(FetchDeputyHistoryJob).with(1)
-      expect { described_class.perform_now(1) }.not_to have_enqueued_job(FetchDeputyHistoryJob)
+      described_class.perform_now(1)
+      left_at = deputy.reload.left_at
+      described_class.perform_now(1)
+
+      expect(left_at).to be_present
+      expect(deputy.reload.left_at).to eq(left_at)
     end
 
-    it "does not for a deputy who stays in office" do
-      create(:deputy, external_id: 1)
-      allow(client).to receive(:deputy).and_return(detail("Exercício"))
+    it "does not for a deputy who stays in office, or one who was not in it" do
+      current = create(:deputy, external_id: 1)
+      former = create(:deputy, :former, external_id: 2)
+      allow(client).to receive(:deputy).with(1).and_return(detail("Exercício"))
+      allow(client).to receive(:deputy).with(2)
+        .and_return("dados" => { "id" => 2, "ultimoStatus" => { "situacao" => "Licença" } })
 
-      expect { described_class.perform_now(1) }.not_to have_enqueued_job(FetchDeputyHistoryJob)
+      described_class.perform_now(1)
+      described_class.perform_now(2)
+
+      expect([ current.reload.left_at, former.reload.left_at ]).to eq([ nil, nil ])
     end
   end
 end

@@ -43,6 +43,10 @@ retried with backoff (6 attempts), then the job's `give_up` runs.
   "no votes". The bills voted on are in `/votacoes/{id}` (`proposicoesAfetadas`); they go into `propositions`,
   one row per bill (unique `external_id`), linked through `voting_propositions`. Ids look like `2579088-31`.
 
+- `/deputados` **without filters is who is in office at the time of the request**. Everyone else we come across
+  (voters, authors, members of a legislature) is fetched one by one from `/deputados/{id}`, whose `ultimoStatus`
+  has a null `uriPartido` (match `siglaPartido`). `unknown_deputies` remembers them until then.
+- `/proposicoes/{id}/autores`: not paginated; only authors with a `/deputados/N` URI are deputies.
 - `/deputados/{id}/despesas`: at most 100 per page. Older months come back **empty unless you pass
   `idLegislatura`**. Spending is `valorDocumento - valorGlosa`. Data starts in 2009.
 - A bill's status isn't in the list: it needs `/proposicoes/{id}`. About 300 old bills genuinely have no status.
