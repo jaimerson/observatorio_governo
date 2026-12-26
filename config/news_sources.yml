@@ -28,7 +28,7 @@ sources:
   - key: jota
     name: JOTA
     url: https://www.jota.info/feed
-    enabled: true
+    enabled: false # its terms forbid this use (docs/news.md)
   - key: cartacapital
     name: CartaCapital
     url: https://www.cartacapital.com.br/politica/feed/
@@ -48,7 +48,7 @@ sources:
   - key: valor
     name: Valor Econômico
     url: https://pox.globo.com/rss/valor/politica
-    enabled: true
+    enabled: false # its terms forbid this use (docs/news.md)
   - key: g1
     name: G1
     url: https://g1.globo.com/rss/g1/politica/
