@@ -13,9 +13,12 @@ RSpec.describe "AI summary jobs" do
   end
 
   before do
+    stub_const("AiSummaryRun::KEY", "test:ai_summaries:run:#{SecureRandom.hex(4)}")
     allow(Claude::Client).to receive_messages(configured?: true, new: client)
     deputy.proposition_authorships.create!(proposition: create(:proposition, summary: "Institui um programa."))
   end
+
+  after { AiSummaryRun.redis.del(AiSummaryRun::KEY) }
 
   it "writes the summary from public records only, then queues the next deputy" do
     following = create(:deputy)
@@ -29,7 +32,7 @@ RSpec.describe "AI summary jobs" do
       expect(records["recent_authored_bills"].first).to include("summary" => "Institui um programa.")
       expect(records.to_json).not_to include("00000000000", "Cidade", "x@example.com")
     end
-    expect(GenerateAiSummaryJob).to have_been_enqueued.with(following.id)
+    expect(GenerateAiSummaryJob).to have_been_enqueued.with(following.id, nil)
   end
 
   it "makes no call when nothing changed, and calls again when something did" do
@@ -61,7 +64,7 @@ RSpec.describe "AI summary jobs" do
 
     GenerateAiSummaryJob.perform_now(deputy.id)
 
-    expect(GenerateAiSummaryJob).to have_been_enqueued.with(deputy.id).once
+    expect(GenerateAiSummaryJob).to have_been_enqueued.with(deputy.id, nil).once
   end
 
   it "moves on when the text is rejected" do
@@ -70,7 +73,22 @@ RSpec.describe "AI summary jobs" do
 
     GenerateAiSummaryJob.perform_now(deputy.id)
 
-    expect(GenerateAiSummaryJob).to have_been_enqueued.with(following.id)
+    expect(GenerateAiSummaryJob).to have_been_enqueued.with(following.id, nil)
+  end
+
+  it "keeps one chain alive: a run still waiting out an outage stops when the next day's starts" do
+    allow(client).to receive(:summarize).and_raise(Claude::CircuitOpen.new(3600))
+    StartAiSummariesJob.perform_now
+    StartAiSummariesJob.perform_now
+    old_run, new_run = enqueued_jobs.map { |job| job["arguments"].last }
+    clear_enqueued_jobs
+
+    GenerateAiSummaryJob.perform_now(deputy.id, old_run)
+    expect(client).not_to have_received(:summarize)
+    expect(GenerateAiSummaryJob).not_to have_been_enqueued
+
+    GenerateAiSummaryJob.perform_now(deputy.id, new_run)
+    expect(GenerateAiSummaryJob).to have_been_enqueued.with(deputy.id, new_run).once
   end
 
   it "does nothing without an API key" do

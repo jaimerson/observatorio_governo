@@ -1,5 +1,6 @@
 # One deputy's summary, then the next deputy's job: a single request is in flight at a time. While the API is
-# unavailable the same job keeps coming back when the circuit breaker allows it.
+# unavailable the same job keeps coming back when the circuit breaker allows it, until the next day's run takes over
+# (AiSummaryRun).
 class GenerateAiSummaryJob < ApplicationJob
   queue_as :default
 
@@ -11,8 +12,9 @@ class GenerateAiSummaryJob < ApplicationJob
     job.enqueue_next
   end
 
-  def perform(deputy_id)
+  def perform(deputy_id, run = nil)
     return unless Claude::Client.configured?
+    return if AiSummaryRun.superseded?(run)
 
     deputy = Deputy.find_by(id: deputy_id)
     generate(deputy) if deputy
@@ -20,8 +22,9 @@ class GenerateAiSummaryJob < ApplicationJob
   end
 
   def enqueue_next
-    following = Deputy.where("id > ?", arguments.first).order(:id).pick(:id)
-    self.class.perform_later(following) if following
+    deputy_id, run = arguments
+    following = Deputy.where("id > ?", deputy_id).order(:id).pick(:id)
+    self.class.perform_later(following, run) if following
   end
 
   private

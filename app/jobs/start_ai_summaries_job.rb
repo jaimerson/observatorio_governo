@@ -6,6 +6,6 @@ class StartAiSummariesJob < ApplicationJob
     return unless Claude::Client.configured?
 
     first = Deputy.order(:id).pick(:id)
-    GenerateAiSummaryJob.perform_later(first) if first
+    GenerateAiSummaryJob.perform_later(first, AiSummaryRun.start) if first
   end
 end
