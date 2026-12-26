@@ -51,7 +51,7 @@ Rails.application.config.x.sidekiq_schedule = {
   "rebuild_feed" => {
     "cron" => "40 4 * * * America/Sao_Paulo",
     "class" => "RefreshFeedJob",
-    "args" => [ { "full" => true } ],
+    "args" => [ true ],
     "queue" => "default",
     "active_job" => true
   },

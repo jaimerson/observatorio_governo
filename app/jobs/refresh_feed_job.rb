@@ -5,5 +5,6 @@ class RefreshFeedJob < ApplicationJob
 
   queue_as :default
 
-  def perform(full: false) = FeedBuilder.call(since: (OVERLAP.ago unless full))
+  # A positional argument: sidekiq-cron can't pass keywords.
+  def perform(full = false) = FeedBuilder.call(since: (OVERLAP.ago unless full))
 end
