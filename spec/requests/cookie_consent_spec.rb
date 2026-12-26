@@ -105,3 +105,54 @@ RSpec.describe "Cookie consent", type: :request do
     end
   end
 end
+
+# Consent to Google Analytics (docs/analytics.md); what the browser then does is in spec/system/analytics_spec.rb.
+RSpec.describe "Cookie consent with analytics configured", type: :request do
+  around do |example|
+    config = Rails.application.config.x.analytics
+    config.measurement_id = "G-TEST123"
+    example.run
+  ensure
+    config.measurement_id = nil
+  end
+
+  def tracked? = response.body.include?('data-analytics-consented-value="true"')
+
+  it "names Analytics in the banner and the policies, and does not track before a choice" do
+    get root_path
+    expect(response.body).to include("Google Analytics", 'value="all"')
+    expect(tracked?).to be(false)
+
+    get cookies_policy_path
+    expect(response.body).to include(">_ga<", ">_ga_TEST123<")
+
+    get privacy_path(locale: "en")
+    expect(response.body).to include("we use Google Analytics", "https://tools.google.com/dlpage/gaoptout")
+  end
+
+  it "tracks only someone who accepted everything" do
+    post consent_path, params: { choice: "all" }
+    get root_path
+    expect(tracked?).to be(true)
+
+    post consent_path, params: { choice: "declined" }
+    get root_path
+    expect(tracked?).to be(false)
+  end
+
+  it "asks again someone who had accepted only the language cookie, keeping that choice meanwhile" do
+    post consent_path, params: { choice: "accepted" }
+    get root_path(locale: "en")
+
+    expect(response.body).to include('aria-label="Cookie notice"')
+    expect(tracked?).to be(false)
+    expect(cookies[:locale]).to eq("en")
+  end
+
+  it "counts no error pages" do
+    post consent_path, params: { choice: "all" }
+    get "/404"
+
+    expect(response.body).not_to include("data-analytics-id-value")
+  end
+end
