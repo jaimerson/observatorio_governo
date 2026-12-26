@@ -42,6 +42,34 @@ the wrong person to a story is worse than missing it.
 - After changing the rules or aliases, bump `NewsClassification::VERSION` and run `rails news:reclassify` (only the
   stored articles can be reclassified).
 
+## How good it is
+
+`rails news:evaluate` runs the rules on the hand-labelled articles of `data/news_evaluation` (read its README: the
+labels are Claude's, not yet reviewed by a person). Rules `rules-2`, December 2026:
+
+| Sample | Names | Links made | Right | Precision | Mentions | Found | Recall |
+|---|---|---|---|---|---|---|---|
+| feed summaries (what production sees) | rare | 7 | 7 | 100% | 13 | 7 | 54% |
+| | common surname | 0 | 0 | - | 1 | 0 | 0% |
+| | one word | 0 | 0 | - | 0 | 0 | - |
+| | party | 1 | 1 | 100% | 1 | 1 | 100% |
+| Agência Câmara text (supplement, easy) | rare | 131 | 131 | 100% | 132 | 131 | 99% |
+| | common surname | 19 | 19 | 100% | 19 | 19 | 100% |
+| | one word | 4 | 4 | 100% | 4 | 4 | 100% |
+| | party | 0 | 0 | - | 9 | 0 | 0% |
+
+**Read these with care.** 7 right out of 7 does not show that precision is high: with so few, the true figure could
+well be around 65% (95% interval). The supplement is large but written in the one style the rules handle best. The
+rules were also adjusted on this same sample (the "Psol" spelling and one party rule), so it is not a held-out test.
+The misses are mostly surname or first name alone ("Motta", "Gleisi"), and parties listed one after another.
+
+### No machine-learning stage yet
+
+The plan was rules to propose candidates, then a small classifier. The labelled set has almost no wrong candidates (3 in
+the first pass: one homonym, two passing party mentions), so there is nothing to learn from: a model would only
+memorise "link everything". Revisit when production has collected more, above all wrong links reported by readers;
+label them into this set and compare any model with the rules on it.
+
 ## Correcting a mistake
 
 Each story on a page has an "Avisar erro" button (a plain form, works without JavaScript). It posts the article and

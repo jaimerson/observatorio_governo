@@ -58,7 +58,7 @@ module NewsMatching
     end
 
     def kind_of(sentence, range)
-      before = sentence.norms[[ range.first - 3, 0 ].max...range.first]
+      before = sentence.norms[[ range.first - 5, 0 ].max...range.first]
       after = sentence.after(range)
       preceding = sentence.string[0...sentence.tokens[range.first].from]
       return :incidental if preceding.match?(/[(\/\-–]\s*\z/) || after.match?(%r{\A\s*[-–/][A-Z]{2}\b})
@@ -67,7 +67,11 @@ module NewsMatching
       return :incidental if sentence.slice(range) == "PL" && after.match?(/\A\s*(\d|d[aeo]s?\b|que\b|antifac)/i)
 
       trimmed = before.reverse.drop_while { |word| ARTICLES.include?(word) }
-      return :collective if COLLECTIVE.include?(trimmed.first)
+      if COLLECTIVE.include?(trimmed.first)
+        # "líder da federação Psol-Rede" is still about a person.
+        holder = trimmed.drop(1).drop_while { |word| ARTICLES.include?(word) }.first
+        return PEOPLE.include?(holder) ? :incidental : :collective
+      end
       return :incidental if before.any? && ARTICLES.include?(before.last) && PEOPLE.include?(trimmed.first)
 
       :plain
