@@ -47,6 +47,10 @@ class DeputyImporter
     office = status["gabinete"] || {}
 
     deputy = Deputy.find_or_initialize_by(external_id: data.fetch("id"))
+    # Leaving office is what earns a deputy their final refresh.
+    if deputy.in_office? && status["situacao"].present? && status["situacao"] != Deputy::IN_OFFICE
+      deputy.assign_attributes(left_at: Time.current, final_refreshed_at: nil)
+    end
     deputy.update!(
       name: deputy.name.presence || status["nome"] || data["nomeCivil"],
       electoral_name: status["nomeEleitoral"],

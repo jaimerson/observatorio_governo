@@ -58,23 +58,29 @@ class Deputy < ApplicationRecord
 
   REFRESH_AFTER = 7.days
 
-  # Details are refreshed weekly; the list is refreshed daily. Someone marked as in office who is no longer on
-  # the list is refreshed at once: their details say where they went.
+  # Recurring refreshes are for deputies in office only. Details are refreshed weekly; the list is refreshed daily.
+  # Someone marked as in office who is no longer on the list is refreshed at once: their details say where they
+  # went. Anyone else is only fetched if their details never were.
   def self.needing_details(older_than: 7.days)
     where(details_fetched_at: nil)
-      .or(where(details_fetched_at: ...older_than.ago))
+      .or(in_office.where(details_fetched_at: ...older_than.ago))
       .or(in_office.where(listed_at: nil))
       .or(in_office.where(listed_at: ...LISTED_WITHIN.ago))
   end
 
-  # An ORDER BY term: deputies in office before everyone else.
-  def self.in_office_first
-    Arel.sql(sanitize_sql_array([ "(deputies.situation IS NOT DISTINCT FROM ?) DESC", IN_OFFICE ]))
+  # How long we keep trying to give someone who left their final refresh.
+  FINAL_REFRESH_FOR = 30.days
+
+  # Who the daily statistics pass covers: deputies in office, and whoever just left and is still owed a final
+  # refresh (so their end date and last months of spending are recorded; see StatsChain).
+  def self.in_stats_pass
+    in_office.or(where(final_refreshed_at: nil, left_at: FINAL_REFRESH_FOR.ago..)
+                   .where.not(situation: IN_OFFICE))
   end
 
-  # Who the daily statistics pass covers: deputies in office, and anyone whose time in office is still open in
-  # our records (they just left, and their history must be read again to close it).
-  def self.in_stats_pass = in_office.or(where(id: OfficePeriod.where(ended_on: nil).select(:deputy_id)))
+  def final_refresh_due?
+    !in_office? && final_refreshed_at.nil? && left_at.present? && left_at > FINAL_REFRESH_FOR.ago
+  end
 
   # --- Presentation / search ------------------------------------------------
 

@@ -43,14 +43,6 @@ RSpec.describe "former deputies", type: :request do
     expect(Deputy.in_stats_pass).to contain_exactly(current)
   end
 
-  it "keeps someone who just left in the statistics pass until their time in office is closed" do
-    period = create(:office_period, deputy: former)
-    expect(Deputy.in_stats_pass).to contain_exactly(current, former)
-
-    period.update!(ended_on: Date.current)
-    expect(Deputy.in_stats_pass).to contain_exactly(current)
-  end
-
   it "keeps a former deputy's page, marked as not in office" do
     get path(former)
 

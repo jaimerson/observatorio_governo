@@ -142,9 +142,11 @@ RSpec.describe "Fetching the deputies we don't have" do
   it "runs the data migration by queueing only" do
     require Rails.root.glob("db/data/*_fetch_deputies_missing_from_our_records.rb").first.to_s
     voting.update!(votes_total: 2)
+    gone = create(:office_period, deputy: create(:deputy, :former)).deputy
 
     expect { FetchDeputiesMissingFromOurRecords.new.up }
       .to have_enqueued_job(FetchVotingVotesJob).with("1-1")
       .and have_enqueued_job(FetchLegislatureMembersJob).with(56)
+    expect(Deputy.where.not(left_at: nil)).to eq([ gone ])
   end
 end

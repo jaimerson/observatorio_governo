@@ -15,9 +15,11 @@ class ScheduleStatsBackfillJob < ApplicationJob
 
   # Queues the next batch of up to `limit` deputies still needing their history (nil = all), `spacing` apart.
   def self.queue_deputies(limit: nil, spacing: SPACING)
-    scope = Deputy.where(backfill_completed_at: nil)
+    # Deputies in office only. Whether former deputies' spending and bills are collected (once) is undecided:
+    # they stay unmarked, so they can still be.
+    scope = Deputy.in_office.where(backfill_completed_at: nil)
                   .where("backfill_requested_at IS NULL OR backfill_requested_at < ?", CLAIM_FOR.ago)
-                  .order(Deputy.in_office_first, Arel.sql("backfill_requested_at ASC NULLS FIRST"), :id)
+                  .order(Arel.sql("backfill_requested_at ASC NULLS FIRST"), :id)
     deputies = (limit ? scope.limit(limit) : scope).to_a
     Deputy.where(id: deputies).update_all(backfill_requested_at: Time.current)
     deputies.each_with_index { |deputy, i|

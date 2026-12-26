@@ -74,14 +74,15 @@ module Camara
         while (step = StatsChain.next_step(deputy))
           run_stats_step(step, deputy)
         end
+        StatsChain.complete_final_refresh(deputy)
       end
     end
 
     # The next batch of history (see StatsChain::BATCH_MONTHS) of the next `limit` deputies that
     # still need it, what FetchDeputyBackfillJob does a deputy at a time.
     def fetch_stats_history(limit: 5)
-      scope = Deputy.where(backfill_completed_at: nil).order(Arel.sql("backfill_requested_at ASC NULLS FIRST"),
-                                                             :id).limit(limit)
+      scope = Deputy.in_office.where(backfill_completed_at: nil)
+                    .order(Arel.sql("backfill_requested_at ASC NULLS FIRST"), :id).limit(limit)
       each_with_progress("history batch", scope) do |deputy|
         deputy.update_columns(backfill_requested_at: Time.current)
         scope_of_batch = StatsChain::Scope.new(:history, :auto)

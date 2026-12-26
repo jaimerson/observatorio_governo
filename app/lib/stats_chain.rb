@@ -6,6 +6,7 @@
 #   :current  the shallow pass over every deputy in office (Deputy.in_stats_pass), one after the other, one job
 #             in flight at a time (started by the daily chain, see FetchCurrentStatsJob): office periods, the list
 #             of authored bills, the status of the bills presented this month, this month's spending.
+#             Someone who just left is in it once more, for a final refresh (see #final_step).
 #   :history  everything older, a BATCH at a time per deputy (FetchDeputyBackfillJob, queued by
 #             ScheduleStatsBackfillJob): the newest BATCH_MONTHS months not fetched yet, and the
 #             status of the bills presented in them. When nothing older is left the deputy is
@@ -59,6 +60,8 @@ module StatsChain
   # What to fetch next for this deputy in this scope, or nil when it is complete. A :history
   # scope with floor :auto is resolved first (see #resolve).
   def next_step(deputy, scope: Scope.new(:current, nil), today: Date.current)
+    return final_step(deputy, today: today) if scope.window == :current && deputy.final_refresh_due?
+
     scope = resolve(deputy, scope, today: today)
     window, floor = scope.window, scope.floor
 
@@ -72,6 +75,48 @@ module StatsChain
       Step.new(:expenses, [ deputy.external_id, item.year, item.month ])
     end
   end
+
+  # The last refresh of someone who left: everything read again since they did. Spending covers their last month
+  # in office and the one before, which may have been fetched before it was over.
+  def final_step(deputy, today: Date.current)
+    if before_leaving?(deputy, deputy.history_fetched_at)
+      Step.new(:history, [ deputy.external_id ])
+    elsif before_leaving?(deputy, deputy.propositions_fetched_at)
+      Step.new(:propositions, [ deputy.external_id ])
+    elsif (bill = deputy.propositions.projects.where(presented_on: final_months(deputy, today: today).last..)
+                        .status_stale.order(presented_on: :desc, id: :desc).first)
+      Step.new(:status, [ bill.external_id ])
+    elsif (month = final_months(deputy, today: today).find { |date| month_due?(deputy, date) })
+      Step.new(:expenses, [ deputy.external_id, month.year, month.month ])
+    end
+  end
+
+  # First days of the last month in office and of the one before, newest first.
+  def final_months(deputy, today: Date.current)
+    ended = deputy.office_periods.maximum(:ended_on) || deputy.left_at.to_date
+    last = [ ended, today ].min.beginning_of_month
+    [ last, last.prev_month ]
+  end
+
+  def month_due?(deputy, date)
+    month = deputy.expense_months.find_by(year: date.year, month: date.month)
+    return true unless month
+    return false if month.failed_at && month.failed_at > ExpensePlan::RETRY_FAILED_AFTER.ago
+
+    before_leaving?(deputy, month.fetched_at)
+  end
+
+  # Marks the final refresh as done, unless a month of it failed (the next daily pass tries again).
+  def complete_final_refresh(deputy, today: Date.current)
+    return unless deputy.final_refresh_due? && final_step(deputy, today: today).nil?
+
+    failed = final_months(deputy, today: today).any? do |date|
+      deputy.expense_months.where(year: date.year, month: date.month).where.not(failed_at: nil).exists?
+    end
+    deputy.update_columns(final_refreshed_at: Time.current) unless failed
+  end
+
+  def before_leaving?(deputy, fetched_at) = fetched_at.nil? || fetched_at < deputy.left_at
 
   # Turns floor :auto into a date (or :none) once the office periods and bill list exist, so that
   # the batch is chosen from what is really left to fetch. Until then it stays :auto.
@@ -103,6 +148,7 @@ module StatsChain
       return enqueue(step, deputy, resolve(deputy, scope, today: today)) if step
       return finish(deputy, scope.window, today: today) if scope.window == :history
 
+      complete_final_refresh(deputy, today: today)
       deputy = following(deputy)
     end
   end
