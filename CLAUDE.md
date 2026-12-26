@@ -23,6 +23,8 @@ the purpose and the development environment.
    `Camara::CircuitOpen` (handled like `Throttled`) while it backs off exponentially, lets one
    probe through, and alerts Sentry only once failures persist (`CAMARA_ALERT_AFTER`, default 5). The one
    exception is rake tasks, which are not requests: they wrap calls in `Camara::Patiently`.
+   **News feeds** (`docs/news.md`) are fetched only through `News::Client` (per-host throttle and breaker), from
+   jobs and rake tasks; only headline, outlet, date and link are ever shown.
    **The TSE's election data** (candidates and declared assets, `docs/elections.md`) comes only through `Tse::Client`,
    from jobs and rake tasks like the Câmara's. It is bulk ZIPs, not an API, so there is no throttle: files are imported
    one at a time (`ImportElectionFileJob`). Candidates' CPFs are kept only to tie them to deputies.

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Exemplo</title>
+  <entry>
+    <title>Comissão aprova relatório</title>
+    <link rel="enclosure" href="https://example.com/foto.jpg"/>
+    <link rel="alternate" href="https://EXAMPLE.com/noticia/1"/>
+    <summary type="html">&lt;p&gt;Sessão de teste&lt;/p&gt;</summary>
+    <updated>2026-12-25T10:00:00Z</updated>
+  </entry>
+</feed>

@@ -23,6 +23,7 @@
       <p><%= t("legal.privacy.public_data.bills") %></p>
       <p><%= t("legal.privacy.public_data.votes") %></p>
       <p><%= t("legal.privacy.public_data.basis") %></p>
+      <p><%= t("legal.privacy.public_data.news", outlets: NewsSource.enabled.map(&:name).to_sentence) %></p>
       <p><%= t("legal.privacy.public_data.correction") %></p>
     </section>
 

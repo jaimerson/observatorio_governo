@@ -34,6 +34,13 @@ Rails.application.config.x.sidekiq_schedule = {
     "queue" => "default",
     "active_job" => true
   },
+  # The outlets' RSS feeds (config/news_sources.yml): each one is fetched at its own interval.
+  "schedule_news_fetch" => {
+    "cron" => "*/5 * * * *",
+    "class" => "ScheduleNewsFetchJob",
+    "queue" => "default",
+    "active_job" => true
+  },
   "schedule_stats_backfill" => {
     "cron" => "*/10 * * * *",
     "class" => "ScheduleStatsBackfillJob",

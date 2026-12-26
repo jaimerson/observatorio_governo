@@ -1,0 +1,59 @@
+# The outlets whose RSS/Atom feeds we read (docs/news.md). Adding or disabling one needs no code.
+#
+#   key      stable id stored with each article: never change or reuse it
+#   name     shown to readers
+#   url      https feed URL, the final one (redirects to another host are refused)
+#   enabled  false stops fetching it; what was already stored stays
+#   every    minutes between fetches (default 30)
+#   limit    newest items taken per fetch (default 100)
+sources:
+  - key: agencia-camara
+    name: Agência Câmara Notícias
+    url: https://www.camara.leg.br/noticias/rss/dinamico/POLITICA
+    enabled: true
+    every: 20 # the feed only holds the newest 10 items
+  - key: agencia-senado
+    name: Agência Senado
+    url: https://www12.senado.leg.br/noticias/feed/todasnoticias/RSS
+    enabled: true
+  - key: poder360
+    name: Poder360
+    url: https://www.poder360.com.br/feed/
+    enabled: true
+    every: 15 # general feed with only 10 items; their Congress section has no feed
+  - key: congresso-em-foco
+    name: Congresso em Foco
+    url: https://www.congressoemfoco.com.br/rss
+    enabled: true
+  - key: jota
+    name: JOTA
+    url: https://www.jota.info/feed
+    enabled: true
+  - key: cartacapital
+    name: CartaCapital
+    url: https://www.cartacapital.com.br/politica/feed/
+    enabled: true
+  - key: correio-braziliense
+    name: Correio Braziliense
+    url: https://www.correiobraziliense.com.br/politica/rss.xml
+    enabled: true
+  - key: estadao
+    name: Estadão
+    url: https://www.estadao.com.br/arc/outboundfeeds/feeds/rss/sections/politica/
+    enabled: true
+  - key: o-globo
+    name: O Globo
+    url: https://oglobo.globo.com/rss/oglobo/politica
+    enabled: true
+  - key: valor
+    name: Valor Econômico
+    url: https://pox.globo.com/rss/valor/politica
+    enabled: true
+  - key: g1
+    name: G1
+    url: https://g1.globo.com/rss/g1/politica/
+    enabled: true
+  - key: gazeta-do-povo
+    name: Gazeta do Povo
+    url: https://www.gazetadopovo.com.br/feed/rss/republica.xml
+    enabled: true

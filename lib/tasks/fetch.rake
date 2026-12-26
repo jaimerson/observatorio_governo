@@ -2,6 +2,18 @@
 # waits out the throttle via Camara::SyncFetch. Production refreshes happen in the
 # daily Sidekiq chain starting at FetchStatesJob instead.
 namespace :fetch do
+  desc "Fetch every enabled news feed (config/news_sources.yml); SOURCE=key for one"
+  task news: :environment do
+    sources = ENV["SOURCE"].present? ? [ NewsSource.find(ENV["SOURCE"]) ].compact : NewsSource.enabled
+    abort "unknown news source #{ENV['SOURCE']}" if sources.empty?
+
+    sources.each do |source|
+      puts "#{source.key}: #{NewsFeedFetch.call(source)} articles"
+    rescue News::Error, News::Throttled => e
+      warn "#{source.key}: #{e.message}" # one failing outlet never blocks the others
+    end
+  end
+
   desc "Fetch states (UFs) from the Câmara API"
   task states: :environment do
     Camara::SyncFetch.new.fetch_states
