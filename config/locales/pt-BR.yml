@@ -8,6 +8,8 @@ pt-BR:
         pt-BR: Português (Brasil)
         en: English (US)
     nav:
+      sign_in: "Entrar"
+      account: "Minha conta"
       propositions: Proposições
     footer:
       github: Código-fonte no GitHub
@@ -304,3 +306,30 @@ pt-BR:
 
   errors_page:
     not_found: Página não encontrada
+
+  logins:
+    new:
+      title: "Entrar"
+      deleted: "Sua conta foi excluída."
+      errors:
+        google: "Não foi possível entrar com o Google. O e-mail precisa estar verificado."
+      google: "Continuar com o Google"
+      unavailable: "O login ainda não está disponível."
+      dev_title: "Desenvolvimento: entrar como"
+      dev_seed: "Rode bin/rails db:seed para criar os usuários de exemplo."
+  accounts:
+    follows_consent: "Concordo que o site guarde quem eu sigo (deputados, partidos e estados). Só eu vejo essa lista."
+    show:
+      title: "Minha conta"
+      name: "Nome"
+      email: "E-mail"
+      follows: "Quem eu sigo"
+      consented: "Você concordou em %{date}."
+      not_consented: "Você não concordou, então não guardamos quem você segue."
+      withdraw: "Retirar o consentimento e apagar quem eu sigo"
+      consent: "Concordar"
+      sign_out: "Sair"
+      delete_title: "Excluir conta"
+      delete: "Quero excluir minha conta"
+      delete_warning: "Seu nome, e-mail e tudo ligado à conta serão apagados. Não dá para desfazer."
+      delete_confirm: "Excluir definitivamente"

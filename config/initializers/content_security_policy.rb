@@ -7,7 +7,8 @@ Rails.application.configure do
   config.content_security_policy do |policy|
     policy.default_src :none
     policy.base_uri    :self
-    policy.form_action :self
+    # Signing in with Google posts to us, which redirects there.
+    policy.form_action :self, "https://accounts.google.com"
     policy.frame_ancestors :none
     policy.object_src  :none
     policy.script_src  :self, "https://www.googletagmanager.com"

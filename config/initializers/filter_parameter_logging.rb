@@ -6,5 +6,6 @@
 Rails.application.config.filter_parameters += [
   :passw, :email, :secret, :token, :_key, :crypt, :salt, :certificate, :otp, :ssn, :cvv, :cvc,
   :supplier_tax_id,
-  :cpf # also masks it in model #inspect (ActiveRecord reuses this list)
+  :cpf, # also masks it in model #inspect (ActiveRecord reuses this list)
+  /\Acode\z/ # Google's authorization code, on the sign-in callback
 ]

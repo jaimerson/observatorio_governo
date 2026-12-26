@@ -1,0 +1,40 @@
+# Accounts
+
+Optional. A visitor signs in with Google; there are no passwords. Without `GOOGLE_CLIENT_ID` and
+`GOOGLE_CLIENT_SECRET` there is no button or link, so the code is safe to deploy before Google is set up. (Sign-in
+with a code by e-mail is a later step, #55; `google_uid` is nullable so it can be added.)
+
+## What is stored
+`users`: full name, e-mail, Google's subject id, our own session token (encrypted; no Google token is kept) and when,
+and to which text, they agreed to us storing who they follow. The account is created only after Google's answer, is
+recognised by the subject id (never by the address, which can change hands), and is kept until its owner deletes it on
+`/conta`, which removes the row.
+
+## Cookies
+- `login`: encrypted, `HttpOnly`, `SameSite=Lax`, `Secure`, 30 days. Set on signing in. Signing out changes the token,
+  which signs the person out on every device.
+- `signin`: the Rails session, on the sign-in and account pages (form protection, the Google round trip). Anonymous
+  visitors must never get it: a page they can see must not read or write the session.
+
+## For features that need a signed-in person
+- `before_action :require_user` sends anyone else to `/entrar`; `current_user` is `nil` for visitors and costs them no
+  query. There is no "return to where I was" yet: whoever adds one must accept local paths only.
+- Before storing anything about who somebody follows, check `current_user.follows_consent?`; if false, ask, and call
+  `current_user.give_follows_consent!` on an explicit yes.
+- `User#withdraw_follows_consent!` must delete what was followed, and so must deleting the account; add those tables to
+  `script/obfuscate.sql` too. When the consent text changes in substance, bump `User::FOLLOWS_CONSENT_VERSION`.
+- A form (`button_to`) writes the session for its protection token: render one for signed-in people only.
+- A page that shows something about the person: `before_action :private_page`.
+
+## Setting up production
+In the Google Cloud console create an OAuth consent screen (scopes `openid`, `email`, `profile` only) and an OAuth
+client of type "Web application" with the redirect URI `https://<host>/auth/google_oauth2/callback` for each host of
+`APP_HOST`. Put its id and secret in `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in the `app` Secret and restart the
+deployments (or run the deploy workflow).
+
+**Encryption keys** are derived from `secret_key_base` unless `ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY` and
+`ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT` are set.
+
+## Development
+No Google. `bin/rails db:seed` creates three made-up users (`script/sample_users.sql`, also what the development
+database dump gets), and `/entrar` offers to sign in as any of them.

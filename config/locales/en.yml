@@ -8,6 +8,8 @@ en:
         pt-BR: Português (Brasil)
         en: English (US)
     nav:
+      sign_in: "Sign in"
+      account: "My account"
       propositions: Bills
     footer:
       github: Source code on GitHub
@@ -304,3 +306,30 @@ en:
 
   errors_page:
     not_found: Page not found
+
+  logins:
+    new:
+      title: "Sign in"
+      deleted: "Your account was deleted."
+      errors:
+        google: "Could not sign in with Google. The e-mail address must be verified."
+      google: "Continue with Google"
+      unavailable: "Signing in is not available yet."
+      dev_title: "Development: sign in as"
+      dev_seed: "Run bin/rails db:seed to create the sample users."
+  accounts:
+    follows_consent: "I agree to the site storing who I follow (deputies, parties and states). Only I can see that list."
+    show:
+      title: "My account"
+      name: "Name"
+      email: "E-mail"
+      follows: "Who I follow"
+      consented: "You agreed on %{date}."
+      not_consented: "You have not agreed, so we don't store who you follow."
+      withdraw: "Withdraw consent and delete who I follow"
+      consent: "Agree"
+      sign_out: "Sign out"
+      delete_title: "Delete account"
+      delete: "I want to delete my account"
+      delete_warning: "Your name, e-mail and everything tied to the account will be erased. This cannot be undone."
+      delete_confirm: "Delete for good"

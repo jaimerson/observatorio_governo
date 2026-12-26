@@ -1,0 +1,38 @@
+<% content_for :title, t(".title") %>
+<% content_for :noindex, "1" %>
+<%# About one person: Turbo must not show a kept copy of it, e.g. with the back button after signing out. %>
+<% content_for :head do %><meta name="turbo-cache-control" content="no-cache"><% end %>
+<% box = "rounded-xl border border-slate-200 bg-white p-5 shadow-sm" %>
+<% button = "rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50" %>
+
+<div class="mx-auto w-full max-w-md space-y-6 px-4 py-10">
+  <h1 class="text-3xl font-semibold tracking-tight text-slate-900"><%= t(".title") %></h1>
+
+  <dl class="<%= box %> space-y-2 text-sm">
+    <div><dt class="text-slate-500"><%= t(".name") %></dt><dd class="text-slate-900"><%= current_user.name %></dd></div>
+    <div><dt class="text-slate-500"><%= t(".email") %></dt><dd class="text-slate-900 wrap-anywhere"><%= current_user.email %></dd></div>
+  </dl>
+
+  <section class="<%= box %> space-y-3" aria-labelledby="follows-heading">
+    <h2 id="follows-heading" class="font-semibold text-slate-900"><%= t(".follows") %></h2>
+    <p class="text-sm text-slate-700"><%= current_user.follows_consent? ? t(".consented", date: l(current_user.follows_consented_at.to_date, format: :long)) : t(".not_consented") %></p>
+    <p class="text-sm text-slate-600"><%= t("accounts.follows_consent") %></p>
+    <% if current_user.follows_consent? %>
+      <%= button_to t(".withdraw"), account_consent_path, params: { follows_consent: "0" }, class: button %>
+    <% else %>
+      <%= button_to t(".consent"), account_consent_path, params: { follows_consent: "1" }, class: button %>
+    <% end %>
+  </section>
+
+  <%= button_to t(".sign_out"), account_sign_out_path, class: button %>
+
+  <section class="<%= box %> space-y-3" aria-labelledby="delete-heading">
+    <h2 id="delete-heading" class="font-semibold text-slate-900"><%= t(".delete_title") %></h2>
+    <%# A native disclosure as the confirmation step: works without JavaScript. %>
+    <details>
+      <summary class="cursor-pointer text-sm text-red-700"><%= t(".delete") %></summary>
+      <p class="mt-2 text-sm text-slate-600"><%= t(".delete_warning") %></p>
+      <%= button_to t(".delete_confirm"), account_path, method: :delete, class: "mt-2 rounded-lg bg-red-700 px-3 py-2 text-sm font-semibold text-white hover:bg-red-800" %>
+    </details>
+  </section>
+</div>
