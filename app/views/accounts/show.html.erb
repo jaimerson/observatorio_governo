@@ -23,7 +23,10 @@
           <li class="flex items-center justify-between gap-3 py-2">
             <% target = follow.target %>
             <% label = follow.party ? target.identifier : target.name %>
-            <%= link_to label, polymorphic_path(target), class: "text-sm text-slate-900 hover:underline" %>
+            <span>
+              <%= link_to label, polymorphic_path(target), class: "text-sm text-slate-900 hover:underline" %>
+              <%= render "deputies/status_tag", deputy: target if follow.deputy %>
+            </span>
             <%= render "follows/button", kind: Follow::TARGETS.key(target.class), target: target, followed: true %>
           </li>
         <% end %>

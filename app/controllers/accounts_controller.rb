@@ -4,7 +4,10 @@ class AccountsController < ApplicationController
   before_action :require_user
 
   def show
-    @follows = current_user.follows.includes(:deputy, :party, :state).order(:created_at).to_a
+    # Alphabetical by the name shown, ignoring case and accents.
+    @follows = current_user.follows.includes(:deputy, :party, :state).to_a.sort_by do |follow|
+      I18n.transliterate(follow.party ? follow.party.identifier : follow.target.name).downcase
+    end
   end
 
   def consent
