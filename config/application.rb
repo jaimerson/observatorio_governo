@@ -56,9 +56,6 @@ module ObservatorioGoverno
     # Don't generate system test files.
     config.generators.system_tests = nil
 
-    # The mailer's log would carry addresses and, at debug level, the whole mail with its code.
-    config.action_mailer.logger = nil
-
     # Background jobs run on Sidekiq (backed by Redis, see REDIS_URL).
     # The test environment overrides this with the :test adapter.
     config.active_job.queue_adapter = :sidekiq

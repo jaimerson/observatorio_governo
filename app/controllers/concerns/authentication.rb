@@ -15,7 +15,8 @@ module Authentication
 
     id, token = cookies.encrypted[COOKIE]
     user = User.find_by(id: id) if id && token
-    @current_user = (user if user&.token && ActiveSupport::SecurityUtils.secure_compare(user.token, token.to_s))
+    stored = user&.stored_token
+    @current_user = (user if stored && ActiveSupport::SecurityUtils.secure_compare(stored, token.to_s))
   end
 
   private

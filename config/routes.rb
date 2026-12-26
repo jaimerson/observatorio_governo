@@ -27,9 +27,6 @@ Rails.application.routes.draw do
 
   # Accounts.
   get "entrar", to: "logins#new", as: :login
-  post "entrar", to: "logins#create"
-  get "entrar/codigo", to: "logins#code", as: :login_code
-  post "entrar/codigo", to: "logins#confirm"
   get "conta", to: "accounts#show", as: :account
   delete "conta", to: "accounts#destroy"
   post "conta/consentimento", to: "accounts#consent", as: :account_consent

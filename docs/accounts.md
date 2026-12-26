@@ -1,43 +1,40 @@
 # Accounts
 
-Optional. A visitor signs in with Google or with a 6-digit code sent by e-mail; there are no passwords. A method that
-isn't configured has no button and its routes do nothing.
+Optional. A visitor signs in with Google; there are no passwords. Without `GOOGLE_CLIENT_ID` and
+`GOOGLE_CLIENT_SECRET` there is no button or link, so the code is safe to deploy before Google is set up. (Sign-in
+with a code by e-mail is a later step, #55; `google_uid` is nullable so it can be added.)
 
 ## What is stored
-`users`: full name, e-mail, Google's subject id (Google users), our own session token (encrypted; no Google token is
-kept) and when, and to which text, they agreed to us storing who they follow. `login_codes`: a sign-in waiting for
-its code (address and name encrypted, a keyed digest of the code), erased when used or an hour or so after expiring.
-
-One verified address is one account, however it was proven. Deleting the account (`/conta`) removes the row.
+`users`: full name, e-mail, Google's subject id, our own session token (encrypted; no Google token is kept) and when,
+and to which text, they agreed to us storing who they follow. The account is created only after Google's answer, is
+recognised by the subject id (never by the address, which can change hands), and is kept until its owner deletes it on
+`/conta`, which removes the row.
 
 ## Cookies
 - `login`: encrypted, `HttpOnly`, `SameSite=Lax`, `Secure`, 30 days. Set on signing in. Signing out changes the token,
   which signs the person out on every device.
-- `signin`: the Rails session, only on the sign-in and account pages (form protection, the Google round trip, the
-  address a code went to). Public pages must never read or write the session, or anonymous visitors would get it.
+- `signin`: the Rails session, on the sign-in and account pages (form protection, the Google round trip). Anonymous
+  visitors must never get it: a page they can see must not read or write the session.
 
-## Codes
-6 random digits, valid 10 minutes, once, at most 5 wrong tries; a new one cancels the old one. Requests and tries are
-rate limited per visitor and per address. The answer never says whether an account exists. The code is made inside
-`SendLoginCodeJob`, so job arguments hold only a row id. Action Mailer's logger is off.
-
-A side effect of the per-address limit: somebody can use up an address's 5 codes an hour and delay its owner.
+## For features that need a signed-in person
+- `before_action :require_user` sends anyone else to `/entrar`; `current_user` is `nil` for visitors and costs them no
+  query. There is no "return to where I was" yet: whoever adds one must accept local paths only.
+- Before storing anything about who somebody follows, check `current_user.follows_consent?`; if false, ask, and call
+  `current_user.give_follows_consent!` on an explicit yes.
+- `User#withdraw_follows_consent!` must delete what was followed, and so must deleting the account; add those tables to
+  `script/obfuscate.sql` too. When the consent text changes in substance, bump `User::FOLLOWS_CONSENT_VERSION`.
+- A form (`button_to`) writes the session for its protection token: render one for signed-in people only.
+- A page that shows something about the person: `before_action :private_page`.
 
 ## Setting up production
-All in the `app` Secret (both deployments load it), then restart them.
+In the Google Cloud console create an OAuth consent screen (scopes `openid`, `email`, `profile` only) and an OAuth
+client of type "Web application" with the redirect URI `https://<host>/auth/google_oauth2/callback` for each host of
+`APP_HOST`. Put its id and secret in `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in the `app` Secret and restart the
+deployments (or run the deploy workflow).
 
-**E-mail** (any SMTP provider): `SMTP_ADDRESS` (turns it on), `SMTP_PORT` (587), `SMTP_USERNAME`, `SMTP_PASSWORD`,
-`SMTP_AUTHENTICATION` (`plain`). Mail is sent from `noreply@` the first host of `APP_HOST`; set up SPF/DKIM for that
-domain with the provider.
-
-**Google**: in the Google Cloud console create an OAuth consent screen (scopes `openid`, `email`, `profile` only) and
-an OAuth client of type "Web application" with the redirect URI `https://<host>/auth/google_oauth2/callback` for each
-host of `APP_HOST`. Put its id and secret in `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
-
-**Encryption keys** are derived from `secret_key_base` unless `ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY`,
-`..._DETERMINISTIC_KEY` and `..._KEY_DERIVATION_SALT` are set.
+**Encryption keys** are derived from `secret_key_base` unless `ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY` and
+`ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT` are set.
 
 ## Development
 No Google. `bin/rails db:seed` creates three made-up users (`script/sample_users.sql`, also what the development
-database dump gets), and `/entrar` offers to sign in as any of them. The e-mail flow works too: mails are written to
-`tmp/mails`, never sent.
+database dump gets), and `/entrar` offers to sign in as any of them.

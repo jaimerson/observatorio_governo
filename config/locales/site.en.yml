@@ -58,9 +58,9 @@ en:
       cookies_html: "Without signing in we use at most two cookies; signing in adds the login cookies. All are described in the %{link}. The language cookie is only stored if you accept it."
       accounts:
         title: "Accounts"
-        what: "An account is optional. We store only your full name, your e-mail address, the identifier Google gives your account (if you sign in with Google), a session code of our own (encrypted) and, if you agree, the date and text version of your consent about who you follow. We store no password, photo or Google token."
+        what: "An account is optional. We store only your full name, your e-mail address, the identifier Google gives your account, a session code of our own (encrypted) and, if you agree, the date and text version of your consent about who you follow. We store no password, photo or Google token."
         why: "We use these to recognise you and, with your consent, to keep who you follow, which is never shown to other people. The legal basis is providing the service you asked for (LGPD art. 7, V) and, for the list of who you follow, your consent (art. 7, I and art. 11, I), which you can withdraw on the account page."
-        how: "If you sign in with Google, Google (Google LLC, United States) learns that you signed in to this site and tells us your name, e-mail and identifier. If you sign in by e-mail, we send a 6-digit code through an e-mail provider that handles your address on our behalf. Either way data may be transferred abroad (LGPD art. 33). Unconfirmed sign-ups are erased once the code expires."
+        how: "You sign in with your Google account. Google (Google LLC, United States) learns that you signed in to this site and tells us your name, e-mail and identifier, which may involve transferring data abroad (LGPD art. 33)."
         keep: "We keep the account until you delete it, on the account page; deleting erases the record at once. Database backups may still hold it until they are discarded."
       third_parties:
         title: Third parties

@@ -32,8 +32,15 @@ class User < ApplicationRecord
     update!(follows_consented_at: nil, follows_consent_version: nil)
   end
 
+  # The token the login cookie must match; nil when signed out, or if the encryption keys have changed.
+  def stored_token
+    token
+  rescue ActiveRecord::Encryption::Errors::Decryption
+    nil
+  end
+
   def session_token
-    update!(token: SecureRandom.hex(32)) if token.blank?
+    update!(token: SecureRandom.hex(32)) if stored_token.blank?
     token
   end
 

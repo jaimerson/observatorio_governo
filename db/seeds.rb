@@ -8,5 +8,5 @@
 #     MovieGenre.find_or_create_by!(name: genre_name)
 #   end
 
-# Sample accounts for development (never in production).
-User.connection.execute(File.read(Rails.root.join("script/sample_users.sql"))) if Rails.env.local?
+# Sample accounts for development only: in the test database they would get in the specs' way.
+User.connection.execute(File.read(Rails.root.join("script/sample_users.sql"))) if Rails.env.development?

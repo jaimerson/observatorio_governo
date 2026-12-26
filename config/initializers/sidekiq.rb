@@ -34,12 +34,6 @@ Rails.application.config.x.sidekiq_schedule = {
     "queue" => "default",
     "active_job" => true
   },
-  "purge_login_codes" => {
-    "cron" => "20 * * * *",
-    "class" => "PurgeLoginCodesJob",
-    "queue" => "default",
-    "active_job" => true
-  },
   "schedule_stats_backfill" => {
     "cron" => "*/10 * * * *",
     "class" => "ScheduleStatsBackfillJob",

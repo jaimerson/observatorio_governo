@@ -1,4 +1,4 @@
 class ApplicationMailer < ActionMailer::Base
-  default from: -> { AuthSettings.mail_from }
+  default from: "from@example.com"
   layout "mailer"
 end

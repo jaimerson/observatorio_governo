@@ -304,25 +304,11 @@ pt-BR:
       title: "Entrar"
       deleted: "Sua conta foi excluída."
       errors:
-        dados: "Confira o nome e o e-mail."
-        muitas: "Muitas tentativas. Aguarde um pouco e tente de novo."
         google: "Não foi possível entrar com o Google. O e-mail precisa estar verificado."
       google: "Continuar com o Google"
-      sign_in: "Já tenho conta"
-      sign_up: "Criar conta"
-      email: "E-mail"
-      full_name: "Nome completo"
-      send_code: "Receber código por e-mail"
       unavailable: "O login ainda não está disponível."
       dev_title: "Desenvolvimento: entrar como"
       dev_seed: "Rode bin/rails db:seed para criar os usuários de exemplo."
-    code:
-      title: "Digite o código"
-      sent: "Se o e-mail estiver certo, enviamos uma mensagem para ele. O código vale por 10 minutos."
-      wrong: "Código errado ou vencido. Depois de 5 tentativas é preciso pedir outro."
-      code: "Código de 6 dígitos"
-      confirm: "Confirmar"
-      again: "Pedir outro código"
   accounts:
     follows_consent: "Concordo que o site guarde quem eu sigo (deputados, partidos e estados). Só eu vejo essa lista."
     show:
@@ -339,12 +325,3 @@ pt-BR:
       delete: "Quero excluir minha conta"
       delete_warning: "Seu nome, e-mail e tudo ligado à conta serão apagados. Não dá para desfazer."
       delete_confirm: "Excluir definitivamente"
-  login_mailer:
-    code:
-      subject: "Seu código de acesso"
-      intro: "Use este código para entrar no Observatório do Governo:"
-      expires: "Ele vale por 10 minutos e só pode ser usado uma vez."
-      ignore: "Se não foi você quem pediu, ignore esta mensagem."
-    no_account:
-      subject: "Não há conta com este e-mail"
-      body: "Alguém pediu para entrar no Observatório do Governo com este e-mail, mas não há conta com ele. Para criar uma, use o endereço abaixo:"

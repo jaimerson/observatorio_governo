@@ -304,25 +304,11 @@ en:
       title: "Sign in"
       deleted: "Your account was deleted."
       errors:
-        dados: "Check the name and e-mail."
-        muitas: "Too many attempts. Wait a while and try again."
         google: "Could not sign in with Google. The e-mail address must be verified."
       google: "Continue with Google"
-      sign_in: "I have an account"
-      sign_up: "Create an account"
-      email: "E-mail"
-      full_name: "Full name"
-      send_code: "E-mail me a code"
       unavailable: "Signing in is not available yet."
       dev_title: "Development: sign in as"
       dev_seed: "Run bin/rails db:seed to create the sample users."
-    code:
-      title: "Enter the code"
-      sent: "If the address is right, we have sent it a message. The code is valid for 10 minutes."
-      wrong: "Wrong or expired code. After 5 tries you need to request another."
-      code: "6-digit code"
-      confirm: "Confirm"
-      again: "Request another code"
   accounts:
     follows_consent: "I agree to the site storing who I follow (deputies, parties and states). Only I can see that list."
     show:
@@ -339,12 +325,3 @@ en:
       delete: "I want to delete my account"
       delete_warning: "Your name, e-mail and everything tied to the account will be erased. This cannot be undone."
       delete_confirm: "Delete for good"
-  login_mailer:
-    code:
-      subject: "Your sign-in code"
-      intro: "Use this code to sign in to Observatório do Governo:"
-      expires: "It is valid for 10 minutes and works once."
-      ignore: "If you didn't ask for it, ignore this message."
-    no_account:
-      subject: "There is no account with this address"
-      body: "Someone asked to sign in to Observatório do Governo with this address, but there is no account for it. To create one, use the address below:"

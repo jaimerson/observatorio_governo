@@ -170,19 +170,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_155313) do
     t.index ["external_id"], name: "index_legislatures_on_external_id", unique: true
   end
 
-  create_table "login_codes", force: :cascade do |t|
-    t.string "email", null: false
-    t.string "name"
-    t.boolean "follows_consent", default: false, null: false
-    t.string "code_digest"
-    t.integer "attempts", default: 0, null: false
-    t.datetime "expires_at", null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["email"], name: "index_login_codes_on_email", unique: true
-    t.index ["expires_at"], name: "index_login_codes_on_expires_at"
-  end
-
   create_table "office_periods", force: :cascade do |t|
     t.bigint "deputy_id", null: false
     t.date "started_on", null: false

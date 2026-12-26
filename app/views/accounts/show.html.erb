@@ -1,5 +1,7 @@
 <% content_for :title, t(".title") %>
 <% content_for :noindex, "1" %>
+<%# About one person: Turbo must not show a kept copy of it, e.g. with the back button after signing out. %>
+<% content_for :head do %><meta name="turbo-cache-control" content="no-cache"><% end %>
 <% box = "rounded-xl border border-slate-200 bg-white p-5 shadow-sm" %>
 <% button = "rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50" %>
 
