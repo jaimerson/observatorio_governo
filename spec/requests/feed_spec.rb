@@ -57,6 +57,16 @@ RSpec.describe "The feed", type: :request do
     expect(response.body).to include("Posto Dois")
   end
 
+  it "tags a deputy who is no longer in office" do
+    expense(create(:deputy, name: "Ana Lima", situation: "Fim de Mandato"), "Posto", 1)
+    FeedBuilder.call
+    sign_in
+
+    get root_path
+
+    expect(response.body).to include("Ana Lima", I18n.t("deputies.status.term_ended"))
+  end
+
   it "says what to do when the following tab is empty" do
     sign_in
 

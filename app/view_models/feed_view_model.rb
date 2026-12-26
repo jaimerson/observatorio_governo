@@ -71,7 +71,9 @@ class FeedViewModel
       "expense" => Expense.where(id: ids["expense"]).index_by(&:id),
       "bill" => Proposition.where(id: ids["bill"]).index_by(&:id),
       "news" => NewsArticle.where(id: ids["news"], hidden_at: nil).index_by(&:id),
-      deputies: Deputy.where(id: items.flat_map(&:deputy_ids)).includes(:state).index_by(&:id),
+      # In alphabetical order, which the entries keep.
+      deputies: Deputy.where(id: items.flat_map(&:deputy_ids)).includes(:state).order(Deputy::NAME_ORDER, :id)
+                      .index_by(&:id),
       parties: Party.where(id: items.flat_map(&:party_ids)).index_by(&:id),
       links: DeputyNewsArticle.where(news_article_id: ids["news"], hidden_at: nil).group_by(&:news_article_id),
       party_links: PartyNewsArticle.where(news_article_id: ids["news"], hidden_at: nil).includes(:party)
@@ -91,7 +93,8 @@ class FeedViewModel
       return if deputy_ids.empty? && records[:party_links].fetch(record.id, []).empty?
     end
 
-    deputies = records[:deputies].values_at(*deputy_ids).compact.sort_by(&:name)
+    wanted = deputy_ids.to_set
+    deputies = records[:deputies].values.select { |deputy| wanted.include?(deputy.id) }
     party ||= records[:party_links].fetch(record.id, []).first&.party if item.kind == "news" && deputies.empty?
     Entry.new(item, record, deputies, party)
   end
