@@ -115,3 +115,14 @@ RSpec.describe "Party pages", type: :request do
     expect(response).to have_http_status(:not_found)
   end
 end
+
+RSpec.describe "A party leader who is not in office", type: :request do
+  it "carries the status tag next to the name" do
+    leader = create(:deputy, name: "Ana Lima", situation: "Licença")
+    party = create(:party, leader: leader)
+
+    get party_path(party)
+
+    expect(response.body).to include("Ana Lima", I18n.t("deputies.status.on_leave"))
+  end
+end
