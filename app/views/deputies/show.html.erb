@@ -117,6 +117,25 @@
     </div>
   </div>
 
+  <section class="mt-10" aria-labelledby="news-heading">
+    <h2 id="news-heading" class="text-lg font-semibold text-slate-900"><%= t(".news.title") %></h2>
+    <% if @page.news.any? %>
+      <p class="mt-1 text-sm text-slate-500"><%= t("news.intro") %></p>
+      <div class="mt-3 rounded-xl border border-slate-200 bg-white px-4 shadow-sm">
+        <%= render "news/list", articles: @page.news, about: @page.deputy %>
+      </div>
+      <% if @page.more_news %>
+        <p class="mt-3 text-sm">
+          <%= link_to deputy_news_index_path(@deputy), class: "font-medium text-emerald-700 hover:underline" do %>
+            <%= t(".news.view_all") %> <span aria-hidden="true">→</span>
+          <% end %>
+        </p>
+      <% end %>
+    <% else %>
+      <p class="mt-3 text-sm text-slate-500"><%= t("news.none") %></p>
+    <% end %>
+  </section>
+
   <%= render "deputies/assets", declarations: @page.declarations, deputy: @deputy %>
 
   <% if @deputy.details_fetched? %>

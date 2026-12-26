@@ -84,6 +84,9 @@ en:
     card:
       leader: Leader
     show:
+      news:
+        title: "News"
+        view_all: "See all news"
       back: All deputies
       leader_of: Leader of %{party}
       legislature: "Legislature %{number} (%{starts} to %{ends})"
@@ -169,6 +172,15 @@ en:
         none: No recorded roll-call votes yet.
         collecting: We are still collecting the voting history; older votes may not show up yet.
 
+  news:
+    intro: "Links are made automatically from each story's headline and summary, and can be wrong."
+    none: "No news found so far."
+    report: "Report a mistake"
+    report_label: "Report that the story “%{title}” was linked by mistake"
+    reported: "Thank you. We got the report and will check the link."
+  deputy_news:
+    index:
+      title: "News about the deputy"
   breadcrumbs:
     label: You are here
     home: Home
