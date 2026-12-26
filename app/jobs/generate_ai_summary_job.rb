@@ -16,14 +16,14 @@ class GenerateAiSummaryJob < ApplicationJob
     return unless Claude::Client.configured?
     return if AiSummaryRun.superseded?(run)
 
-    deputy = Deputy.find_by(id: deputy_id)
+    deputy = Deputy.active.find_by(id: deputy_id)
     generate(deputy) if deputy
     enqueue_next
   end
 
   def enqueue_next
     deputy_id, run = arguments
-    following = Deputy.where("id > ?", deputy_id).order(:id).pick(:id)
+    following = Deputy.active.where("id > ?", deputy_id).order(:id).pick(:id)
     self.class.perform_later(following, run) if following
   end
 

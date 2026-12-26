@@ -5,7 +5,8 @@ Each deputy page can show a short summary, written by Claude in pt-BR and Englis
 
 ## How it works
 
-- `StartAiSummariesJob` (daily, 12:00 São Paulo) starts a chain of `GenerateAiSummaryJob`, one deputy at a time.
+- `StartAiSummariesJob` (daily, 12:00 São Paulo) starts a chain of `GenerateAiSummaryJob`, one deputy at a time,
+  over the active ones (`Deputy.active`: in office or on temporary leave).
   A new start takes over from the previous chain (`AiSummaryRun`), so outages do not leave chains piling up.
 - `DeputySummaryInputQuery` gathers what is sent: name, party, state, sex, legislature, a sample of authored bills
   and votes, and the spending of complete years. Only what the site already publishes.

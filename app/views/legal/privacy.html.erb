@@ -29,13 +29,20 @@
     <section aria-labelledby="visitors">
       <h2 id="visitors"><%= t("legal.privacy.visitors.title") %></h2>
       <p><%= t("legal.privacy.visitors.body") %></p>
-      <p><%= t("legal.privacy.cookies_html", link: link_to(t("legal.cookies.title"), cookies_policy_path)) %></p>
+      <p><%= t("legal.privacy.#{cookie_consent.analytics_available? ? "cookies_analytics_html" : "cookies_html"}", link: link_to(t("legal.cookies.title"), cookies_policy_path)) %></p>
     </section>
 
     <section aria-labelledby="third-parties">
       <h2 id="third-parties"><%= t("legal.privacy.third_parties.title") %></h2>
       <p><%= t("legal.privacy.third_parties.photos") %></p>
-      <p><%= t("legal.privacy.third_parties.none") %></p>
+      <% if cookie_consent.analytics_available? %>
+        <p><%= t("legal.privacy.third_parties.analytics_html",
+                  policy: link_to(t("legal.privacy.third_parties.analytics_policy"), "https://policies.google.com/privacy", rel: "noopener", target: "_blank"),
+                  opt_out: link_to(t("legal.privacy.third_parties.analytics_opt_out"), "https://tools.google.com/dlpage/gaoptout", rel: "noopener", target: "_blank")) %></p>
+        <p><%= t("legal.privacy.third_parties.none_analytics") %></p>
+      <% else %>
+        <p><%= t("legal.privacy.third_parties.none") %></p>
+      <% end %>
       <p><%= t("legal.privacy.third_parties.ai") %></p>
       <p><%= t("legal.privacy.third_parties.monitoring") %></p>
       <p><%= t("legal.privacy.third_parties.infra") %></p>

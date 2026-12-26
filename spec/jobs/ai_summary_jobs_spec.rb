@@ -91,6 +91,19 @@ RSpec.describe "AI summary jobs" do
     expect(GenerateAiSummaryJob).to have_been_enqueued.with(deputy.id, new_run).once
   end
 
+  it "covers only active deputies" do
+    former = create(:deputy, :former)
+    on_leave = create(:deputy, situation: "Licença", legislature: create(:legislature))
+    deputy.update!(situation: "Fim de Mandato")
+
+    StartAiSummariesJob.perform_now
+    expect(GenerateAiSummaryJob).to have_been_enqueued.with(on_leave.id, kind_of(String))
+
+    GenerateAiSummaryJob.perform_now(former.id)
+    GenerateAiSummaryJob.perform_now(deputy.id)
+    expect(client).not_to have_received(:summarize)
+  end
+
   it "does nothing without an API key" do
     allow(Claude::Client).to receive(:configured?).and_return(false)
 

@@ -101,6 +101,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_151344) do
     t.integer "ai_summary_input_tokens"
     t.integer "ai_summary_output_tokens"
     t.boolean "ai_summary_hidden", default: false, null: false
+    t.datetime "listed_at"
     t.index ["birth_state_id"], name: "index_deputies_on_birth_state_id"
     t.index ["cpf"], name: "index_deputies_on_cpf"
     t.index ["external_id"], name: "index_deputies_on_external_id", unique: true

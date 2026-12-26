@@ -9,12 +9,12 @@ module Claude
     end
 
     def initialize(key: "claude:breaker", notifier: NOTIFIER, **options)
-      super(base_delay: 60, max_delay: 3600, key: key, notifier: notifier, memory: 7.days.to_i, **options)
+      super(base_delay: 60, max_delay: 3600, key: key, notifier: notifier, label: "Claude API",
+            memory: 7.days.to_i, **options)
     end
 
     private
 
-    def api_name = "Claude API"
     def open_error(seconds) = CircuitOpen.new(seconds)
     def unavailable_error(message) = Error.new(message)
   end

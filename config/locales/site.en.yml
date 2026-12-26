@@ -8,6 +8,7 @@ en:
   cookie_banner:
     label: Cookie notice
     message: "We use a single optional cookie, to remember the language you picked. There are no ads and no tracking."
+    message_analytics: "If you accept, we use cookies to remember the language you picked and to measure how the site is used with Google Analytics. There are no ads."
     accept: Accept
     decline: Decline
     learn_more: Cookie policy
@@ -56,10 +57,15 @@ en:
         title: Data about people who visit the site
         body: "There is no sign-up or login, and we don't ask for your name, email or any other personal data. As on any website, our servers log technical data about each visit: IP address, date and time, the page requested, browser type and, for searches, the term typed. We use these logs only for security, stability and fixing errors, and keep them only as long as those purposes require."
       cookies_html: "We use at most two cookies, described in the %{link}. The language cookie is only stored if you accept."
+      cookies_analytics_html: "The cookies we use are described in the %{link}. The language cookie and the Google Analytics ones are only stored if you accept."
       third_parties:
         title: Third parties
         photos: "Deputies' photos are loaded directly from the Chamber of Deputies' servers (camara.leg.br). When a photo is shown, your browser connects to those servers, which see your IP address, under their own policies."
         none: "We use no analytics, advertising or tracking tools, and we don't sell or share visitors' data for commercial purposes."
+        none_analytics: "We use no advertising, and we don't sell visitors' data or share it for commercial purposes."
+        analytics_html: "If you accept, we use Google Analytics (Google LLC), which processes the data on our behalf, to know how many visits the site gets and which pages are seen most, including which deputies' pages. It receives the page's address (without search terms and filters) and title, the page you came from, a random identifier stored in a cookie, information about your browser and device, and your approximate location, which Google derives from your IP address without storing it. Google signals and ad personalisation are turned off. Data tied to the identifier is kept for 2 months. Google may process it outside Brazil, which is an international data transfer (LGPD, art. 33). You can withdraw your consent on the cookie policy page. See %{policy} and %{opt_out}."
+        analytics_policy: "Google's privacy policy"
+        analytics_opt_out: "Google's browser add-on to opt out of Analytics"
         infra: "Infrastructure providers that host the site may process the technical data on our behalf and under our instructions. We may also provide data to authorities when the law requires it."
         ai: "The summaries marked AI ✨ on deputies' pages are written by Claude, an artificial intelligence service of Anthropic (United States), from public data about their term: name, party, state, gender, bills, votes and yearly spending. No data about visitors is sent, and no CPF. As the service is outside Brazil, this is an international data transfer (LGPD, art. 33). The texts may contain mistakes; to ask for a summary to be corrected or removed, write to the contact in this policy."
         monitoring: "We use Sentry (Functional Software, Inc., with servers in the United States) to know when the site fails. When an error happens we send the error type, the code location and the page it happened on, without the search part of the address, cookies or your IP address. Because the servers are outside Brazil, this is an international data transfer (LGPD, art. 33)."
@@ -88,21 +94,31 @@ en:
           purpose: Remembers the language you chose (Portuguese or English). Only stored if you accept.
           kind: Optional (preference)
         duration_value: 1 year
+        analytics:
+          visitor: Google Analytics. A random identifier that tells one browser from another, to count visits. Only stored if you accept.
+          session: Google Analytics. Keeps the state of the current visit. Only stored if you accept.
+          kind: Optional (usage statistics)
       none:
         title: What we don't use
         body: "We don't use advertising, audience-analytics or tracking cookies, and we don't use other browser storage to identify you."
+        body_analytics: "We don't use advertising or cross-site tracking cookies, and we don't use other browser storage to identify you."
       third_parties:
         title: Third-party cookies
         body: "Deputies' photos come from the Chamber of Deputies' servers, which may set their own cookies when serving them. We have no control over those; see the Chamber's policy."
+        analytics: "The Google Analytics cookies are stored under this site's name, and what they measure is sent to Google. See the privacy policy."
       choice:
         title: Your choice
         status:
           accepted: "You accepted the optional language cookie."
+          all: "You accepted the optional cookies: language and Google Analytics."
           declined: "You declined the optional language cookie."
           undecided: "You haven't made a choice yet."
         change: "You can change your mind at any time: declining deletes the language cookie. You can also delete cookies in your browser settings."
+        change_analytics: "You can change your mind at any time: declining deletes the language cookie and the Google Analytics ones. You can also delete cookies in your browser's settings."
         accept: Accept the language cookie
+        accept_all: Accept the optional cookies
         decline: Decline the language cookie
+        decline_all: Decline the optional cookies
   seo:
     no_details: no party
     deputies: List of federal deputies, searchable by name, party and state, built from the Chamber of Deputies' open data.

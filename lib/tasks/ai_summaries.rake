@@ -5,7 +5,8 @@ namespace :ai_summaries do
     abort "Set ANTHROPIC_API_KEY" unless Claude::Client.configured?
 
     ids = ENV["IDS"].to_s.split(",")
-    deputies = ids.any? ? Deputy.where(id: ids) : Deputy.order(Arel.sql("RANDOM()")).limit(Integer(ENV["LIMIT"] || 3))
+    active = Deputy.active
+    deputies = ids.any? ? active.where(id: ids) : active.order(Arel.sql("RANDOM()")).limit(Integer(ENV["LIMIT"] || 3))
     client = Claude::Client.new
     model = Claude::Client.model
     costs = []
@@ -25,9 +26,10 @@ namespace :ai_summaries do
     end
     next puts "No cost projection: no price for #{model} (AiSummaryCost) or no summary was written." if costs.empty?
 
-    ceiling = AiSummaryCost.monthly_ceiling(costs, deputies: Deputy.count)
-    puts format("\n%s: average US$ %.6f per summary; at most US$ %.2f a month if all %d deputies changed every day.",
-                model, costs.sum / costs.size, ceiling, Deputy.count)
+    count = Deputy.active.count
+    ceiling = AiSummaryCost.monthly_ceiling(costs, deputies: count)
+    puts format("\n%s: average US$ %.6f per summary; at most US$ %.2f a month if all %d active deputies change daily.",
+                model, costs.sum / costs.size, ceiling, count)
   end
 
   desc "Hide a deputy's summary and stop writing it: ai_summaries:hide[id]"
