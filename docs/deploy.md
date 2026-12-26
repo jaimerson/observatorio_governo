@@ -219,5 +219,5 @@ lines expected, ~0.9 GB), 175 per vote, 180 per deputy-month, 140 per authorship
 was not measured. Watch it with `SELECT pg_size_pretty(pg_database_size(current_database()));`.
 
 Pace, at the defaults (estimates): `ScheduleCatchUpJob` creates about 7,400 deputies in a little over a day (50 per
-10 minutes; `UNKNOWN_DEPUTIES_BATCH`). Once no deputy in office has history left, `ScheduleStatsBackfillJob` collects
+10 minutes; `UNKNOWN_DEPUTIES_BATCH`). Once no active deputy (in office or on temporary leave) has history left, `ScheduleStatsBackfillJob` collects
 former deputies' bills and spending in about 6 days (30 per 10 minutes; `STATS_BACKFILL_FORMER`, 0 pauses it).
