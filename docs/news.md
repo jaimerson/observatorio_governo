@@ -29,6 +29,32 @@ Add an entry to `config/news_sources.yml` (the file explains the fields) and dep
 final URL: a redirect to another host is refused. `enabled: false` stops fetching; stored articles stay. The
 privacy policy lists the enabled outlets by itself.
 
+## Retention
+
+Articles are kept for good (owner's decision, December 2026): there is no cleanup job.
+
+## Terms of use
+
+Read on 2026-12-26, with an automated page reader: check the exact wording in a browser before relying on a quote.
+"Forbidden" means a general clause on copying, linking or automated collection covers what we do; none of the pages
+names RSS or headlines. Forbidden outlets are `enabled: false` until they give written permission. "Unclear" and
+"could not be read" stay enabled.
+
+| Outlet | Read | What it says | Verdict |
+|---|---|---|---|
+| Agência Câmara | [RSS page](https://www.camara.leg.br/noticias/rss), [terms](https://www2.camara.leg.br/termo-de-uso-e-politica-de-privacidade) | Public domain; free to reproduce with credit | allowed |
+| Agência Senado | [use policy](https://www12.senado.leg.br/noticias/politica-de-uso), [copyright guide](https://www12.senado.leg.br/manualdecomunicacao/guia-de-direitos-autorais) | Reproduce unaltered with credit; no commercial or political-ideological use | allowed |
+| Poder360 | nothing (the site refuses the reader used) | | could not be read |
+| Congresso em Foco | [terms](https://www.congressoemfoco.com.br/termos-de-uso), [RSS](https://www.congressoemfoco.com.br/rss) | The terms page is only a privacy policy; the feed has a copyright line and no conditions | unclear |
+| JOTA | [terms](https://portal.jota.info/termos-de-uso) | CC BY-NC-ND (copy with credit and link, non-commercial); also bans automated devices that monitor or copy content, and AI training | unclear |
+| CartaCapital | [terms and privacy](https://www.cartacapital.com.br/termos-de-uso-e-privacidade/) | Privacy and cookies only; footer says all rights reserved | unclear |
+| Correio Braziliense | [terms](https://www.correiobraziliense.com.br/termos-de-uso/) | Forbids reproduction, distribution or any unauthorised use; feeds and links not mentioned | forbidden |
+| Estadão | nothing (the site refuses the reader used); reported to be at [termo-de-uso](https://www.estadao.com.br/termo-de-uso) | | could not be read |
+| O Globo | [terms, May 2021](https://editoraglobo.my.site.com/assinante/resource/1621865561000/Termo_de_Uso_O_Globo) (may not be current) | No automated collection or "frames or links" without permission; personal use only | forbidden |
+| Valor Econômico | website terms not read; [Editora Globo app terms](https://s3.glbimg.com/v1/AUTH_9bc62c204a814c0fb1705a5180aa5999/docs/globo-mais/TermodeUsoGloboMais_produtosdigitais_EG202205.html) include Valor and forbid automated collection and links to app content | | could not be read |
+| G1 | [globo.com security policy, Dec. 2020](https://ajuda.globo/cartolafc/faq/politica-de-seguranca.ghtml) (group-wide; G1's own page not read) | Personal, non-commercial viewing; no data collection except by public search engines | forbidden |
+| Gazeta do Povo | [terms](https://www.gazetadopovo.com.br/termos-de-uso/) | No robots or automated collection without authorisation; no publishing content through frames or links | forbidden |
+
 ## What was checked (December 2026)
 
 | Outlet | Note |

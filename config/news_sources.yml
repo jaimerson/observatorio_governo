@@ -36,7 +36,7 @@ sources:
   - key: correio-braziliense
     name: Correio Braziliense
     url: https://www.correiobraziliense.com.br/politica/rss.xml
-    enabled: true
+    enabled: false # its terms forbid this use (docs/news.md)
   - key: estadao
     name: Estadão
     url: https://www.estadao.com.br/arc/outboundfeeds/feeds/rss/sections/politica/
@@ -44,7 +44,7 @@ sources:
   - key: o-globo
     name: O Globo
     url: https://oglobo.globo.com/rss/oglobo/politica
-    enabled: true
+    enabled: false # its terms forbid this use (docs/news.md)
   - key: valor
     name: Valor Econômico
     url: https://pox.globo.com/rss/valor/politica
@@ -52,8 +52,8 @@ sources:
   - key: g1
     name: G1
     url: https://g1.globo.com/rss/g1/politica/
-    enabled: true
+    enabled: false # its terms forbid this use (docs/news.md)
   - key: gazeta-do-povo
     name: Gazeta do Povo
     url: https://www.gazetadopovo.com.br/feed/rss/republica.xml
-    enabled: true
+    enabled: false # its terms forbid this use (docs/news.md)
