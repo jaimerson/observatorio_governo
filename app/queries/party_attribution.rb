@@ -23,8 +23,38 @@ module PartyAttribution
                          .distinct.count(:proposition_id)
   end
 
-  def join_memberships(deputy_column, date_column)
-    "LEFT JOIN party_memberships ON party_memberships.deputy_id = #{deputy_column} " \
+  # Only the months that can hold a document dated from `from` on (one month of slack), so older months are never read;
+  # the exact rule by date goes on top.
+  def months_from(scope, from)
+    first = from.prev_month
+    scope.where("(expense_months.year, expense_months.month) >= (?, ?)", first.year, first.month)
+         .where("#{SPENT_ON} >= ?", from)
+  end
+
+  # The spending dated from `from` on made by deputies while in this party: [cents, how many deputies].
+  def party_spending(party, from:)
+    ids = party.all_external_ids
+    members = PartyMembership.where(party_external_id: ids, ended_on: from..).select(:deputy_id)
+    scope = Expense.joins(:expense_month)
+                   .joins(join_memberships("expense_months.deputy_id", SPENT_ON, kind: "JOIN"))
+                   .where(party_memberships: { party_external_id: ids }, expense_months: { deputy_id: members })
+    scope = months_from(scope, from)
+    cents, deputies = scope.pick(Arel.sql("SUM(expenses.document_cents - expenses.disallowed_cents), " \
+                                          "COUNT(DISTINCT expense_months.deputy_id)"))
+    [ cents.to_i, deputies.to_i ]
+  end
+
+  # Bills (projects) a deputy authored or co-authored while in this party.
+  def party_bills(party)
+    authored = PropositionAuthorship
+               .joins(:proposition)
+               .joins(join_memberships("proposition_authorships.deputy_id", "propositions.presented_on", kind: "JOIN"))
+               .where(party_memberships: { party_external_id: party.all_external_ids })
+    Proposition.projects.where(id: authored.select(:proposition_id))
+  end
+
+  def join_memberships(deputy_column, date_column, kind: "LEFT JOIN")
+    "#{kind} party_memberships ON party_memberships.deputy_id = #{deputy_column} " \
     "AND #{date_column} BETWEEN party_memberships.started_on AND party_memberships.ended_on"
   end
   private_class_method :join_memberships

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_26_153719) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_154355) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -188,6 +188,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_153719) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "leader_id"
+    t.integer "electoral_number"
+    t.integer "members_count"
+    t.integer "sworn_in_count"
     t.index ["external_id"], name: "index_parties_on_external_id", unique: true
     t.index ["leader_id"], name: "index_parties_on_leader_id"
   end

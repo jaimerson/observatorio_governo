@@ -28,6 +28,7 @@
           <%= t("app.name") %>
         <% end %>
         <div class="flex items-center gap-5">
+          <%= link_to t("app.nav.parties"), parties_path, class: "text-sm font-medium text-slate-700 hover:text-slate-900" %>
           <%= link_to t("app.nav.propositions"), propositions_path, class: "text-sm font-medium text-slate-700 hover:text-slate-900" %>
           <%= render "layouts/locale_switcher" %>
         </div>
