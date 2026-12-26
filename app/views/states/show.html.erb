@@ -1,0 +1,64 @@
+<% vm = @view_model %>
+<% state = vm.state %>
+<% money = ->(cents) { number_to_currency(cents / 100.0, unit: "R$", precision: 0) } %>
+<% content_for :title, "#{state.name} (#{state.abbreviation})" %>
+<% content_for :description, t(".description", state: state.name) %>
+
+<div class="mx-auto w-full max-w-4xl space-y-10 px-4 py-8">
+  <header>
+    <%= render "shared/breadcrumbs", items: [ [ t("breadcrumbs.states"), states_path ], [ state.abbreviation, nil ] ] %>
+    <h1 class="text-3xl font-semibold tracking-tight text-slate-900"><%= state.name %> <span class="text-slate-500">(<%= state.abbreviation %>)</span></h1>
+    <p class="mt-1 text-lg text-slate-600"><%= t(".bench", count: vm.members_total) %></p>
+    <%# The Follow button (#37) goes here. %>
+  </header>
+
+  <section aria-labelledby="stats-heading">
+    <h2 id="stats-heading" class="text-xl font-semibold text-slate-900"><%= t(".stats.title") %></h2>
+    <div class="mt-4 grid gap-4 sm:grid-cols-2">
+      <% if (spending = vm.spending) && spending.deputies.positive? %>
+        <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <h3 class="text-sm font-medium text-slate-700"><%= t(".stats.spending") %></h3>
+          <p class="mt-3 text-3xl font-semibold tracking-tight text-slate-900"><%= money.(spending.cents) %></p>
+          <p class="mt-2 text-sm text-slate-600"><%= t(".stats.average", value: money.(spending.average_cents), count: spending.deputies) %></p>
+          <p class="mt-1 text-xs text-slate-500"><%= t(".stats.spending_note", date: l(spending.from, format: :long)) %></p>
+          <p class="mt-1 text-xs text-slate-500"><%= t(".stats.coverage", count: vm.members_with_full_history, total: vm.members_total) %></p>
+        </div>
+      <% end %>
+      <div class="rounded-xl border border-dashed border-slate-300 bg-white p-5">
+        <h3 class="text-sm font-medium text-slate-700"><%= t(".stats.votes") %></h3>
+        <p class="mt-3 text-sm text-slate-500"><%= t("deputies.show.soon") %></p>
+      </div>
+    </div>
+
+    <% if vm.members_by_party.any? %>
+      <h3 class="mt-6 text-sm font-semibold text-slate-900"><%= t(".stats.by_party") %></h3>
+      <ul class="mt-2 flex flex-wrap gap-2 text-sm">
+        <% vm.members_by_party.each do |party, count| %>
+          <li><%= link_to party_path(party), title: party.name, class: "block rounded-md bg-slate-100 px-2 py-1 text-slate-700 hover:bg-slate-200" do %><%= party.identifier %> <span class="tabular-nums font-semibold"><%= count %></span><% end %></li>
+        <% end %>
+      </ul>
+    <% end %>
+  </section>
+
+  <section aria-labelledby="members-heading">
+    <h2 id="members-heading" class="text-xl font-semibold text-slate-900"><%= t(".members.title") %></h2>
+    <%= form_with url: state_path(state), method: :get, class: "mt-3 flex flex-wrap items-end gap-3" do |form| %>
+      <% vm.query.except(:partido).each do |name, value| %><%= hidden_field_tag name, value, id: nil %><% end %>
+      <div>
+        <%= form.label :partido, t(".members.party"), class: "block text-xs text-slate-500" %>
+        <%= form.select :partido, vm.parties.map(&:identifier), { include_blank: t(".members.all_parties"), selected: vm.party&.identifier },
+              class: "rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" %>
+      </div>
+      <%= form.submit t("shared.bills.filter"), name: nil, class: "rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50" %>
+    <% end %>
+    <% if vm.members.any? %>
+      <div class="mt-4 grid gap-3 sm:grid-cols-2">
+        <%= render partial: "deputies/card", collection: vm.members, as: :deputy %>
+      </div>
+    <% else %>
+      <p class="mt-4 text-slate-600"><%= t(".members.none") %></p>
+    <% end %>
+  </section>
+
+  <%= render "shared/bills", list: vm.bill_list, url: state_path(state), query: vm.query, note: t(".bills_note") %>
+</div>

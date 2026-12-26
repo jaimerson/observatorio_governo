@@ -17,6 +17,7 @@ Rails.application.routes.draw do
   end
 
   resources :parties, path: "partidos", only: %i[index show]
+  resources :states, path: "estados", only: %i[index show]
 
   resources :propositions, path: "proposicoes", only: %i[index show] do
     resources :votings, path: "votacoes", only: :show, controller: "proposition_votings"
