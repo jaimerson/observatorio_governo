@@ -221,4 +221,15 @@ RSpec.describe DeputyPageQuery do
 
     expect(queries).to eq(1)
   end
+
+  it "brings the latest visible news about the deputy, and says whether there is more" do
+    (described_class::NEWS + 1).times do |i|
+      article = create(:news_article, title: "Notícia #{i}", published_at: today - i)
+      DeputyNewsArticle.create!(deputy: deputy, news_article: article, score: 1, matched_text: "x",
+                                classifier_version: "rules-1")
+    end
+
+    expect(page.news.map(&:title)).to eq((0...described_class::NEWS).map { |i| "Notícia #{i}" })
+    expect(page.more_news).to be(true)
+  end
 end

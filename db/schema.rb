@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_26_150954) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_151330) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -105,6 +105,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_150954) do
     t.index ["state_id"], name: "index_deputies_on_state_id"
   end
 
+  create_table "deputy_news_articles", force: :cascade do |t|
+    t.bigint "deputy_id", null: false
+    t.bigint "news_article_id", null: false
+    t.float "score", null: false
+    t.string "classifier_version", null: false
+    t.string "matched_text", null: false
+    t.datetime "hidden_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["deputy_id", "news_article_id"], name: "index_deputy_news_articles_on_deputy_id_and_news_article_id", unique: true
+    t.index ["news_article_id"], name: "index_deputy_news_articles_on_news_article_id"
+  end
+
   create_table "election_files", force: :cascade do |t|
     t.integer "election_year", limit: 2, null: false
     t.integer "kind", limit: 2, null: false
@@ -178,6 +191,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_150954) do
     t.datetime "published_at", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "classified_at"
+    t.datetime "hidden_at"
+    t.index ["id"], name: "index_news_articles_unclassified", where: "(classified_at IS NULL)"
     t.index ["published_at"], name: "index_news_articles_on_published_at"
     t.index ["source_key", "published_at"], name: "index_news_articles_on_source_key_and_published_at"
     t.index ["url"], name: "index_news_articles_on_url", unique: true
@@ -192,6 +208,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_150954) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["source_key"], name: "index_news_feeds_on_source_key", unique: true
+  end
+
+  create_table "news_skipped_urls", force: :cascade do |t|
+    t.string "url_digest", null: false
+    t.datetime "created_at", null: false
+    t.index ["url_digest"], name: "index_news_skipped_urls_on_url_digest", unique: true
   end
 
   create_table "office_periods", force: :cascade do |t|
@@ -213,6 +235,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_150954) do
     t.bigint "leader_id"
     t.index ["external_id"], name: "index_parties_on_external_id", unique: true
     t.index ["leader_id"], name: "index_parties_on_leader_id"
+  end
+
+  create_table "party_news_articles", force: :cascade do |t|
+    t.bigint "party_id", null: false
+    t.bigint "news_article_id", null: false
+    t.float "score", null: false
+    t.string "classifier_version", null: false
+    t.string "matched_text", null: false
+    t.datetime "hidden_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["news_article_id"], name: "index_party_news_articles_on_news_article_id"
+    t.index ["party_id", "news_article_id"], name: "index_party_news_articles_on_party_id_and_news_article_id", unique: true
   end
 
   create_table "proposition_authorships", force: :cascade do |t|
@@ -308,12 +343,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_150954) do
   add_foreign_key "deputies", "parties", on_delete: :nullify
   add_foreign_key "deputies", "states", column: "birth_state_id", on_delete: :nullify
   add_foreign_key "deputies", "states", on_delete: :nullify
+  add_foreign_key "deputy_news_articles", "deputies", on_delete: :cascade
+  add_foreign_key "deputy_news_articles", "news_articles", on_delete: :cascade
   add_foreign_key "expense_months", "deputies"
   add_foreign_key "expenses", "expense_months"
   add_foreign_key "legislature_memberships", "deputies"
   add_foreign_key "legislature_memberships", "legislatures"
   add_foreign_key "office_periods", "deputies"
   add_foreign_key "parties", "deputies", column: "leader_id", on_delete: :nullify
+  add_foreign_key "party_news_articles", "news_articles", on_delete: :cascade
+  add_foreign_key "party_news_articles", "parties", on_delete: :cascade
   add_foreign_key "proposition_authorships", "deputies"
   add_foreign_key "proposition_authorships", "propositions"
   add_foreign_key "votes", "deputies"

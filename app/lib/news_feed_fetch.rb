@@ -8,6 +8,8 @@ module NewsFeedFetch
     stored = response.not_modified? ? 0 : NewsArticleImporter.feed(source, response.body)
     # The validators are saved only after the items are, so a failed import is fetched again.
     feed.update!(etag: response.etag, last_modified: response.last_modified, fetched_at: Time.current)
+    NewsArticle.where(source_key: source.key, classified_at: nil).ids
+               .each { |id| ClassifyNewsArticleJob.perform_later(id) }
     stored
   end
 end

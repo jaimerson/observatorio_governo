@@ -12,6 +12,7 @@ Rails.application.routes.draw do
     resources :projects, path: "projetos", only: :index, controller: "deputy_projects"
     resources :votes, path: "votos", only: :index, controller: "deputy_votes"
     resources :expenses, path: "gastos", only: :index, controller: "deputy_expenses"
+    resources :news, path: "noticias", only: :index, controller: "deputy_news"
     # The assets declared to the electoral court, for the election of the year (the latest one without a year).
     get "bens-declarados(/:ano)", to: "deputy_assets#index", as: :assets, constraints: { ano: /\d{4}/ }
   end
@@ -19,6 +20,9 @@ Rails.application.routes.draw do
   resources :propositions, path: "proposicoes", only: %i[index show] do
     resources :votings, path: "votacoes", only: :show, controller: "proposition_votings"
   end
+
+  # "This story was linked by mistake".
+  post "noticias/:news_article_id/avisos", to: "news_reports#create", as: :news_report
 
   # Policies and cookie consent. Public URLs are in Portuguese.
   get "politica-de-privacidade", to: "legal#privacy", as: :privacy
