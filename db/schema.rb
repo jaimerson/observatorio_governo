@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_26_161729) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_162838) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -161,6 +161,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_161729) do
     t.string "supplier_tax_id"
     t.index ["expense_month_id", "page"], name: "index_expenses_on_expense_month_id_and_page"
     t.index ["expense_month_id"], name: "index_expenses_on_expense_month_id"
+  end
+
+  create_table "follows", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "deputy_id"
+    t.bigint "party_id"
+    t.bigint "state_id"
+    t.datetime "created_at", null: false
+    t.index ["deputy_id"], name: "index_follows_on_deputy_id"
+    t.index ["party_id"], name: "index_follows_on_party_id"
+    t.index ["state_id"], name: "index_follows_on_state_id"
+    t.index ["user_id", "deputy_id"], name: "index_follows_on_user_id_and_deputy_id", unique: true, where: "(deputy_id IS NOT NULL)"
+    t.index ["user_id", "party_id"], name: "index_follows_on_user_id_and_party_id", unique: true, where: "(party_id IS NOT NULL)"
+    t.index ["user_id", "state_id"], name: "index_follows_on_user_id_and_state_id", unique: true, where: "(state_id IS NOT NULL)"
+    t.check_constraint "num_nonnulls(deputy_id, party_id, state_id) = 1", name: "follows_one_target"
   end
 
   create_table "legislature_memberships", force: :cascade do |t|
@@ -380,6 +395,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_161729) do
   add_foreign_key "deputy_news_articles", "news_articles", on_delete: :cascade
   add_foreign_key "expense_months", "deputies"
   add_foreign_key "expenses", "expense_months"
+  add_foreign_key "follows", "deputies", on_delete: :cascade
+  add_foreign_key "follows", "parties", on_delete: :cascade
+  add_foreign_key "follows", "states", on_delete: :cascade
+  add_foreign_key "follows", "users", on_delete: :cascade
   add_foreign_key "legislature_memberships", "deputies"
   add_foreign_key "legislature_memberships", "legislatures"
   add_foreign_key "office_periods", "deputies"
