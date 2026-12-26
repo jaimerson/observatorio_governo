@@ -39,6 +39,7 @@ Rails.application.routes.draw do
   post "conta/consentimento", to: "accounts#consent", as: :account_consent
   post "sair", to: "accounts#sign_out_session", as: :account_sign_out
   # What is followed travels in the body, filtered from the logs, never in the URL.
+  get "novidades", to: "feed#show", as: :feed
   post "seguir", to: "follows#create", as: :follow
   delete "seguir", to: "follows#destroy"
   get "auth/google_oauth2/callback", to: "google_sessions#create"

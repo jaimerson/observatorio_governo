@@ -1,0 +1,89 @@
+# One page of the home feed for a signed-in user: the tab (everything, or what they follow) and a keyset cursor
+# ("<time>_<id>" of the last item shown), never an offset. Loads what the items are about in a few queries.
+class FeedViewModel
+  PER_PAGE = 20
+  TABS = %w[todos seguindo].freeze
+
+  Entry = Data.define(:item, :record, :deputies, :party)
+
+  attr_reader :user
+
+  def initialize(user, params = {})
+    @user = user
+    @tab_param = params[:aba].to_s
+    @cursor = parse(params[:antes].to_s)
+  end
+
+  def follows_anything? = @follows_anything ||= Follow.where(user_id: user.id).exists?
+
+  # Following is the default once something is followed.
+  def tab = TABS.include?(@tab_param) ? @tab_param : (follows_anything? ? "seguindo" : "todos")
+
+  def first_page? = @cursor.nil?
+
+  def entries
+    @entries ||= begin
+      records = load_records
+      items.filter_map { |item| entry(item, records) }
+    end
+  end
+
+  # The cursor of the next page, or nil on the last one.
+  def next_cursor
+    return if page.size <= PER_PAGE
+
+    last = items.last
+    "#{last.occurred_at.utc.iso8601(6)}_#{last.id}"
+  end
+
+  private
+
+  def parse(value)
+    time, id = value.split("_", 2)
+    [ Time.iso8601(time), Integer(id, 10) ] if time && id
+  rescue ArgumentError
+    nil
+  end
+
+  def page
+    @page ||= begin
+      scope = tab == "seguindo" ? FeedItem.followed_by(user) : FeedItem.all
+      scope = scope.where("(occurred_at, id) < (?, ?)", *@cursor) if @cursor
+      scope.newest_first.limit(PER_PAGE + 1).to_a
+    end
+  end
+
+  def items = page.first(PER_PAGE)
+
+  def load_records
+    ids = items.group_by(&:kind).transform_values { |list| list.map(&:subject_id) }
+    {
+      "vote" => Vote.where(id: ids["vote"]).includes(voting: :propositions).index_by(&:id),
+      "expense" => Expense.where(id: ids["expense"]).index_by(&:id),
+      "bill" => Proposition.where(id: ids["bill"]).index_by(&:id),
+      "news" => NewsArticle.where(id: ids["news"], hidden_at: nil).index_by(&:id),
+      deputies: Deputy.where(id: items.flat_map(&:deputy_ids)).includes(:state).index_by(&:id),
+      parties: Party.where(id: items.flat_map(&:party_ids)).index_by(&:id),
+      links: DeputyNewsArticle.where(news_article_id: ids["news"], hidden_at: nil).group_by(&:news_article_id),
+      party_links: PartyNewsArticle.where(news_article_id: ids["news"], hidden_at: nil).includes(:party)
+                                   .group_by(&:news_article_id)
+    }
+  end
+
+  # nil when what it was about is gone (the next refresh removes the item).
+  def entry(item, records)
+    record = records.fetch(item.kind)[item.subject_id] or return
+    deputy_ids = item.deputy_ids
+    party = records[:parties][item.party_ids.first]
+    if item.kind == "news"
+      # Only links nobody has hidden since the item was built.
+      deputy_ids = records[:links].fetch(record.id, []).map(&:deputy_id)
+      party = nil
+      return if deputy_ids.empty? && records[:party_links].fetch(record.id, []).empty?
+    end
+
+    deputies = records[:deputies].values_at(*deputy_ids).compact.sort_by(&:name)
+    party ||= records[:party_links].fetch(record.id, []).first&.party if item.kind == "news" && deputies.empty?
+    Entry.new(item, record, deputies, party)
+  end
+end

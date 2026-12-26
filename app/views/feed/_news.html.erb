@@ -1,0 +1,4 @@
+<%# Headline, outlet, date and link only, as everywhere. %>
+<%= render "feed/who", entry: entry %>
+<p class="mt-2 text-sm font-medium text-slate-900"><%= external_link(record.url, record.title, class: "hover:text-emerald-700 hover:underline") %></p>
+<p class="mt-1 text-xs text-slate-500"><%= record.source_name %></p>

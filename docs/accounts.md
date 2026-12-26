@@ -45,3 +45,11 @@ given at sign-up; withdrawing it, or deleting the account, deletes the follows. 
 body, filtered from the logs (`alvo*`), never in a URL; the request log still shows that somebody posted to `/seguir`
 and which page they were sent back to. Never show follows to anyone but their owner. After signing in from a Follow
 button the visitor returns to the page (`?volta=`, our own paths only).
+
+## Feed
+Signed in, the home page is a feed of the last 12 months, newest first by when things happened, with the tabs "Todos"
+and "Seguindo" (the default once something is followed). `feed_items` is built from our own tables by
+`RefreshFeedJob` (every 10 minutes, and in full once a day), so new things show up within about 10 minutes. Following
+a party means the events of whoever was in it **when they happened** (`party_memberships`), plus news naming the party;
+following a state means the events of the deputies who sit for it. Pages are keyset ("antes" = time and id of the last
+item); the next one loads when scrolled into view, with a link as fallback.

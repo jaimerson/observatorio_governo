@@ -1,0 +1,11 @@
+<%= render "feed/who", entry: entry %>
+<% bill = record.voting.propositions.min_by(&:id) %>
+<p class="mt-2 text-sm text-slate-700">
+  <%= t("feed.voted") %> <strong><%= record.choice %></strong>
+  <% if bill %>
+    <%= link_to [ bill.type_code, [ bill.number, bill.year ].compact.join("/") ].compact_blank.join(" "), proposition_path(bill), class: "font-medium text-emerald-700 hover:underline", data: { turbo_frame: "_top" } %>
+  <% elsif entry.deputies.any? %>
+    <%= link_to t("feed.in_a_voting"), deputy_votes_path(entry.deputies.first), class: "font-medium text-emerald-700 hover:underline", data: { turbo_frame: "_top" } %>
+  <% end %>
+</p>
+<% if record.voting.description.present? %><p class="mt-1 line-clamp-2 text-xs text-slate-500"><%= record.voting.description %></p><% end %>

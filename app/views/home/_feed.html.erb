@@ -1,0 +1,32 @@
+<%# The home page of somebody signed in. Locals: vm (FeedViewModel) %>
+<div class="mx-auto w-full max-w-2xl px-4 py-8">
+  <h1 class="text-2xl font-semibold tracking-tight text-slate-900"><%= t("feed.title") %></h1>
+  <%= form_with url: deputies_path, method: :get, id: "search-form", class: "mt-4",
+        data: { controller: "autocomplete", autocomplete_url_value: suggestions_deputies_path, autocomplete_min_length_value: 2 } do |f| %>
+    <%= render "deputies/search_box", f: f, query: nil, autofocus: false %>
+  <% end %>
+
+  <nav aria-label="<%= t("feed.tabs_label") %>" class="mt-6 flex gap-1 border-b border-slate-200">
+    <% %w[todos seguindo].each do |name| %>
+      <% active = vm.tab == name %>
+      <%= link_to t("feed.tabs.#{name}"), root_path(aba: name), aria: { current: (active ? "page" : nil) },
+            class: "-mb-px border-b-2 px-4 py-2 text-sm font-medium #{active ? 'border-emerald-700 text-emerald-800' : 'border-transparent text-slate-600 hover:text-slate-900'}" %>
+    <% end %>
+  </nav>
+
+  <div class="mt-4" data-controller="feed" data-action="turbo:frame-load->feed#announce" data-feed-loaded-value="<%= t("feed.loaded") %>">
+    <p class="sr-only" role="status" data-feed-target="status"></p>
+    <% if vm.tab == "seguindo" && !vm.follows_anything? %>
+      <p class="rounded-xl border border-dashed border-slate-300 bg-white p-6 text-slate-600">
+        <%= t("feed.follow_nothing") %>
+        <%= link_to t("app.nav.parties"), parties_path, class: "text-emerald-700 underline" %> ·
+        <%= link_to t("app.nav.states"), states_path, class: "text-emerald-700 underline" %> ·
+        <%= link_to t("feed.deputies"), deputies_path, class: "text-emerald-700 underline" %>
+      </p>
+    <% elsif vm.entries.empty? %>
+      <p class="rounded-xl border border-dashed border-slate-300 bg-white p-6 text-slate-600"><%= t("feed.empty") %></p>
+    <% else %>
+      <%= render "feed/page", vm: vm %>
+    <% end %>
+  </div>
+</div>

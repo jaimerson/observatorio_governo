@@ -429,3 +429,25 @@ en:
       title: "Before you follow"
       why: "To show what you follow, we need to store that list. It can reveal political opinions, so we only keep it with your consent, which you can withdraw on the account page."
       agree: "Agree and follow"
+
+  feed:
+    title: "What's new"
+    tabs_label: "Feed content"
+    tabs:
+      todos: "All"
+      seguindo: "Following"
+    older: "See older items"
+    loaded: "More items loaded."
+    follow_nothing: "Items appear here once you follow a deputy, a party or a state:"
+    deputies: "deputies"
+    empty: "There is nothing to show yet."
+    voted: "Voted"
+    in_a_voting: "in a voting"
+    spent: "Reported spending %{value}"
+    see_spending: "See spending"
+    presented: "Presented"
+    and_others:
+      one: "and 1 other"
+      other: "and %{count} others"
+    show:
+      title: "What's new"
