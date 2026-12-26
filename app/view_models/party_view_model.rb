@@ -2,7 +2,6 @@
 # members presented while in it. Spending and bills count by the party on their date (PartyAttribution), not by who is
 # in the party today. Built from the whitelisted params (uf, ano, tipo, pagina).
 class PartyViewModel
-  IN_OFFICE = "Exercício".freeze
   CACHE_FOR = 1.hour
 
   Spending = Data.define(:cents, :deputies, :from) do
@@ -27,7 +26,7 @@ class PartyViewModel
 
   def members
     @members ||= begin
-      scope = in_office.includes(:party, :state).alphabetical
+      scope = in_office.includes(:party, :state).order(Deputy::NAME_ORDER, :id)
       state ? scope.where(state_id: state.id) : scope
     end.to_a
   end
@@ -87,5 +86,5 @@ class PartyViewModel
 
   private
 
-  def in_office = Deputy.where(party_id: party.id, situation: IN_OFFICE)
+  def in_office = Deputy.in_office.where(party_id: party.id)
 end
