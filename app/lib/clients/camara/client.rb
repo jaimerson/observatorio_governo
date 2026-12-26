@@ -99,6 +99,12 @@ module Camara
                           pagina: page, itens: 100, ordem: "DESC", ordenarPor: "id")
     end
 
+    # GET /proposicoes by period of movement (dataInicio/dataFim): project bills that had any, however old.
+    def moved_propositions(from:, to:, page: 1)
+      get("/proposicoes", dataInicio: from.iso8601, dataFim: to.iso8601, siglaTipo: Proposition::PROJECT_TYPES.join(","),
+                          pagina: page, itens: 100, ordem: "ASC", ordenarPor: "id")
+    end
+
     # GET /proposicoes/{id}: includes statusProposicao
     def proposition(id) = get("/proposicoes/#{Integer(id)}")
 

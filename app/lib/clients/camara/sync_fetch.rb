@@ -115,6 +115,24 @@ module Camara
       fetch_votings(months: VotingPlan.next_months(limit))
     end
 
+    # The bills that moved since the last run: what FetchMovedPropositionsJob does.
+    def fetch_moved_propositions
+      loop do
+        from, to = FetchMovedPropositionsJob.window
+        ids = []
+        page = 0
+        each_page_of(->(number) { @client.moved_propositions(from: from, to: to, page: number) }) do |body|
+          ids.concat(PropositionImporter.moved(body, retry_after: FetchMovedPropositionsJob::RETRY_AFTER))
+          page += 1
+        end
+        each_with_progress("moved bills #{from}..#{to}", Proposition.where(external_id: ids)) do |bill|
+          PropositionImporter.status(bill, patiently { @client.proposition(bill.external_id) })
+        end
+        SyncMark.reach!(FetchMovedPropositionsJob::MARK, to)
+        break if to >= Date.current
+      end
+    end
+
     # The deputies noted as missing (see UnknownDeputy) that are not fetched yet, up to `limit`; then the votings
     # that were waiting for them. What FetchUnknownDeputyJob and RefetchVotesJob do.
     def fetch_unknown_deputies(limit: 20)

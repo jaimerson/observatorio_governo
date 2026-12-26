@@ -1,6 +1,6 @@
 # Works through what was noted as missing, a batch per run so it neither floods Redis nor crowds out the daily chain
-# and the backfill: deputies we don't have (UnknownDeputy), votings read before we recorded who was missing, and
-# voted bills whose authors were never read. Makes no API call itself.
+# and the backfill: deputies we don't have (UnknownDeputy), votings read before we recorded who was missing, voted
+# bills whose authors were never read, and bill statuses to fetch again. Makes no API call itself.
 class ScheduleCatchUpJob < ApplicationJob
   queue_as :default
 
@@ -13,6 +13,7 @@ class ScheduleCatchUpJob < ApplicationJob
     queue(FetchUnknownDeputyJob, UnknownDeputy.claim(DEPUTIES), DEPUTY_SPACING)
     queue(FetchVotingVotesJob, unrecorded_votings, RECORD_SPACING)
     queue(FetchPropositionAuthorsJob, unread_authors, RECORD_SPACING)
+    queue(FetchPropositionStatusJob, stale_statuses, RECORD_SPACING)
   end
 
   private
@@ -24,6 +25,12 @@ class ScheduleCatchUpJob < ApplicationJob
   def unread_authors
     ids = Proposition.authors_due.order(id: :desc).limit(RECORDS).pluck(:external_id)
     Proposition.where(external_id: ids).update_all(authors_requested_at: Time.current)
+    ids
+  end
+
+  def stale_statuses
+    ids = Proposition.recheck_due.order(:status_recheck_at, :id).limit(RECORDS).pluck(:external_id)
+    Proposition.where(external_id: ids).update_all(status_recheck_at: 1.day.from_now)
     ids
   end
 

@@ -10,6 +10,9 @@ class Proposition < ApplicationRecord
   AWAITING_SENATE = 926
   # What counts as "approved": passed by the Câmara (and, for the first, the whole way).
   APPROVED = [ BECAME_LAW, AWAITING_SENATE ].freeze
+  # Statuses a bill does not move on from: law, archived, vetoed, rejected, withdrawn, turned into another bill,
+  # finished, lapsed. (One that does move after all is caught by the daily check of movements.)
+  CLOSED = [ BECAME_LAW, 923, 930, 937, 941, 950, 1230, 1285, 1292, 1384 ].freeze
   STATUS_REFRESH_AFTER = 30.days
   # Bills older than this are not rechecked once their status is known.
   RECHECK_WINDOW = 5.years
@@ -33,6 +36,8 @@ class Proposition < ApplicationRecord
     voted.where(authors_fetched_at: nil)
          .where("authors_requested_at IS NULL OR authors_requested_at < ?", 1.day.ago)
   }
+  scope :open_status, -> { where(status_code: nil).or(where.not(status_code: CLOSED)) }
+  scope :recheck_due, -> { where(status_recheck_at: ..Time.current) }
   scope :projects, -> { where(type_code: PROJECT_TYPES) }
   scope :became_law, -> { where(status_code: BECAME_LAW) }
   scope :awaiting_senate, -> { where(status_code: AWAITING_SENATE) }

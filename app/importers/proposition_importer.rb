@@ -22,8 +22,19 @@ class PropositionImporter
       status_code: status["codSituacao"],
       status_description: status["descricaoSituacao"],
       full_text_url: HttpUrl.sanitize(body.dig("dados", "urlInteiroTeor")),
-      status_fetched_at: Time.current
+      status_fetched_at: Time.current,
+      status_recheck_at: nil
     )
+  end
+
+  # A page of GET /proposicoes by movement: the bills of it that we hold and that can still change. They are marked
+  # to be rechecked `retry_after` from now, in case the status fetch queued for them now fails. Returns their ids.
+  def self.moved(body, retry_after:)
+    held = Proposition.projects.where(external_id: body.fetch("dados").pluck("id"))
+                      .where("status_code IS DISTINCT FROM ?", Proposition::BECAME_LAW)
+    ids = held.order(:external_id).pluck(:external_id)
+    held.update_all(status_recheck_at: retry_after.from_now)
+    ids
   end
 
   # GET /proposicoes/{id}/autores: links the bill to the deputies among its authors (the others, such as senators
