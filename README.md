@@ -223,6 +223,9 @@ Everything runs inside the container, so its database is separate from any other
 and disappears with `--prune`. Commit and push from inside the session to get changes out;
 nothing is written to your local checkout.
 
+To have Claude split several issues among pandora sessions and supervise them, ask it to act as a supervisor from
+inside tmux: the `supervising-pandora-sessions` skill (`.claude/skills/`) describes how.
+
 ## Everyday commands
 
 ```sh
