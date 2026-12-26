@@ -61,6 +61,11 @@
       </div>
     </footer>
 
-    <%= render "consents/banner" if cookie_consent.undecided? %>
+    <%# Not on error pages: their addresses are whatever was typed. %>
+    <% if cookie_consent.analytics_available? && controller_name != "errors" %>
+      <%= tag.div hidden: true, data: { controller: "analytics", analytics_id_value: Rails.configuration.x.analytics.measurement_id,
+                                        analytics_consented_value: cookie_consent.analytics?.to_s } %>
+    <% end %>
+    <%= render "consents/banner" if cookie_consent.ask? %>
   </body>
 </html>

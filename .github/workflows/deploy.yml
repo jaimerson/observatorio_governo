@@ -137,13 +137,14 @@ jobs:
           LGPD_CONTACT_EMAIL: ${{ vars.LGPD_CONTACT_EMAIL }}
           LGPD_DPO_NAME: ${{ vars.LGPD_DPO_NAME }}
           CSP_REPORT_ONLY: ${{ vars.CSP_REPORT_ONLY }}
+          GA_MEASUREMENT_ID: ${{ vars.GA_MEASUREMENT_ID }}
           SENTRY_TRACES_SAMPLE_RATE: ${{ vars.SENTRY_TRACES_SAMPLE_RATE }}
           S3_DATABASE_BACKUPS_BUCKET: ${{ vars.S3_DATABASE_BACKUPS_BUCKET }}
           S3_DEV_DATABASE_BACKUPS_BUCKET: ${{ vars.S3_DEV_DATABASE_BACKUPS_BUCKET }}
           AWS_REGION: ${{ vars.AWS_REGION }}
         run: |
           : > release.env
-          for name in APP_HOST LGPD_CONTROLLER_NAME LGPD_CONTACT_EMAIL LGPD_DPO_NAME CSP_REPORT_ONLY SENTRY_TRACES_SAMPLE_RATE \
+          for name in APP_HOST LGPD_CONTROLLER_NAME LGPD_CONTACT_EMAIL LGPD_DPO_NAME CSP_REPORT_ONLY GA_MEASUREMENT_ID SENTRY_TRACES_SAMPLE_RATE \
                       S3_DATABASE_BACKUPS_BUCKET S3_DEV_DATABASE_BACKUPS_BUCKET AWS_REGION; do
             if [ -n "${!name}" ]; then printf '%s=%s\n' "$name" "${!name}" >> release.env; fi
           done
