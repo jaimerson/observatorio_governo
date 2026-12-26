@@ -153,6 +153,7 @@ the **environment**.
 | `LGPD_CONTROLLER_NAME` | yes | who runs the site, named in the privacy/cookie policies |
 | `LGPD_CONTACT_EMAIL` | yes | where people send data requests, also published on those pages |
 | `LGPD_DPO_NAME` | no | the data protection officer, if any |
+| `GA_MEASUREMENT_ID` | no | Google Analytics 4 measurement id; unset means no analytics ([docs/analytics.md](analytics.md)) |
 | `SENTRY_TRACES_SAMPLE_RATE` | no | default `0.1` in production |
 | `S3_DATABASE_BACKUPS_BUCKET` | for backups | bucket for the daily production dump ([docs/backups.md](backups.md)) |
 | `S3_DEV_DATABASE_BACKUPS_BUCKET` | for backups | bucket for the scrubbed development dump |
