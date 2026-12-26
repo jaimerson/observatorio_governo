@@ -1,11 +1,18 @@
 name: Deploy
 
-# Runs only after CI succeeded on a push to main (i.e. a merged PR).
+# Runs after CI succeeded on a push to main (i.e. a merged PR), or by hand from the Actions tab on main, e.g. to
+# apply a changed secret or variable (docs/deploy.md).
 on:
   workflow_run:
     workflows: [ CI ]
     types: [ completed ]
     branches: [ main ]
+  workflow_dispatch:
+    inputs:
+      rebuild:
+        description: Build the image again (otherwise the one already built is redeployed)
+        type: boolean
+        default: false
 
 # One deploy at a time; a newer merge waits instead of cancelling a rollout midway.
 concurrency:
@@ -16,27 +23,54 @@ permissions:
   contents: read
 
 jobs:
-  # Documentation-only changes since the last deployed commit don't need a deploy (the reason is in this job's log).
+  # What to deploy, if anything. After a merge, documentation-only changes since the last deployed commit don't need a
+  # deploy; a manual run always deploys (script/manual_deploy.sh picks the image). The reason is in this job's log.
   check:
-    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
     permissions:
+      actions: read
       contents: read
       deployments: read
+      packages: read
     outputs:
       deploy: ${{ steps.decide.outputs.deploy }}
+      sha: ${{ steps.decide.outputs.sha }}
+      build: ${{ steps.decide.outputs.build }}
     steps:
+      - name: Refuse to deploy anything but main
+        if: github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Run this workflow from the main branch."
+          exit 1
+
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.workflow_run.head_sha }}
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
           fetch-depth: 0
 
-      - name: Decide whether to deploy
+      - uses: docker/login-action@v4
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Decide what to deploy
         id: decide
         env:
           GH_TOKEN: ${{ github.token }}
-          SHA: ${{ github.event.workflow_run.head_sha }}
-        run: script/deploy_needed.sh "$SHA" >> "$GITHUB_OUTPUT"
+          SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+          REBUILD: ${{ inputs.rebuild }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            script/manual_deploy.sh "$SHA" "$REBUILD" >> "$GITHUB_OUTPUT"
+          else
+            script/deploy_needed.sh "$SHA" >> "$GITHUB_OUTPUT"
+            printf 'sha=%s\nbuild=true\n' "$SHA" >> "$GITHUB_OUTPUT"
+          fi
 
   deploy:
     needs: check
@@ -45,12 +79,12 @@ jobs:
     environment:
       name: production
       # script/deploy_needed.sh reads the deployed commit back from this URL: keep its format.
-      url: ${{ github.server_url }}/${{ github.repository }}/commit/${{ github.event.workflow_run.head_sha }}
+      url: ${{ github.server_url }}/${{ github.repository }}/commit/${{ needs.check.outputs.sha }}
     permissions:
       contents: read
       packages: write
     env:
-      SHA: ${{ github.event.workflow_run.head_sha }}
+      SHA: ${{ needs.check.outputs.sha }}
     steps:
       # Fail before building anything: the app refuses to boot in production without these.
       - name: Check required settings
@@ -72,8 +106,10 @@ jobs:
           ref: ${{ env.SHA }}
 
       - uses: docker/setup-buildx-action@v4
+        if: needs.check.outputs.build == 'true'
 
       - uses: docker/login-action@v4
+        if: needs.check.outputs.build == 'true'
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -83,6 +119,7 @@ jobs:
         run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}:${SHA}" >> "$GITHUB_ENV"
 
       - uses: docker/build-push-action@v7
+        if: needs.check.outputs.build == 'true'
         with:
           context: .
           platforms: linux/amd64

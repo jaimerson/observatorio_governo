@@ -3,12 +3,19 @@
 # (comparing with the parent instead would hide code whose own deploy failed or never ran).
 # Usage: script/deploy_needed.sh <sha>, in a full clone, with GITHUB_REPOSITORY and GH_TOKEN set.
 #
-# Prints `deploy=true` or `deploy=false` (for GITHUB_OUTPUT) and explains itself on stderr. When in doubt, deploys.
+# Prints `deploy=true` or `deploy=false` (for GITHUB_OUTPUT), then `base=<last deployed sha>` when it is known, and
+# explains itself on stderr. When in doubt, deploys.
 set -euo pipefail
 
 HEAD_SHA="${1:?usage: deploy_needed.sh SHA}"
 
-decide() { echo "$2" >&2; echo "deploy=$1"; exit 0; }
+base=""
+decide() {
+  echo "$2" >&2
+  echo "deploy=$1"
+  if [ -n "$base" ]; then echo "base=$base"; fi
+  exit 0
+}
 
 # The commit of the newest successful production deployment. It is read from the environment URL that deploy.yml sets
 # and not from the deployment's own `sha`, which for a workflow_run is the tip of main at the time: possibly newer

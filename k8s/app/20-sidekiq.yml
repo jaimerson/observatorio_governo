@@ -15,6 +15,7 @@ spec:
   template:
     metadata:
       labels: { app: sidekiq, role: app }
+      annotations: { release: "${RELEASE}" }
     spec:
       imagePullSecrets:
         - name: ghcr

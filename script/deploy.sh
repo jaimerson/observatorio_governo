@@ -84,8 +84,10 @@ while :; do
 done
 
 echo "==> Rolling out $IMAGE"
+# RELEASE is in the pod templates so every deploy replaces the pods, even with the same image: they only read the
+# ConfigMaps and Secrets when they start.
 for f in k8s/app/*.yml; do
-  envsubst '${IMAGE}' < "$f" | k apply -f -
+  envsubst '${IMAGE} ${RELEASE}' < "$f" | k apply -f -
 done
 
 if ! { k rollout status deployment/web --timeout=300s && k rollout status deployment/sidekiq --timeout=300s; }; then
