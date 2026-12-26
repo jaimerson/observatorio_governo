@@ -66,6 +66,20 @@ RSpec.describe "Câmara fetch chain" do
     end
   end
 
+  describe FetchDeputiesJob, "when someone is gone from the list" do
+    it "marks who is listed as in office, and refetches who no longer is" do
+      gone = create(:deputy, listed_at: 1.day.ago, details_fetched_at: 1.hour.ago)
+      allow(client).to receive(:deputies).and_return(
+        "dados" => [ { "id" => 1, "nome" => "Ana", "uri" => "https://x/1" } ], "links" => no_more_pages
+      )
+
+      described_class.perform_now
+
+      expect(Deputy.find_by!(external_id: 1)).to be_in_office
+      expect(FetchDeputyDetailJob).to have_been_enqueued.with(gone.external_id)
+    end
+  end
+
   describe FetchPartyDetailJob do
     it "sets the party's leader" do
       party = create(:party, external_id: 5)
@@ -99,6 +113,25 @@ RSpec.describe "Câmara fetch chain" do
       described_class.perform_now(1)
 
       expect(Deputy.find_by!(external_id: 1)).to have_attributes(civil_name: "ANA", details_fetched_at: be_present)
+    end
+
+    def detail(situation)
+      { "dados" => { "id" => 1, "ultimoStatus" => { "nome" => "Ana", "situacao" => situation } } }
+    end
+
+    it "reads the history again when the deputy has just left office" do
+      create(:deputy, external_id: 1)
+      allow(client).to receive(:deputy).and_return(detail("Fim de Mandato"))
+
+      expect { described_class.perform_now(1) }.to have_enqueued_job(FetchDeputyHistoryJob).with(1)
+      expect { described_class.perform_now(1) }.not_to have_enqueued_job(FetchDeputyHistoryJob)
+    end
+
+    it "does not for a deputy who stays in office" do
+      create(:deputy, external_id: 1)
+      allow(client).to receive(:deputy).and_return(detail("Exercício"))
+
+      expect { described_class.perform_now(1) }.not_to have_enqueued_job(FetchDeputyHistoryJob)
     end
   end
 end
