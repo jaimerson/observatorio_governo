@@ -1,0 +1,6 @@
+<%= render "feed/who", entry: entry %>
+<p class="mt-2 text-sm text-slate-700">
+  <%= t("feed.presented") %>
+  <%= link_to [ record.type_code, [ record.number, record.year ].compact.join("/") ].compact_blank.join(" "), proposition_path(record), class: "font-medium text-emerald-700 hover:underline", data: { turbo_frame: "_top" } %>
+</p>
+<% if record.summary.present? %><p class="mt-1 line-clamp-3 text-sm text-slate-600"><%= record.summary %></p><% end %>

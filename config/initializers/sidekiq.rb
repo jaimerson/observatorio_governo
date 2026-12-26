@@ -41,6 +41,20 @@ Rails.application.config.x.sidekiq_schedule = {
     "queue" => "default",
     "active_job" => true
   },
+  # The home feed, from our own tables: what changed lately, and once a day the whole window.
+  "refresh_feed" => {
+    "cron" => "3-59/10 * * * *",
+    "class" => "RefreshFeedJob",
+    "queue" => "default",
+    "active_job" => true
+  },
+  "rebuild_feed" => {
+    "cron" => "40 4 * * * America/Sao_Paulo",
+    "class" => "RefreshFeedJob",
+    "args" => [ true ],
+    "queue" => "default",
+    "active_job" => true
+  },
   "schedule_stats_backfill" => {
     "cron" => "*/10 * * * *",
     "class" => "ScheduleStatsBackfillJob",

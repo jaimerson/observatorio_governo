@@ -1,0 +1,15 @@
+<%# Who the item is about. Locals: entry %>
+<% if (deputy = entry.deputies.first) %>
+  <div class="flex items-center gap-3">
+    <%= render "deputies/photo", deputy: deputy, size: "size-10" %>
+    <p class="min-w-0 text-sm">
+      <%= link_to deputy.name, deputy_path(deputy), class: "font-medium text-slate-900 hover:underline", data: { turbo_frame: "_top" } %>
+      <%= render "deputies/status_tag", deputy: deputy %>
+      <span class="text-slate-500"><%= [ entry.party&.identifier, deputy.state&.abbreviation ].compact.join(" · ") %></span>
+      <% if entry.deputies.size > 1 %><span class="text-slate-500"><%= t("feed.and_others", count: entry.deputies.size - 1) %></span><% end %>
+    </p>
+  </div>
+<% elsif entry.party %>
+  <p class="text-sm font-medium"><%= link_to entry.party.identifier, party_path(entry.party), class: "text-slate-900 hover:underline", data: { turbo_frame: "_top" } %></p>
+<% end %>
+<time class="mt-1 block text-xs text-slate-500" datetime="<%= entry.item.occurred_at.to_date.iso8601 %>"><%= l(entry.item.occurred_at.to_date, format: :long) %></time>

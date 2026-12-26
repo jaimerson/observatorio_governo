@@ -1,0 +1,10 @@
+<%# The supplier's name only: their CNPJ/CPF is never rendered. %>
+<%= render "feed/who", entry: entry %>
+<p class="mt-2 text-sm text-slate-700">
+  <%= t("feed.spent", value: number_to_currency(record.amount_cents / 100.0, unit: "R$")) %>
+  <% if record.kind.present? %>· <%= record.kind %><% end %>
+  <% if record.supplier_name.present? %>· <%= record.supplier_name %><% end %>
+</p>
+<% if entry.deputies.any? %>
+  <p class="mt-1 text-sm"><%= link_to t("feed.see_spending"), deputy_expenses_path(entry.deputies.first), class: "text-emerald-700 hover:underline", data: { turbo_frame: "_top" } %></p>
+<% end %>

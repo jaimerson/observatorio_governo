@@ -437,3 +437,25 @@ pt-BR:
       title: "Antes de seguir"
       why: "Para mostrar o que você segue, precisamos guardar essa lista. Ela pode revelar opiniões políticas, por isso só a guardamos com o seu consentimento, que você pode retirar na página da conta."
       agree: "Concordar e seguir"
+
+  feed:
+    title: "Novidades"
+    tabs_label: "Conteúdo do feed"
+    tabs:
+      todos: "Todos"
+      seguindo: "Seguindo"
+    older: "Ver itens mais antigos"
+    loaded: "Mais itens carregados."
+    follow_nothing: "Os itens aparecem aqui quando você seguir um deputado, um partido ou um estado:"
+    deputies: "deputados"
+    empty: "Ainda não há nada para mostrar."
+    voted: "Votou"
+    in_a_voting: "em uma votação"
+    spent: "Declarou gasto de %{value}"
+    see_spending: "Ver gastos"
+    presented: "Apresentou"
+    and_others:
+      one: "e mais 1"
+      other: "e mais %{count}"
+    show:
+      title: "Novidades"

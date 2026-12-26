@@ -1,32 +1,36 @@
-<section class="relative isolate flex flex-1 items-center bg-white">
-  <%# Decorative backdrop: a fresh random cloud of deputies' photos on every visit. %>
-  <div class="absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
-    <%# Only photo URLs come from the server; photo_cloud_controller.js lays them out, draws and animates them. %>
-    <svg class="size-full opacity-70" viewBox="0 0 1200 560"
-         preserveAspectRatio="xMidYMid slice" role="presentation" focusable="false"
-         data-controller="photo-cloud" data-photo-cloud-photos-value="<%= @photo_urls.to_json %>"></svg>
-    <%# Soft white glow in the middle keeps the title and search legible over the photos. %>
-    <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.96)_0%,rgba(255,255,255,0.8)_35%,rgba(255,255,255,0)_75%)]"></div>
-  </div>
+<% if @feed %>
+  <%= render "home/feed", vm: @feed %>
+<% else %>
+  <section class="relative isolate flex flex-1 items-center bg-white">
+    <%# Decorative backdrop: a fresh random cloud of deputies' photos on every visit. %>
+    <div class="absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
+      <%# Only photo URLs come from the server; photo_cloud_controller.js lays them out, draws and animates them. %>
+      <svg class="size-full opacity-70" viewBox="0 0 1200 560"
+           preserveAspectRatio="xMidYMid slice" role="presentation" focusable="false"
+           data-controller="photo-cloud" data-photo-cloud-photos-value="<%= @photo_urls.to_json %>"></svg>
+      <%# Soft white glow in the middle keeps the title and search legible over the photos. %>
+      <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.96)_0%,rgba(255,255,255,0.8)_35%,rgba(255,255,255,0)_75%)]"></div>
+    </div>
 
-  <div class="mx-auto w-full max-w-4xl px-4 py-20 text-center sm:py-28">
-    <h1 class="text-5xl font-extrabold tracking-tight text-slate-900 sm:text-7xl lg:text-8xl"><%= t(".title") %></h1>
-    <p class="mx-auto mt-5 max-w-2xl text-lg text-slate-700 sm:text-xl"><%= t(".tagline") %></p>
+    <div class="mx-auto w-full max-w-4xl px-4 py-20 text-center sm:py-28">
+      <h1 class="text-5xl font-extrabold tracking-tight text-slate-900 sm:text-7xl lg:text-8xl"><%= t(".title") %></h1>
+      <p class="mx-auto mt-5 max-w-2xl text-lg text-slate-700 sm:text-xl"><%= t(".tagline") %></p>
 
-    <%= form_with url: deputies_path, method: :get, id: "search-form", class: "mt-10 text-left",
-          data: { controller: "autocomplete",
-                  autocomplete_url_value: suggestions_deputies_path,
-                  autocomplete_min_length_value: 2 } do |f| %>
-      <%= render "deputies/search_box", f: f, query: nil, autofocus: true %>
-    <% end %>
+      <%= form_with url: deputies_path, method: :get, id: "search-form", class: "mt-10 text-left",
+            data: { controller: "autocomplete",
+                    autocomplete_url_value: suggestions_deputies_path,
+                    autocomplete_min_length_value: 2 } do |f| %>
+        <%= render "deputies/search_box", f: f, query: nil, autofocus: true %>
+      <% end %>
 
-    <p class="mt-6">
-      <% link_class = "text-sm font-medium text-emerald-700 hover:text-emerald-900 hover:underline" %>
-      <%= link_to t(".browse"), deputies_path, class: link_class %>
-      <span aria-hidden="true" class="mx-2 text-slate-400">·</span>
-      <%= link_to t("app.nav.parties"), parties_path, class: link_class %>
-      <span aria-hidden="true" class="mx-2 text-slate-400">·</span>
-      <%= link_to t("app.nav.states"), states_path, class: link_class %>
-    </p>
-  </div>
-</section>
+      <p class="mt-6">
+        <% link_class = "text-sm font-medium text-emerald-700 hover:text-emerald-900 hover:underline" %>
+        <%= link_to t(".browse"), deputies_path, class: link_class %>
+        <span aria-hidden="true" class="mx-2 text-slate-400">·</span>
+        <%= link_to t("app.nav.parties"), parties_path, class: link_class %>
+        <span aria-hidden="true" class="mx-2 text-slate-400">·</span>
+        <%= link_to t("app.nav.states"), states_path, class: link_class %>
+      </p>
+    </div>
+  </section>
+<% end %>

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_26_162838) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_163425) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -162,6 +162,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_162838) do
     t.string "supplier_tax_id"
     t.index ["expense_month_id", "page"], name: "index_expenses_on_expense_month_id_and_page"
     t.index ["expense_month_id"], name: "index_expenses_on_expense_month_id"
+  end
+
+  create_table "feed_items", force: :cascade do |t|
+    t.string "kind", null: false
+    t.bigint "subject_id", null: false
+    t.datetime "occurred_at", null: false
+    t.bigint "deputy_ids", default: [], null: false, array: true
+    t.bigint "party_ids", default: [], null: false, array: true
+    t.bigint "state_ids", default: [], null: false, array: true
+    t.index ["deputy_ids"], name: "index_feed_items_on_deputy_ids", using: :gin
+    t.index ["kind", "subject_id"], name: "index_feed_items_on_kind_and_subject_id", unique: true
+    t.index ["occurred_at", "id"], name: "index_feed_items_on_occurred_at_and_id"
+    t.index ["party_ids"], name: "index_feed_items_on_party_ids", using: :gin
+    t.index ["state_ids"], name: "index_feed_items_on_state_ids", using: :gin
   end
 
   create_table "follows", force: :cascade do |t|
