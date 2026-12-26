@@ -2,7 +2,7 @@
 # from LGPD_* settings (config/initializers/lgpd.rb).
 class LegalController < ApplicationController
   # Bump when a policy changes in substance.
-  UPDATED_ON = Date.new(2026, 12, 20)
+  UPDATED_ON = Date.new(2026, 12, 26)
 
   def privacy; end
 

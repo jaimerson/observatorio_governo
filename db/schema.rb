@@ -95,6 +95,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_154355) do
     t.datetime "propositions_fetched_at"
     t.datetime "backfill_requested_at"
     t.datetime "backfill_completed_at"
+    t.datetime "listed_at"
     t.index ["birth_state_id"], name: "index_deputies_on_birth_state_id"
     t.index ["cpf"], name: "index_deputies_on_cpf"
     t.index ["external_id"], name: "index_deputies_on_external_id", unique: true

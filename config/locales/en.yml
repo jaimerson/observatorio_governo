@@ -72,6 +72,14 @@ en:
         previous: Previous
         next: Next
         page_of: Page %{page} of %{total}
+    status:
+      on_leave: On leave
+      away: Away
+      suspended: Mandate suspended
+      substitute: Substitute, not sitting
+      called_up: Called up
+      term_ended: Term ended
+      vacated: Seat vacated
     suggestions:
       label: Deputy suggestions
       none: No suggestions
