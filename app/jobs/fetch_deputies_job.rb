@@ -26,6 +26,9 @@ class FetchDeputiesJob < ApplicationJob
     # New deputies arrive with their CPF, which ties them to their candidacies (assets declared to the TSE).
     LinkCandidaciesJob.set(wait: (ids.size * step + 60).seconds).perform_later
 
+    # Bills that moved since the last run get their status again, whoever wrote them.
+    FetchMovedPropositionsJob.set(wait: (ids.size * step).seconds).perform_later
+
     # Then the statistics of the current legislature, for everyone (a chain, see StatsChain).
     FetchCurrentStatsJob.set(wait: (ids.size * step).seconds).perform_later
   end

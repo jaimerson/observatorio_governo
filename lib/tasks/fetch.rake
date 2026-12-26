@@ -64,6 +64,11 @@ namespace :fetch do
     Camara::SyncFetch.new.fetch_unknown_deputies(limit: (ENV["LIMIT"] || 20).to_i)
   end
 
+  desc "Refresh the status of the bills we hold that moved since the last run"
+  task moved_propositions: :environment do
+    Camara::SyncFetch.new.fetch_moved_propositions
+  end
+
   desc "Import the TSE's candidates and declared assets, every election, one file at a time (FORCE=1: all again)"
   task elections: :environment do
     ElectionFilePlan.refresh(force: ENV["FORCE"].present?)

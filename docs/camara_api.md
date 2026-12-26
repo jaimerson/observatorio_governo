@@ -46,6 +46,8 @@ retried with backoff (6 attempts), then the job's `give_up` runs.
 - `/deputados` **without filters is who is in office at the time of the request**. Everyone else we come across
   (voters, authors, members of a legislature) is fetched one by one from `/deputados/{id}`, whose `ultimoStatus`
   has a null `uriPartido` (match `siglaPartido`). `unknown_deputies` remembers them until then.
+- `/proposicoes?dataInicio=&dataFim=` filters by period of **movement**, not of presentation; very long periods are
+  refused (HTTP 400), so `FetchMovedPropositionsJob` walks 30 days at most at a time.
 - `/proposicoes/{id}/autores`: not paginated; only authors with a `/deputados/N` URI are deputies.
 - `/deputados/{id}/despesas`: at most 100 per page. Older months come back **empty unless you pass
   `idLegislatura`**. Spending is `valorDocumento - valorGlosa`. Data starts in 2009.
