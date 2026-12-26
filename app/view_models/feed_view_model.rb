@@ -11,7 +11,8 @@ class FeedViewModel
   def initialize(user, params = {})
     @user = user
     @tab_param = params[:aba].to_s
-    @cursor = parse(params[:antes].to_s)
+    @raw_cursor = params[:antes].to_s
+    @cursor = parse(@raw_cursor)
   end
 
   def follows_anything? = @follows_anything ||= Follow.where(user_id: user.id).exists?
@@ -19,7 +20,10 @@ class FeedViewModel
   # Following is the default once something is followed.
   def tab = TABS.include?(@tab_param) ? @tab_param : (follows_anything? ? "seguindo" : "todos")
 
-  def first_page? = @cursor.nil?
+  # The Turbo frame a page sits in: the frame asking for a page and the page's answer must agree.
+  def frame_id(cursor = @raw_cursor)
+    cursor.present? ? "feed_#{Digest::SHA256.hexdigest(cursor)[0, 16]}" : "feed_first"
+  end
 
   def entries
     @entries ||= begin
@@ -38,9 +42,14 @@ class FeedViewModel
 
   private
 
+  # nil for anything that isn't a time and an id the database can compare with.
   def parse(value)
     time, id = value.split("_", 2)
-    [ Time.iso8601(time), Integer(id, 10) ] if time && id
+    return unless time && id
+
+    time = Time.iso8601(time)
+    id = Integer(id, 10)
+    [ time, id ] if time.year.between?(1900, 9999) && id.between?(0, 2**62)
   rescue ArgumentError
     nil
   end

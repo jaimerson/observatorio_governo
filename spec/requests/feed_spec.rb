@@ -100,8 +100,10 @@ RSpec.describe "The feed", type: :request do
   it "ignores a cursor that means nothing" do
     sign_in
 
-    get feed_path(antes: "';--_x")
+    [ "';--_x", "999999999-01-01T00:00:00Z_1", "2026-01-01T00:00:00Z_#{10**30}", [ "a" ] ].each do |cursor|
+      get feed_path(antes: cursor)
 
-    expect(response).to have_http_status(:ok)
+      expect(response).to have_http_status(:ok), cursor.to_s
+    end
   end
 end

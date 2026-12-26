@@ -65,6 +65,7 @@ RSpec.describe ErrorReporting, "and accounts" do
       Follow.where(user_id: user.id, **Follow.key(deputy)).exists?
       DeputyPageQuery.call(deputy.id, user_id: user.id)
       user.follows.to_a
+      FeedViewModel.new(user, aba: "seguindo").entries
       Follow.remove(user, deputy)
     end.map { |sql| { op: "db.sql.active_record", description: sql.dup } }
     expect(spans.map { |span| span[:description] }.join).to include("876543", "987654")
