@@ -46,3 +46,15 @@ RUN cd /tmp \
     >> /opt/elasticsearch/config/elasticsearch.yml \
  && printf '%s\n' '-Xms512m' '-Xmx512m' > /opt/elasticsearch/config/jvm.options.d/heap.options \
  && chown -R vscode:vscode /opt/elasticsearch
+
+# rtk (https://github.com/rtk-ai/rtk) shortens the output of shell commands before Claude Code reads it; setup.sh
+# installs its hook. This is its Apache-2.0 edition. To update, change the version and the checksum together
+# (checksums.txt in the release).
+ARG RTK_VERSION=1.4.0
+ARG RTK_SHA256=73a40ba6c7a1c4d2dc92f59976dfb043203e52d714d20efc906297a254a7a838
+RUN cd /tmp \
+ && curl -fsSLo rtk.tar.gz "https://github.com/rtk-ai/rtk/releases/download/v${RTK_VERSION}/rtk-oss-x86_64-unknown-linux-musl.tar.gz" \
+ && echo "${RTK_SHA256}  rtk.tar.gz" | sha256sum -c - \
+ && tar -xzf rtk.tar.gz --no-same-owner -C /usr/local/bin rtk \
+ && rm rtk.tar.gz \
+ && rtk --version
