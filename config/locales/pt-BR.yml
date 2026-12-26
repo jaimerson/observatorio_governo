@@ -79,6 +79,7 @@ pt-BR:
       back: Todos os deputados
       leader_of: Líder do %{party}
       legislature: "%{number}ª legislatura (%{starts} a %{ends})"
+      former: Não está em exercício
       details_pending: Os dados completos deste deputado ainda estão sendo carregados.
       updated_at: "Dados atualizados em %{date}"
       source: Fonte

@@ -82,7 +82,7 @@ class DeputySearch
   end
 
   def sql_scope
-    scope = Deputy.includes(:party, :state).left_joins(:party, :state).order(:name)
+    scope = Deputy.in_office.includes(:party, :state).left_joins(:party, :state).order(:name)
     scope = scope.where(states: { abbreviation: state }) if state
     scope = scope.where(parties: { identifier: party }) if party
     return scope if query.blank?

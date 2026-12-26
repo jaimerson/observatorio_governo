@@ -3,10 +3,9 @@
 # and resume anywhere and is cheap when little changed. A step that fails for good doesn't
 # stall it. There are two windows, split at the start of the current month:
 #
-#   :current  the shallow pass over EVERY deputy, deputy after deputy, one job in flight at a
-#             time (started by the daily chain, see FetchCurrentStatsJob): office periods, the
-#             list of authored bills, the status of the bills presented this month, this month's
-#             spending.
+#   :current  the shallow pass over every deputy in office (Deputy.in_stats_pass), one after the other, one job
+#             in flight at a time (started by the daily chain, see FetchCurrentStatsJob): office periods, the list
+#             of authored bills, the status of the bills presented this month, this month's spending.
 #   :history  everything older, a BATCH at a time per deputy (FetchDeputyBackfillJob, queued by
 #             ScheduleStatsBackfillJob): the newest BATCH_MONTHS months not fetched yet, and the
 #             status of the bills presented in them. When nothing older is left the deputy is
@@ -43,7 +42,9 @@ module StatsChain
   module_function
 
   # Begins the pass over everyone at the first deputy.
-  def start(today: Date.current) = run(Deputy.order(:id).first, scope: Scope.new(:current, nil), today: today)
+  def start(today: Date.current)
+    run(Deputy.in_stats_pass.order(:id).first, scope: Scope.new(:current, nil), today: today)
+  end
 
   # A job finished a step for this deputy: queue the next one. In the current window, moves on to
   # the next deputy when this one is done; in the history window, the chain ends with the batch.
@@ -120,7 +121,7 @@ module StatsChain
     nil
   end
 
-  def following(deputy) = Deputy.where("id > ?", deputy.id).order(:id).first
+  def following(deputy) = Deputy.in_stats_pass.where("id > ?", deputy.id).order(:id).first
 
   # The current window refreshes the office periods and bill list weekly; the history window
   # only needs them to exist (the current pass keeps them fresh).

@@ -79,6 +79,7 @@ en:
       back: All deputies
       leader_of: Leader of %{party}
       legislature: "Legislature %{number} (%{starts} to %{ends})"
+      former: Not currently in office
       details_pending: This deputy's full details are still being loaded.
       updated_at: "Data updated on %{date}"
       source: Source

@@ -28,16 +28,24 @@ class Deputy < ApplicationRecord
   has_many :proposition_authorships, dependent: :destroy
   has_many :propositions, through: :proposition_authorships
 
+  # The API's "situacao" of a deputy who holds a seat now. Anything else ("Licença", "Suplência", "Fim de
+  # Mandato"...) means they don't: every list of current deputies starts from `in_office`.
+  IN_OFFICE = "Exercício".freeze
+  # The list of deputies in office is read daily; one not seen on it for this long has left it.
+  LISTED_WITHIN = 12.hours
+
   validates :external_id, presence: true, uniqueness: true
   validates :name, presence: true
 
   scope :alphabetical, -> { order(:name) }
   scope :search_import, -> { includes(:party, :state) }
+  scope :in_office, -> { where(situation: IN_OFFICE) }
   scope :with_photo, -> { where.not(photo_url: [ nil, "" ]) }
 
   # Photo URLs of `count` random deputies that have one (the home page backdrop).
   def self.random_photo_urls(count)
-    with_photo.order(Arel.sql("RANDOM()")).limit(count).pluck(:photo_url).filter_map { |url| HttpUrl.sanitize(url) }
+    urls = in_office.with_photo.order(Arel.sql("RANDOM()")).limit(count).pluck(:photo_url)
+    urls.filter_map { |url| HttpUrl.sanitize(url) }
   end
 
   # Queues an index update for rows written with upsert_all. No-op when Searchkick
@@ -50,16 +58,32 @@ class Deputy < ApplicationRecord
 
   REFRESH_AFTER = 7.days
 
-  # Details are refreshed weekly; the list is refreshed daily.
+  # Details are refreshed weekly; the list is refreshed daily. Someone marked as in office who is no longer on
+  # the list is refreshed at once: their details say where they went.
   def self.needing_details(older_than: 7.days)
-    where(details_fetched_at: nil).or(where(details_fetched_at: ...older_than.ago))
+    where(details_fetched_at: nil)
+      .or(where(details_fetched_at: ...older_than.ago))
+      .or(in_office.where(listed_at: nil))
+      .or(in_office.where(listed_at: ...LISTED_WITHIN.ago))
   end
+
+  # Who the daily statistics pass covers: deputies in office, and anyone whose time in office is still open in
+  # our records (they just left, and their history must be read again to close it).
+  def self.in_stats_pass = in_office.or(where(id: OfficePeriod.where(ended_on: nil).select(:deputy_id)))
 
   # --- Presentation / search ------------------------------------------------
 
   def to_param = "#{id}-#{name.parameterize}"
 
   def leader? = led_party.present?
+
+  def in_office? = situation == IN_OFFICE
+
+  # Known to have left (a deputy whose details have not arrived yet is neither).
+  def former? = situation.present? && !in_office?
+
+  # Only deputies in office are searchable.
+  def should_index? = in_office?
 
   def search_data
     {

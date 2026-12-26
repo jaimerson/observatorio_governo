@@ -8,8 +8,10 @@ class DeputyImporter
     states = State.pluck(:abbreviation, :id).to_h
     legislatures = Legislature.pluck(:external_id, :id).to_h
 
+    # Without filters the list is exactly who is in office at the time of the request.
+    listed = { situation: Deputy::IN_OFFICE, listed_at: Time.current }
     rows = body.fetch("dados").map do |item|
-      attributes_from_api(item).merge(
+      attributes_from_api(item).merge(listed,
         party_id: parties[Camara::Client.id_from_uri(item["uriPartido"])],
         state_id: states[item["siglaUf"]],
         legislature_id: legislatures[item["idLegislatura"]]
