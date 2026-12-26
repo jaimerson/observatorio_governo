@@ -64,7 +64,7 @@ RSpec.describe "AI summary jobs" do
 
     GenerateAiSummaryJob.perform_now(deputy.id)
 
-    expect(GenerateAiSummaryJob).to have_been_enqueued.with(deputy.id, nil).once
+    expect(GenerateAiSummaryJob).to have_been_enqueued.with(deputy.id).once
   end
 
   it "moves on when the text is rejected" do
