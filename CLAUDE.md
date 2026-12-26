@@ -70,7 +70,8 @@ the purpose and the development environment.
    (the TSE candidates who are not deputies are deleted there).
 8. **Nothing is stored in the browser before the visitor consents**, except what is
    strictly necessary. Cookies and `localStorage` count alike: the only cookies are
-   `cookie_consent` and, after accepting, `locale` (see `CookieConsent`). Any new cookie or
+   `cookie_consent` and, after accepting, `locale` and Google Analytics' `_ga`/`_ga_<id>` (see `CookieConsent` and
+   `docs/analytics.md`). Any new cookie or
    browser storage must be listed on the cookie policy page (`legal.cookies.list`) and gated
    by consent unless strictly necessary. Don't use the session (it sets a cookie) or add
    `csrf_meta_tags` back without revisiting this. The Content-Security-Policy
