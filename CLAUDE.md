@@ -114,7 +114,8 @@ group messages that differ only in numbers or ids, and never put personal data i
   sleeps through throttling. Add recurring fetches to the cron list in
   `config/initializers/sidekiq.rb` (sidekiq-cron).
 - The `deputies` table also holds people who are not in office. Search, lists and the sitemap cover everyone, and
-  wherever a name is listed it carries `deputies/status_tag`; deputies in office rank first. What shows who holds
+  wherever a name is listed it carries `deputies/status_tag`. The list is alphabetical ignoring case and accents; a
+  search ranks by relevance, then in office, then name (`DeputySearch`). What shows who holds
   seats now (photo cloud, benches) starts from `Deputy.in_office`; recurring jobs cover `Deputy.active` (in office
   or on temporary leave). See `spec/requests/former_deputies_spec.rb`.
 - UI: server-rendered ERB with Tailwind CSS (utility classes in views, no custom CSS

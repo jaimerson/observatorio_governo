@@ -13,13 +13,18 @@ RSpec.describe "deputies who are not in office", type: :request do
   def path(deputy) = deputy_path(deputy)
   def tag(key) = I18n.t("deputies.status.#{key}")
 
-  it "lists and finds everyone, those in office first, the others tagged (database fallback)" do
+  it "lists and finds everyone, the others tagged (database fallback)" do
     [ {}, { q: "Ana" } ].each do |params|
       get "/deputados", params: params
 
-      expect(response.body).to include(path(former), path(on_leave), tag(:term_ended), tag(:on_leave))
-      expect(response.body.index(path(current))).to be < response.body.index(path(former))
+      expect(response.body).to include(path(current), path(former), path(on_leave), tag(:term_ended), tag(:on_leave))
     end
+  end
+
+  it "puts those in office first in a search" do
+    get "/deputados", params: { q: "Ana" }
+
+    expect(response.body.index(path(current))).to be < response.body.index(path(former))
   end
 
   it "suggests everyone, those in office first, the others tagged" do
@@ -32,7 +37,7 @@ RSpec.describe "deputies who are not in office", type: :request do
   it "does the same in the search index", :search do
     refresh_search_index
 
-    expect(DeputySearch.new.results.deputies.first).to eq(current)
+    expect(DeputySearch.new(query: "Ana").results.deputies.first).to eq(current)
     expect(DeputySearch.new.results.total).to eq(3)
     expect(DeputySearch.suggest("Ana").first).to eq(current)
     expect(DeputySearch.suggest("Ana")).to include(former, on_leave)

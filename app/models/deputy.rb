@@ -80,6 +80,13 @@ class Deputy < ApplicationRecord
       .or(in_office.where(listed_at: ...LISTED_WITHIN.ago))
   end
 
+  # Alphabetical order as people read it, ignoring case and accents (many older names come in capitals). The
+  # database's collation and the index's keywords compare bytes, so both sort on a folded copy of the name;
+  # ACCENTED maps to PLAIN one character for one.
+  ACCENTED = "áàâãäåçéèêëíìîïñóòôõöúùûüýÿ".freeze
+  PLAIN = "aaaaaaceeeeiiiinooooouuuuyy".freeze
+  NAME_ORDER = Arel.sql("translate(lower(deputies.name), '#{ACCENTED}', '#{PLAIN}') COLLATE \"C\"")
+
   # An ORDER BY term: deputies in office before everyone else.
   def self.in_office_first
     Arel.sql(sanitize_sql_array([ "(deputies.situation IS NOT DISTINCT FROM ?) DESC", IN_OFFICE ]))
@@ -108,7 +115,9 @@ class Deputy < ApplicationRecord
       state_abbreviation: state&.abbreviation,
       state_name: state&.name,
       kind: kind,
-      in_office: in_office?, # ranks first
+      in_office: in_office?, # ranks first among equally relevant results
+      sort_name: I18n.transliterate(name.to_s).downcase,
+      sort_id: id, # the last tie-break, so that pages neither repeat nor skip anyone
       party_id: party_id,
       state_id: state_id,
       search_text: [ name, electoral_name, party&.identifier, state&.abbreviation, state&.name ].compact.uniq.join(" ")
