@@ -202,7 +202,7 @@ en:
       bar: "Yes: %{yes}, no: %{no}, others: %{other}, absent: %{absent}"
       by_party: Votes by party
       party: Party
-      no_party: No party
+      no_party: Party not identified
       ratio: Share of votes
       partial: "Showing %{shown} of %{of} votes: only the deputies we have on this site."
       partial_unknown: "Showing %{shown} votes: only the deputies we have on this site."
