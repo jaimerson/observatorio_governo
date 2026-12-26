@@ -4,8 +4,8 @@
 namespace :fetch do
   desc "Fetch every enabled news feed (config/news_sources.yml); SOURCE=key for one"
   task news: :environment do
-    sources = ENV["SOURCE"].present? ? [ NewsSource.find(ENV["SOURCE"]) ].compact : NewsSource.enabled
-    abort "unknown news source #{ENV['SOURCE']}" if sources.empty?
+    sources = NewsSource.enabled.select { |source| ENV["SOURCE"].blank? || source.key == ENV["SOURCE"] }
+    abort "unknown or disabled news source #{ENV['SOURCE']}" if sources.empty?
 
     sources.each do |source|
       puts "#{source.key}: #{NewsFeedFetch.call(source)} articles"
