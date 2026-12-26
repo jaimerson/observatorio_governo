@@ -21,6 +21,17 @@ RSpec.describe DeputyImporter do
       expect([ deputy.party, deputy.state, deputy.legislature ]).to eq([ party, state, legislature ])
     end
 
+    it "stamps listed_at on every run without moving updated_at when nothing else changed" do
+      described_class.page("dados" => [ list_item ])
+      Deputy.update_all(updated_at: 2.days.ago, listed_at: 2.days.ago)
+      before = Deputy.last
+
+      described_class.page("dados" => [ list_item ])
+
+      expect(Deputy.last.updated_at).to eq(before.updated_at)
+      expect(Deputy.last.listed_at).to be > before.listed_at
+    end
+
     it "is idempotent and keeps already-fetched details" do
       described_class.page("dados" => [ list_item ])
       Deputy.find_by!(external_id: 1).update!(civil_name: "JOAO LEAO", details_fetched_at: Time.current)
