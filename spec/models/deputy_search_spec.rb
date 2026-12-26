@@ -68,9 +68,9 @@ RSpec.describe DeputySearch, :search do
   end
 
   describe ".suggest" do
-    it "returns prefix matches without typo tolerance, capped" do
+    it "returns prefix matches, capped, tolerating a typo only when there are none" do
       expect(described_class.suggest("mari").map(&:name)).to contain_exactly("Maria Silva", "Marina Souza", "Silvana Maria")
-      expect(described_class.suggest("Marja")).to be_empty
+      expect(described_class.suggest("Marja").map(&:name)).to contain_exactly("Maria Silva", "Silvana Maria")
       expect(described_class.suggest("mari", limit: 1).size).to eq(1)
       expect(described_class.suggest("  ")).to eq([])
     end
@@ -82,5 +82,34 @@ RSpec.describe DeputySearch, :search do
     refresh_search_index
 
     expect(names(described_class.new(query: "PTX"))).to contain_exactly("Maria Silva", "José Pereira")
+  end
+end
+
+RSpec.describe DeputySearch, "spelling tolerance with Elasticsearch", :search do
+  def make_searchable = refresh_search_index
+  def results_for(query, **filters) = described_class.new(query: query, **filters).results.deputies.map(&:name)
+  def suggestions_for(query) = described_class.suggest(query).map(&:name)
+
+  it_behaves_like "tolerant deputy search"
+end
+
+RSpec.describe DeputySearch, "spelling tolerance with the Postgres fallback" do
+  before do
+    allow(Deputy).to receive(:search).and_raise(Faraday::ConnectionFailed.new("down"))
+    allow(IssueReporter).to receive(:warn)
+  end
+
+  def make_searchable = nil
+  def results_for(query, **filters) = described_class.new(query: query, **filters).results.deputies.map(&:name)
+  def suggestions_for(query) = described_class.suggest(query).map(&:name)
+
+  it_behaves_like "tolerant deputy search"
+
+  # pg_trgm compares trigrams rather than edit distance: two swapped letters break more of them, so where
+  # Elasticsearch counts a swap as one edit, the fallback does not find the name.
+  it "does not forgive swapped letters, unlike Elasticsearch" do
+    create(:deputy, name: "Natália Bonavides")
+
+    expect(results_for("Bonaivdes")).to be_empty
   end
 end

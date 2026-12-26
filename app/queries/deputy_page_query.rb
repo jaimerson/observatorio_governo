@@ -37,7 +37,7 @@ class DeputyPageQuery
   end
 
   # Columns of the deputy that stay out: the CPF is never needed by a page (rule 7 of CLAUDE.md).
-  LEFT_OUT = %w[cpf].freeze
+  LEFT_OUT = %w[cpf search_folded search_normalized].freeze
   # The cota parlamentar data starts in 2009 (ExpensePlan::EARLIEST_YEAR).
   EARLIEST_DATE = Date.new(ExpensePlan::EARLIEST_YEAR, 1, 1)
 

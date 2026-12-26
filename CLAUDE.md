@@ -81,6 +81,8 @@ the purpose and the development environment.
    Public search/suggestion endpoints are rate limited (`rate_limit` in `DeputiesController`).
 9. **Search runs on Elasticsearch (Searchkick), queried only through
    `DeputySearch`**, which falls back to Postgres if Elasticsearch is unreachable.
+   Both paths rank the same way and share their specs (`spec/support/search_spelling_examples.rb`). How names are
+   compared is `SearchNormalizer`'s; changing its rules needs a migration redefining `deputies.search_*`.
    `upsert_all` skips callbacks, so imports must call the model's `reindex_records`
    (see `DeputyImporter.page`). Indexing is async (`callbacks: :async`).
 
