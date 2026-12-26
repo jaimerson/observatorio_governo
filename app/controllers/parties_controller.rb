@@ -8,6 +8,8 @@ class PartiesController < ApplicationController
   end
 
   def show
-    @view_model = PartyViewModel.new(Party.find(params[:id]), params.slice(:uf, :ano, :tipo, :pagina))
+    party = Party.find(params[:id])
+    @view_model = PartyViewModel.new(party, params.slice(:uf, :ano, :tipo, :pagina))
+    @followed = followed?(party)
   end
 end

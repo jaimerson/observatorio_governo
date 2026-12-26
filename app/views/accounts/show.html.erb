@@ -17,6 +17,21 @@
     <h2 id="follows-heading" class="font-semibold text-slate-900"><%= t(".follows") %></h2>
     <p class="text-sm text-slate-700"><%= current_user.follows_consent? ? t(".consented", date: l(current_user.follows_consented_at.to_date, format: :long)) : t(".not_consented") %></p>
     <p class="text-sm text-slate-600"><%= t("accounts.follows_consent") %></p>
+    <% if @follows.any? %>
+      <ul class="divide-y divide-slate-100">
+        <% @follows.each do |follow| %>
+          <li class="flex items-center justify-between gap-3 py-2">
+            <% target = follow.target %>
+            <% label = follow.party ? target.identifier : target.name %>
+            <span>
+              <%= link_to label, polymorphic_path(target), class: "text-sm text-slate-900 hover:underline" %>
+              <%= render "deputies/status_tag", deputy: target if follow.deputy %>
+            </span>
+            <%= render "follows/button", kind: Follow::TARGETS.key(target.class), target: target, followed: true %>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
     <% if current_user.follows_consent? %>
       <%= button_to t(".withdraw"), account_consent_path, params: { follows_consent: "0" }, class: button %>
     <% else %>

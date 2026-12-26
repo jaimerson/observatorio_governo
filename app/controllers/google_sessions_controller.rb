@@ -8,8 +8,7 @@ class GoogleSessionsController < ApplicationController
     user = auth && AccountSignIn.from_google(auth, follows_consent: consent)
     return failure unless user
 
-    sign_in(user)
-    redirect_to account_path, status: :see_other
+    redirect_to sign_in(user), status: :see_other
   end
 
   def failure

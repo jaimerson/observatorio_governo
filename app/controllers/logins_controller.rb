@@ -3,7 +3,10 @@ class LoginsController < ApplicationController
   before_action :private_page
 
   def new
-    return redirect_to account_path if current_user
+    back = url_from(params[:volta]) # only our own pages: nil for anything pointing elsewhere
+    return redirect_to back || account_path if current_user
+
+    session[:return_to] = back if back
 
     @sample_users = User.samples if AuthSettings.dev_selector?
   end

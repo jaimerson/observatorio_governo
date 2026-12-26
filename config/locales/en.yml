@@ -429,3 +429,11 @@ en:
         party: "Party"
         all_parties: "All parties"
         none: "No sitting deputy."
+
+  follows:
+    follow: "Follow"
+    unfollow: "Unfollow"
+    consent:
+      title: "Before you follow"
+      why: "To show what you follow, we need to store that list. It can reveal political opinions, so we only keep it with your consent, which you can withdraw on the account page."
+      agree: "Agree and follow"

@@ -65,6 +65,7 @@ en:
         why: "We use these to recognise you and, with your consent, to keep who you follow, which is never shown to other people. The legal basis is providing the service you asked for (LGPD art. 7, V) and, for the list of who you follow, your consent (art. 7, I and art. 11, I), which you can withdraw on the account page."
         how: "You sign in with your Google account. Google (Google LLC, United States) learns that you signed in to this site and tells us your name, e-mail and identifier, which may involve transferring data abroad (LGPD art. 33)."
         keep: "We keep the account until you delete it, on the account page; deleting erases the record at once. Database backups may still hold it until they are discarded."
+        follows: "If you follow a deputy, a party or a state, we store that choice. As it can reveal political opinions it is sensitive data: we process it only with your specific consent (art. 11, I), never show it to other people, and erase it when you unfollow, withdraw consent or delete the account."
       third_parties:
         title: Third parties
         photos: "Deputies' photos are loaded directly from the Chamber of Deputies' servers (camara.leg.br). When a photo is shown, your browser connects to those servers, which see your IP address, under their own policies."
