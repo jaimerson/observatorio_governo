@@ -1,8 +1,10 @@
 <%# Accept / decline buttons, posted to ConsentsController (works without JavaScript). Local: layout (:banner or :page) %>
 <% banner = local_assigns[:layout] == :banner %>
-<%= form_with url: consent_path, method: :post, authenticity_token: false, class: "flex flex-wrap items-center gap-3" do %>
-  <%= button_tag (banner ? t("cookie_banner.accept") : t("legal.cookies.choice.accept")), name: "choice", value: "accepted", type: "submit",
+<%# No Turbo: a full page load starts with a clean slate, without scripts loaded under the previous choice. %>
+<%= form_with url: consent_path, method: :post, authenticity_token: false, class: "flex flex-wrap items-center gap-3",
+      data: { turbo: false } do %>
+  <%= button_tag (banner ? t("cookie_banner.accept") : t("legal.cookies.choice.#{cookie_consent.analytics_available? ? "accept_all" : "accept"}")), name: "choice", value: cookie_consent.acceptance, type: "submit",
         class: "cursor-pointer rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800 focus:outline-none focus:ring-4 focus:ring-emerald-200" %>
-  <%= button_tag (banner ? t("cookie_banner.decline") : t("legal.cookies.choice.decline")), name: "choice", value: "declined", type: "submit",
+  <%= button_tag (banner ? t("cookie_banner.decline") : t("legal.cookies.choice.#{cookie_consent.analytics_available? ? "decline_all" : "decline"}")), name: "choice", value: "declined", type: "submit",
         class: "cursor-pointer rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 focus:outline-none focus:ring-4 focus:ring-slate-200" %>
 <% end %>

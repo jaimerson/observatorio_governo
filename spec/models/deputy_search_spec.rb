@@ -104,12 +104,4 @@ RSpec.describe DeputySearch, "spelling tolerance with the Postgres fallback" do
   def suggestions_for(query) = described_class.suggest(query).map(&:name)
 
   it_behaves_like "tolerant deputy search"
-
-  # pg_trgm compares trigrams rather than edit distance: two swapped letters break more of them, so where
-  # Elasticsearch counts a swap as one edit, the fallback does not find the name.
-  it "does not forgive swapped letters, unlike Elasticsearch" do
-    create(:deputy, name: "Natália Bonavides")
-
-    expect(results_for("Bonaivdes")).to be_empty
-  end
 end

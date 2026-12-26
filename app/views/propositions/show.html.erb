@@ -45,6 +45,7 @@
           <li>
             <%= link_to deputy_path(deputy), class: "inline-flex rounded-full bg-white px-3 py-1 text-sm text-slate-700 ring-1 ring-inset ring-slate-300 hover:bg-slate-50" do %>
               <%= deputy.name %><% if deputy.party %> <span class="ml-1 text-slate-500">(<%= deputy.party.identifier %>)</span><% end %>
+              <span class="ml-1"><%= render "deputies/status_tag", deputy: deputy %></span>
             <% end %>
           </li>
         <% end %>

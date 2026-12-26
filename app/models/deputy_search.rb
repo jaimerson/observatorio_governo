@@ -13,8 +13,13 @@ class DeputySearch
   MIN_VARIANT_QUERY_LENGTH = 3
   # More than every deputy there will ever be in the table, within Elasticsearch's result window.
   MAX_MATCHES = 10_000
-  # name/electoral_name matter most, then party, then state; search_text lets a
-  # query mix attributes ("maria PT").
+  # The list is alphabetical. A search ranks by relevance, then those in office, then by name.
+  # unmapped_type: an index built before the fields existed (it is rebuilt at the end of the deploy), which `name`
+  # still orders.
+  ALPHABETICAL = { sort_name: { order: :asc, unmapped_type: "keyword" },
+                   sort_id: { order: :asc, unmapped_type: "long" }, name: :asc }.freeze
+  RELEVANCE = { _score: :desc, in_office: { order: :desc, unmapped_type: "boolean" } }.merge(ALPHABETICAL).freeze
+  # name/electoral_name matter most, then party, then state; search_text lets a query mix attributes ("maria PT").
   FIELDS = %w[name^10 electoral_name^10 party_identifier^6 state_abbreviation^3 search_text].freeze
   VARIANT_FIELDS = %w[search_variants].freeze
   # One edit in words of four letters or more, none in shorter ones.
@@ -75,7 +80,7 @@ class DeputySearch
   end
 
   def everyone
-    hits = Deputy.search("*", where: filters, order: { name: :asc }, page: @page, per_page: PER_PAGE,
+    hits = Deputy.search("*", where: filters, order: ALPHABETICAL, page: @page, per_page: PER_PAGE,
                               includes: %i[party state])
     page_of(hits.to_a, hits.total_count)
   end
@@ -95,7 +100,7 @@ class DeputySearch
 
   def search_ids(term, fields, limit, misspellings: false)
     Deputy.search(term, fields: fields, match: :word_start, where: filters, misspellings: misspellings,
-                        order: { _score: :desc, name: :asc }, limit: limit, load: false)
+                        order: RELEVANCE, limit: limit, load: false, select: false)
           .hits.map { |hit| hit["_id"].to_i }
   end
 

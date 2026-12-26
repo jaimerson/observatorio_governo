@@ -31,6 +31,29 @@ RSpec.shared_examples "tolerant deputy search" do
     expect(suggestions_for("Marja Silva")).to eq([ "Maria Silva" ])
   end
 
+  it "forgives a letter missing, extra or swapped with the next" do
+    [ "Bonavdes", "Bonavviides", "Bonaivdes" ].each do |typo|
+      expect(results_for(typo)).to eq([ "Natália Bonavides" ]), typo
+    end
+  end
+
+  it "does not take a name that only shares its first letters for a typo" do
+    create(:deputy, name: "Ana Martins", state: sp)
+    make_searchable
+
+    expect(results_for("Marja")).to eq([ "Maria Silva" ])
+  end
+
+  it "ranks those in office first among equally good matches" do
+    create(:deputy, :former, name: "Ana Zeta Antiga", state: sp)
+    create(:deputy, name: "Ana Zeta Atual", state: sp)
+    make_searchable
+
+    [ results_for("Ana Zeta"), suggestions_for("Ana Zeta") ].each do |names|
+      expect(names).to eq([ "Ana Zeta Atual", "Ana Zeta Antiga" ])
+    end
+  end
+
   it "does not add typo matches to a query that already matches" do
     expect(results_for("Natalia")).to eq([ "Natália Bonavides" ])
   end

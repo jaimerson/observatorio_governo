@@ -6,7 +6,7 @@ class ConsentsController < ApplicationController
 
   def create
     case params[:choice]
-    when "accepted" then cookie_consent.accept!
+    when "accepted", "all" then cookie_consent.accept!(params[:choice])
     when "declined" then cookie_consent.decline!
     else return head :unprocessable_content
     end

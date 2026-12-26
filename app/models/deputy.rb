@@ -28,16 +28,37 @@ class Deputy < ApplicationRecord
   has_many :proposition_authorships, dependent: :destroy
   has_many :propositions, through: :proposition_authorships
 
+  # The API's "situacao" of a deputy who holds a seat now.
+  IN_OFFICE = "Exercício".freeze
+  # Away for a while, keeping the mandate.
+  TEMPORARY_LEAVE = [ "Licença", "Afastado", "Suspenso" ].freeze
+  # The API's other values (GET /referencias/deputados/codSituacao), as keys of the tag shown next to a name.
+  # A value we don't know gets no tag.
+  STATUS_TAGS = {
+    "Licença" => :on_leave, "Afastado" => :away, "Suspenso" => :suspended, "Suplência" => :substitute,
+    "Convocado" => :called_up, "Fim de Mandato" => :term_ended, "Vacância" => :vacated
+  }.freeze
+  # The list of deputies in office is read daily; one not seen on it for this long has left it.
+  LISTED_WITHIN = 12.hours
+
   validates :external_id, presence: true, uniqueness: true
   validates :name, presence: true
 
   scope :alphabetical, -> { order(:name) }
   scope :search_import, -> { includes(:party, :state) }
+  scope :in_office, -> { where(situation: IN_OFFICE) }
+  # In office, or on temporary leave from the current legislature (the API keeps some who left long ago as on
+  # leave): the deputies whose figures can still change, so who recurring jobs cover.
+  scope :active, lambda {
+    in_office.or(where(situation: TEMPORARY_LEAVE, legislature_id: Legislature.current&.id || -1))
+  }
+  scope :with_open_office_period, -> { where(id: OfficePeriod.where(ended_on: nil).select(:deputy_id)) }
   scope :with_photo, -> { where.not(photo_url: [ nil, "" ]) }
 
   # Photo URLs of `count` random deputies that have one (the home page backdrop).
   def self.random_photo_urls(count)
-    with_photo.order(Arel.sql("RANDOM()")).limit(count).pluck(:photo_url).filter_map { |url| HttpUrl.sanitize(url) }
+    urls = in_office.with_photo.order(Arel.sql("RANDOM()")).limit(count).pluck(:photo_url)
+    urls.filter_map { |url| HttpUrl.sanitize(url) }
   end
 
   # Queues an index update for rows written with upsert_all. No-op when Searchkick
@@ -50,9 +71,25 @@ class Deputy < ApplicationRecord
 
   REFRESH_AFTER = 7.days
 
-  # Details are refreshed weekly; the list is refreshed daily.
+  # Details are refreshed weekly; the list is refreshed daily. Someone marked as in office who is no longer on
+  # the list is refreshed at once: their details say where they went.
   def self.needing_details(older_than: 7.days)
-    where(details_fetched_at: nil).or(where(details_fetched_at: ...older_than.ago))
+    where(details_fetched_at: nil)
+      .or(where(details_fetched_at: ...older_than.ago))
+      .or(in_office.where(listed_at: nil))
+      .or(in_office.where(listed_at: ...LISTED_WITHIN.ago))
+  end
+
+  # Alphabetical order as people read it, ignoring case and accents (many older names come in capitals). The
+  # database's collation and the index's keywords compare bytes, so both sort on a folded copy of the name;
+  # ACCENTED maps to PLAIN one character for one.
+  ACCENTED = "áàâãäåçéèêëíìîïñóòôõöúùûüýÿ".freeze
+  PLAIN = "aaaaaaceeeeiiiinooooouuuuyy".freeze
+  NAME_ORDER = Arel.sql("translate(lower(deputies.name), '#{ACCENTED}', '#{PLAIN}') COLLATE \"C\"")
+
+  # An ORDER BY term: deputies in office before everyone else.
+  def self.in_office_first
+    Arel.sql(sanitize_sql_array([ "(deputies.situation IS NOT DISTINCT FROM ?) DESC", IN_OFFICE ]))
   end
 
   # --- Presentation / search ------------------------------------------------
@@ -60,6 +97,13 @@ class Deputy < ApplicationRecord
   def to_param = "#{id}-#{name.parameterize}"
 
   def leader? = led_party.present?
+
+  def in_office? = situation == IN_OFFICE
+
+  # Known to have left (a deputy whose details have not arrived yet is neither).
+  def former? = situation.present? && !in_office?
+
+  def status_tag = STATUS_TAGS[situation]
 
   def search_data
     {
@@ -71,6 +115,9 @@ class Deputy < ApplicationRecord
       state_abbreviation: state&.abbreviation,
       state_name: state&.name,
       kind: kind,
+      in_office: in_office?, # ranks first among equally relevant results
+      sort_name: I18n.transliterate(name.to_s).downcase,
+      sort_id: id, # the last tie-break, so that pages neither repeat nor skip anyone
       party_id: party_id,
       state_id: state_id,
       search_text: [ name, electoral_name, party&.identifier, state&.abbreviation, state&.name ].compact.uniq.join(" "),

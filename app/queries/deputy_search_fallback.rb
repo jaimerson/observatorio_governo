@@ -1,10 +1,8 @@
 # DeputySearch without Elasticsearch: the same tiers over the generated columns `deputies.search_folded` and
-# `search_normalized` (trigram indexed), with pg_trgm similarity standing in for the typo tolerance.
+# `search_normalized` (trigram indexed). Typos follow Elasticsearch's rule, one edit after the first letter, and
+# pg_trgm similarity ranks what matches.
 # Queries are reduced to words of [a-z0-9] before they are used in patterns, and are always bound.
 class DeputySearchFallback
-  # word_similarity of a mistyped word against the name; lower lets unrelated names in.
-  TYPO_SIMILARITY = 0.5
-
   def initialize(query:, state: nil, party: nil)
     @query = query
     @state = state
@@ -13,7 +11,7 @@ class DeputySearchFallback
 
   # Matching deputies, best first.
   def relation
-    return filtered.order(:name) if @query.blank?
+    return filtered.order(Deputy::NAME_ORDER, :id) if @query.blank?
     return filtered.none if words.empty?
 
     exact = all_of(words.map { |word| word_matches("deputies.search_folded", word) })
@@ -52,14 +50,14 @@ class DeputySearchFallback
 
   def all_of(conditions) = conditions.map { |condition| "COALESCE((#{condition}), FALSE)" }.join(" AND ")
 
-  # Exact matches first; within a tier, names that start with the query, then the most similar.
+  # Exact matches first; within a tier, names that start with the query, then the most similar, then those in office.
   def ranked(scope, exact)
     folded = words.join(" ")
     scope.order(
       Arel::Nodes::Case.new.when(Arel.sql(exact)).then(0).else(1),
       Deputy.arel_table[:search_folded].matches("#{folded}%", nil, true).desc,
       similarity(folded, :search_folded).desc,
-      :name
+      *tie_breaks
     )
   end
 
@@ -68,12 +66,29 @@ class DeputySearchFallback
     long, short = variant_words.partition { |word| word.length >= DeputySearch::MIN_TYPO_QUERY_LENGTH }
     return filtered.none if long.empty?
 
-    scores = long.map { |word| similarity(word, :search_normalized) }
-    scope = scores.reduce(filtered) { |matching, score| matching.where(score.gteq(TYPO_SIMILARITY)) }
+    scope = long.reduce(filtered) do |matching, word|
+      matching.where(sql([ "deputies.search_normalized ~ ?", one_edit_pattern(word) ]))
+    end
     scope = short.reduce(scope) { |matching, word| matching.where(word_matches("deputies.search_normalized", word)) }
+    scores = long.map { |word| similarity(word, :search_normalized) }
     total = scores.reduce { |sum, score| Arel::Nodes::Addition.new(sum, score) }
-    scope.order(total.desc, :name)
+    scope.order(total.desc, *tie_breaks)
   end
+
+  # A regular expression for the start of a word that is one edit away from `word` (of [a-z0-9] only): a letter
+  # changed, extra, missing or swapped with the next. The first letter is taken to be right.
+  def one_edit_pattern(word)
+    letter = "[a-z0-9]"
+    edits = (1...word.length).flat_map do |i|
+      head, tail = word[0...i], word[i..]
+      [ "#{head}#{letter}#{tail[1..]}", "#{head}#{tail[1..]}", "#{head}#{letter}#{tail}",
+        ("#{head}#{tail[1]}#{tail[0]}#{tail[2..]}" if tail.length > 1) ]
+    end
+    "\\m(#{edits.compact.uniq.join('|')})"
+  end
+
+  # Among equally relevant matches, as in the search index: in office, then by name (and id, so pages are stable).
+  def tie_breaks = [ Deputy.in_office_first, Deputy::NAME_ORDER, :id ]
 
   def similarity(word, column)
     Arel::Nodes::NamedFunction.new("word_similarity", [ Arel::Nodes.build_quoted(word), Deputy.arel_table[column] ])

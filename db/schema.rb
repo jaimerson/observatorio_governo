@@ -96,6 +96,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_150310) do
     t.datetime "propositions_fetched_at"
     t.datetime "backfill_requested_at"
     t.datetime "backfill_completed_at"
+    t.datetime "listed_at"
     t.virtual "search_folded", type: :text, as: "btrim(regexp_replace(translate(lower((((COALESCE(name, ''::character varying))::text || ' '::text) || (COALESCE(electoral_name, ''::character varying))::text)), 'áàâãäéèêëíìîïóòôõöúùûüçñýÿ'::text, 'aaaaaeeeeiiiiooooouuuucnyy'::text), '[^a-z0-9]+'::text, ' '::text, 'g'::text))", stored: true
     t.virtual "search_normalized", type: :text, as: "regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(btrim(regexp_replace(translate(lower((((COALESCE(name, ''::character varying))::text || ' '::text) || (COALESCE(electoral_name, ''::character varying))::text)), 'áàâãäéèêëíìîïóòôõöúùûüçñýÿ'::text, 'aaaaaeeeeiiiiooooouuuucnyy'::text), '[^a-z0-9]+'::text, ' '::text, 'g'::text)), 'ph'::text, 'f'::text, 'g'::text), 'th'::text, 't'::text, 'g'::text), 'chr'::text, 'cr'::text, 'g'::text), '(^|[^clns])h'::text, '\\1'::text, 'g'::text), 'y'::text, 'i'::text, 'g'::text), 'w'::text, 'v'::text, 'g'::text), 'k'::text, 'c'::text, 'g'::text), 'qu(?=[ei])'::text, 'c'::text, 'g'::text), 'z'::text, 's'::text, 'g'::text), '([a-z])\\1+'::text, '\\1'::text, 'g'::text)", stored: true
     t.index ["birth_state_id"], name: "index_deputies_on_birth_state_id"

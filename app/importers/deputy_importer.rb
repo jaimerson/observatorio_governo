@@ -8,8 +8,10 @@ class DeputyImporter
     states = State.pluck(:abbreviation, :id).to_h
     legislatures = Legislature.pluck(:external_id, :id).to_h
 
+    # Without filters the list is exactly who is in office at the time of the request.
+    listed = { situation: Deputy::IN_OFFICE }
     rows = body.fetch("dados").map do |item|
-      attributes_from_api(item).merge(
+      attributes_from_api(item).merge(listed,
         party_id: parties[Camara::Client.id_from_uri(item["uriPartido"])],
         state_id: states[item["siglaUf"]],
         legislature_id: legislatures[item["idLegislatura"]]
@@ -18,6 +20,8 @@ class DeputyImporter
     return 0 if rows.empty?
 
     Deputy.upsert_all(rows, unique_by: :external_id)
+    # On its own: in the upsert it would move updated_at (the sitemap's lastmod) every day.
+    Deputy.where(external_id: rows.pluck(:external_id)).update_all(listed_at: Time.current)
     Deputy.reindex_records(rows.pluck(:external_id)) # upsert_all skips callbacks
     rows.size
   end

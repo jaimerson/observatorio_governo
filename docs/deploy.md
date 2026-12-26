@@ -2,6 +2,7 @@
 
 Merging to `main` runs CI, then `.github/workflows/deploy.yml`: build the image, push it
 to GHCR, copy `k8s/` + `script/deploy.sh` to the server over SSH and run the script.
+It can also be [run by hand](#changed-a-secret-or-a-variable-run-the-workflow).
 
 ```
 k8s/platform/       applied BY HAND, once: namespace, RBAC, Postgres, Redis, network policy, ingress/TLS
@@ -18,6 +19,23 @@ deploy: the workflow's `check` job (`script/deploy_needed.sh`) logs the reason a
 It compares with the last commit that was **successfully deployed**, not with the parent, so code whose deploy failed
 still goes out with the next merge. That commit is read from the URL of the `production` deployment on GitHub. If it
 cannot be determined, the deploy runs.
+
+## Changed a secret or a variable? Run the workflow
+
+Actions tab → **Deploy** → **Run workflow**, branch `main` (other branches are refused). It runs the whole deploy
+with the current GitHub secrets and variables: `site-config` and `backup-credentials` are rewritten and the pods are
+replaced, so they read the new values (and those of Secrets you edited by hand, such as `app`). A secret or variable
+you *removed* leaves the `backup-credentials` Secret as it was.
+
+- **rebuild** unchecked (default): redeploys the image already built for the tip of `main`, without building. If the
+  tip only added documentation, that is the last deployed image. If there is no image to reuse, the run fails and
+  tells you to check the box.
+- **rebuild** checked: builds and pushes the image of the tip of `main` again. CI must have passed for it.
+
+The `production` deployment records the commit that was really deployed. In Settings → Environments → `production`,
+keep **Deployment branches** restricted to `main`: a run from another branch uses that branch's copy of the workflow,
+so only this setting truly protects the production secrets. If a new value stops the app from booting, the rollback
+restores the previous pods' template but not the previous value: fix it and run the workflow again.
 
 ## How a deploy works
 
@@ -153,6 +171,7 @@ the **environment**.
 | `LGPD_CONTROLLER_NAME` | yes | who runs the site, named in the privacy/cookie policies |
 | `LGPD_CONTACT_EMAIL` | yes | where people send data requests, also published on those pages |
 | `LGPD_DPO_NAME` | no | the data protection officer, if any |
+| `GA_MEASUREMENT_ID` | no | Google Analytics 4 measurement id; unset means no analytics ([docs/analytics.md](analytics.md)) |
 | `SENTRY_TRACES_SAMPLE_RATE` | no | default `0.1` in production |
 | `S3_DATABASE_BACKUPS_BUCKET` | for backups | bucket for the daily production dump ([docs/backups.md](backups.md)) |
 | `S3_DEV_DATABASE_BACKUPS_BUCKET` | for backups | bucket for the scrubbed development dump |
@@ -176,7 +195,8 @@ into `release.env`, and `script/deploy.sh` loads that as the `site-config` Confi
 **Not in GitHub at all** (created by hand on the cluster, so CI never sees them; the AWS backup credentials above are the exception): the
 `app` Secret (`RAILS_MASTER_KEY`, `DATABASE_URL`, `SENTRY_DSN`), the `postgres` Secret,
 and the Let's Encrypt email (applied once with the issuer). Changing any of those is a
-`kubectl` command plus `kubectl -n observatorio rollout restart deploy/web deploy/sidekiq`.
+`kubectl` command plus `kubectl -n observatorio rollout restart deploy/web deploy/sidekiq` (or a manual run of the workflow,
+which also replaces the pods).
 
 First run: merge to `main`, or run the steps of `script/deploy.sh` by hand after the first
 image is pushed (put a `release.env` next to it with the variables above).
