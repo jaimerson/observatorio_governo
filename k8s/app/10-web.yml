@@ -1,4 +1,4 @@
-# ${IMAGE} is substituted by script/deploy.sh.
+# ${IMAGE} and ${RELEASE} are substituted by script/deploy.sh.
 apiVersion: v1
 kind: Service
 metadata:
@@ -28,6 +28,7 @@ spec:
   template:
     metadata:
       labels: { app: web, role: app }
+      annotations: { release: "${RELEASE}" }
     spec:
       imagePullSecrets:
         - name: ghcr  # only needed while the GHCR package is private; harmless otherwise
