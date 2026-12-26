@@ -71,6 +71,14 @@ pt-BR:
         previous: Anterior
         next: Próxima
         page_of: Página %{page} de %{total}
+    status:
+      on_leave: Em licença
+      away: Em afastamento
+      suspended: Mandato suspenso
+      substitute: Na suplência
+      called_up: Em convocação
+      term_ended: Mandato encerrado
+      vacated: Fora do cargo
     suggestions:
       label: Sugestões de deputados
       none: Nenhuma sugestão

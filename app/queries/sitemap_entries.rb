@@ -5,7 +5,7 @@
 class SitemapEntries
   Entry = Data.define(:kind, :deputy, :lastmod)
 
-  LIMIT = 50_000
+  LIMIT = 49_000 # leaves room for the other pages
 
   SQL = <<~SQL.squish.freeze
     SELECT d.id, d.name, 'show' AS kind, d.updated_at AS lastmod
@@ -35,7 +35,8 @@ class SitemapEntries
 
   # [Entry(kind: "show" | "projects" | "expenses" | "assets", deputy: Deputy (id and name only), lastmod: Time)]
   def call
-    sql = ActiveRecord::Base.sanitize_sql_array([ SQL, { project_types: Proposition::PROJECT_TYPES, limit: LIMIT } ])
+    binds = { project_types: Proposition::PROJECT_TYPES, limit: LIMIT }
+    sql = ActiveRecord::Base.sanitize_sql_array([ SQL, binds ])
     ActiveRecord::Base.connection.select_all(sql).cast_values.map do |id, name, kind, lastmod|
       Entry.new(kind: kind, deputy: Deputy.new(id: id, name: name), lastmod: lastmod)
     end

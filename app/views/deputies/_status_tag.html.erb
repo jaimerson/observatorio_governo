@@ -1,0 +1,5 @@
+<%# What a deputy who is not in office is, next to their name. Nothing for one in office or of unknown status.
+    Locals: deputy %>
+<% if deputy.status_tag %>
+  <span class="inline-block whitespace-nowrap rounded-md bg-amber-50 px-1.5 py-0.5 text-xs font-medium text-amber-900 ring-1 ring-inset ring-amber-200"><%= t("deputies.status.#{deputy.status_tag}") %></span>
+<% end %>
