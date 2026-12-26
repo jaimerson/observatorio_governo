@@ -81,6 +81,48 @@ RSpec.describe "Recurring refreshes" do
     end
   end
 
+  describe "a deputy on temporary leave" do
+    let!(:legislature) { create(:legislature, starts_on: Date.new(2023, 2, 1), ends_on: Date.new(2027, 1, 31)) }
+    let(:client) { instance_double(Camara::Client) }
+
+    before { allow(Camara::Client).to receive(:new).and_return(client) }
+
+    def read(deputy, situation)
+      allow(client).to receive(:deputy).and_return(
+        "dados" => { "id" => deputy.external_id, "ultimoStatus" => { "situacao" => situation, "idLegislatura" => legislature.external_id } }
+      )
+      FetchDeputyDetailJob.perform_now(deputy.external_id)
+      deputy.reload
+    end
+
+    it "stays in the recurring jobs, with no final refresh until they stop being active" do
+      deputy = create(:deputy, legislature: legislature, details_fetched_at: 1.month.ago)
+
+      read(deputy, "Licença")
+      expect(deputy).to have_attributes(active?: true, left_at: nil)
+      deputy.update!(details_fetched_at: 1.month.ago)
+      expect(Deputy.needing_details).to eq([ deputy ])
+      expect(StatsChain.pass).to eq([ deputy ])
+
+      read(deputy, "Fim de Mandato")
+      expect(deputy.left_at).to be_present
+      expect(deputy).to be_final_refresh_due
+    end
+
+    it "is read once more when the legislature ends, and gets the final refresh then" do
+      deputy = create(:deputy, situation: "Licença", legislature: legislature,
+                               details_fetched_at: Date.new(2027, 1, 20))
+
+      travel 9.months
+      create(:legislature, starts_on: Date.new(2027, 2, 1), ends_on: Date.new(2031, 1, 31))
+
+      expect(Deputy.active).to be_empty
+      expect(Deputy.needing_details).to eq([ deputy ])
+      read(deputy, "Fim de Mandato")
+      expect(deputy).to be_final_refresh_due
+    end
+  end
+
   it "passes over former deputies, except those owed a final refresh" do
     current = create(:deputy)
     just_left = left
@@ -89,7 +131,7 @@ RSpec.describe "Recurring refreshes" do
     left(left_at: 2.months.ago)
     create(:office_period, deputy: create(:deputy, :former))
 
-    expect(Deputy.in_stats_pass).to contain_exactly(current, just_left)
+    expect(StatsChain.pass).to contain_exactly(current, just_left)
   end
 
   it "reads history, bills and the last two months of spending again for someone who left" do
@@ -110,7 +152,7 @@ RSpec.describe "Recurring refreshes" do
     StatsChain.advance(deputy)
 
     expect(deputy.reload.final_refreshed_at).to be_present
-    expect(Deputy.in_stats_pass).to be_empty
+    expect(StatsChain.pass).to be_empty
   end
 
   it "tries again the next day when a month of the final refresh failed" do

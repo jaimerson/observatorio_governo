@@ -6,9 +6,7 @@ class FetchDeputiesMissingFromOurRecords < DataMigration
 
   def up
     # Whoever already left with their time in office still open is owed a final refresh.
-    Deputy.where.not(situation: [ nil, Deputy::IN_OFFICE ])
-          .where(id: OfficePeriod.where(ended_on: nil).select(:deputy_id))
-          .update_all(left_at: Time.current)
+    Deputy.not_active.where.not(situation: nil).with_open_office_period.update_all(left_at: Time.current)
     # Votings that have every vote miss nobody: only the others need reading again.
     Voting.voters_unrecorded
           .where("votes_total <= (SELECT COUNT(*) FROM votes WHERE votes.voting_id = votings.id)")

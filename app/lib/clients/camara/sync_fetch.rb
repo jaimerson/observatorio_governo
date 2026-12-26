@@ -70,7 +70,7 @@ module Camara
     # database, so it resumes where it stopped): office periods, bills, the status of this month's
     # bills, this month's spending.
     def fetch_current_stats
-      each_with_progress("current month stats", Deputy.in_stats_pass.order(:id)) do |deputy|
+      each_with_progress("current month stats", StatsChain.pass.order(:id)) do |deputy|
         while (step = StatsChain.next_step(deputy))
           run_stats_step(step, deputy)
         end
@@ -83,7 +83,7 @@ module Camara
     def fetch_stats_history(limit: 5)
       pending = Deputy.where(backfill_completed_at: nil)
                       .order(Arel.sql("backfill_requested_at ASC NULLS FIRST"), :id)
-      scope = [ pending.in_office, pending.not_in_office ].flat_map { |group| group.limit(limit).to_a }.first(limit)
+      scope = [ pending.active, pending.not_active ].flat_map { |group| group.limit(limit).to_a }.first(limit)
       each_with_progress("history batch", scope) do |deputy|
         deputy.update_columns(backfill_requested_at: Time.current)
         scope_of_batch = StatsChain::Scope.new(:history, :auto)

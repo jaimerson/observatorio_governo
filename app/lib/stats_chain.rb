@@ -3,10 +3,10 @@
 # and resume anywhere and is cheap when little changed. A step that fails for good doesn't
 # stall it. There are two windows, split at the start of the current month:
 #
-#   :current  the shallow pass over every deputy in office (Deputy.in_stats_pass), one after the other, one job
+#   :current  the shallow pass over every active deputy (.pass), one after the other, one job
 #             in flight at a time (started by the daily chain, see FetchCurrentStatsJob): office periods, the list
 #             of authored bills, the status of the bills presented this month, this month's spending.
-#             Someone who just left is in it once more, for a final refresh (see #final_step).
+#             Someone who just stopped being active is in it once more, for a final refresh (see #final_step).
 #   :history  everything older, a BATCH at a time per deputy (FetchDeputyBackfillJob, queued by
 #             ScheduleStatsBackfillJob): the newest BATCH_MONTHS months not fetched yet, and the
 #             status of the bills presented in them. When nothing older is left the deputy is
@@ -47,7 +47,7 @@ module StatsChain
 
   # Begins the pass over everyone at the first deputy.
   def start(today: Date.current)
-    run(Deputy.in_stats_pass.order(:id).first, scope: Scope.new(:current, nil), today: today)
+    run(pass.order(:id).first, scope: Scope.new(:current, nil), today: today)
   end
 
   # A job finished a step for this deputy: queue the next one. In the current window, moves on to
@@ -59,7 +59,7 @@ module StatsChain
     return run(following(deputy), scope: scope, today: today) if scope.window == :current
 
     deputy.increment!(:backfill_failures)
-    return finish(deputy, scope.window, today: today) if deputy.in_office?
+    return finish(deputy, scope.window, today: today) if deputy.active?
     return finish(deputy, scope.window, today: today) if deputy.backfill_failures < MAX_BACKFILL_FAILURES
 
     IssueReporter.warn("former deputy backfill left incomplete deputy=#{deputy.external_id}",
@@ -152,7 +152,7 @@ module StatsChain
     return true if next_step(deputy, scope: Scope.new(:history, :none), today: today).present?
 
     failed = deputy.expense_months.where.not(failed_at: nil)
-    failed = failed.where(failures: ...ExpenseMonth::GIVE_UP_AFTER) unless deputy.in_office?
+    failed = failed.where(failures: ...ExpenseMonth::GIVE_UP_AFTER) unless deputy.active?
     failed.exists?
   end
 
@@ -184,7 +184,10 @@ module StatsChain
     nil
   end
 
-  def following(deputy) = Deputy.in_stats_pass.where("id > ?", deputy.id).order(:id).first
+  def following(deputy) = pass.where("id > ?", deputy.id).order(:id).first
+
+  # Who the current pass covers: active deputies, and whoever stopped being one and is owed a final refresh.
+  def pass = Deputy.active.or(Deputy.owed_final_refresh)
 
   # The current window refreshes the office periods and bill list weekly; the history window
   # only needs them to exist (the current pass keeps them fresh).

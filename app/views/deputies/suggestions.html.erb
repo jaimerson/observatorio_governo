@@ -6,6 +6,7 @@
     <%= render "deputies/photo", deputy: deputy, size: "size-9" %>
     <span class="min-w-0">
       <span class="block truncate text-sm font-medium text-slate-900"><%= deputy.name %></span>
+      <%= render "deputies/status_tag", deputy: deputy %>
       <span class="block truncate text-xs text-slate-500">
         <%= [ deputy.party&.identifier, deputy.state&.abbreviation ].compact.join(" · ") %>
       </span>

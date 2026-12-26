@@ -9,11 +9,12 @@ RSpec.describe "a long gone deputy's page", type: :request do
 
   def page = Nokogiri::HTML(response.body)
 
-  it "renders with nothing but a name, marked as not in office" do
+  it "renders with nothing but a name, with no status invented" do
     get deputy_path(deputy)
 
     expect(response).to have_http_status(:ok)
-    expect(response.body).to include(deputy.name, I18n.t("deputies.show.former"), I18n.t("deputies.show.soon"))
+    expect(response.body).to include(deputy.name, I18n.t("deputies.show.soon"))
+    Deputy::STATUS_TAGS.each_value { |key| expect(response.body).not_to include(I18n.t("deputies.status.#{key}")) }
   end
 
   it "says there is no data, rather than coming soon, once all there is has been collected" do
@@ -37,13 +38,13 @@ RSpec.describe "a long gone deputy's page", type: :request do
     expect(page.text).to include("1.234", I18n.t("deputies.show.stats.spending.since", year: 2009))
   end
 
-  it "stays out of the sitemap, the lists and the photo cloud" do
+  it "is listed, searchable and in the sitemap, but not in the photo cloud" do
     deputy.update!(photo_url: "https://www.camara.leg.br/antigo.jpg")
 
-    expect(SitemapEntries.call).to be_empty
-    expect(Deputy.in_office).to be_empty
+    expect(SitemapEntries.call.map { |entry| entry.deputy.id }.uniq).to eq([ deputy.id ])
+    expect(Deputy.active).to be_empty
     expect(Deputy.random_photo_urls(5)).to be_empty
-    expect(DeputySearch.new.results.total).to eq(0)
-    expect(Deputy.not_in_office).to eq([ deputy ])
+    expect(DeputySearch.new.results.total).to eq(1)
+    expect(Deputy.not_active).to eq([ deputy ])
   end
 end

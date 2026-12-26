@@ -1,70 +1,91 @@
 require "rails_helper"
 
-# Every list of current deputies must leave out the ones who left. Add new lists here.
-RSpec.describe "former deputies", type: :request do
-  let!(:current) { create(:deputy, name: "Ana Atual", photo_url: "https://www.camara.leg.br/atual.jpg") }
+# Who appears where: search, lists and the sitemap cover everyone (tagged); the photo cloud only who is in office;
+# recurring jobs the active ones (in office or on temporary leave). Add new lists here.
+RSpec.describe "deputies who are not in office", type: :request do
+  let!(:legislature) { create(:legislature) }
+  let!(:current) { create(:deputy, name: "Ana Zulmira", photo_url: "https://www.camara.leg.br/atual.jpg") }
   let!(:former) { create(:deputy, :former, name: "Ana Antiga", photo_url: "https://www.camara.leg.br/antiga.jpg") }
+  let!(:on_leave) do
+    create(:deputy, name: "Ana Licenciada", situation: "Licença", legislature: legislature, photo_url: nil)
+  end
 
   def path(deputy) = deputy_path(deputy)
+  def tag(key) = I18n.t("deputies.status.#{key}")
 
-  it "leaves them out of the index and the search (database fallback)" do
+  it "lists and finds everyone, those in office first, the others tagged (database fallback)" do
     [ {}, { q: "Ana" } ].each do |params|
       get "/deputados", params: params
 
-      expect(response.body).to include(path(current))
-      expect(response.body).not_to include(path(former))
+      expect(response.body).to include(path(former), path(on_leave), tag(:term_ended), tag(:on_leave))
+      expect(response.body.index(path(current))).to be < response.body.index(path(former))
     end
   end
 
-  it "leaves them out of the suggestions" do
+  it "suggests everyone, those in office first, the others tagged" do
     get suggestions_deputies_path, params: { q: "Ana" }
 
-    expect(response.body).to include("Ana Atual")
-    expect(response.body).not_to include("Ana Antiga")
+    expect(response.body).to include("Ana Antiga", tag(:term_ended))
+    expect(response.body.index("Ana Zulmira")).to be < response.body.index("Ana Antiga")
   end
 
-  it "leaves them out of the home photo cloud" do
+  it "does the same in the search index", :search do
+    refresh_search_index
+
+    expect(DeputySearch.new.results.deputies.first).to eq(current)
+    expect(DeputySearch.new.results.total).to eq(3)
+    expect(DeputySearch.suggest("Ana").first).to eq(current)
+    expect(DeputySearch.suggest("Ana")).to include(former, on_leave)
+  end
+
+  it "keeps the home photo cloud to deputies in office" do
     get "/"
 
     expect(response.body).to include("atual.jpg")
     expect(response.body).not_to include("antiga.jpg")
   end
 
-  it "leaves all their pages out of the sitemap" do
-    [ current, former ].each do |deputy|
-      create(:expense_month, deputy: deputy)
-      deputy.propositions << create(:proposition)
+  it "lists all their pages in the sitemap" do
+    expect(SitemapEntries.call.map { |entry| entry.deputy.id }).to contain_exactly(current.id, former.id, on_leave.id)
+  end
+
+  it "tags every status the API has, on the deputy's page" do
+    Deputy::STATUS_TAGS.each do |situation, key|
+      former.update!(situation: situation)
+
+      get path(former)
+
+      expect(response.body).to include(tag(key))
     end
-
-    expect(SitemapEntries.call.map { |entry| entry.deputy.id }.uniq).to eq([ current.id ])
   end
 
-  it "leaves them out of the daily statistics pass" do
-    expect(Deputy.in_stats_pass).to contain_exactly(current)
-  end
+  it "invents no tag for a status it does not know, or for someone in office" do
+    former.update!(situation: "Outra coisa")
 
-  it "keeps a former deputy's page, marked as not in office" do
-    get path(former)
-
-    expect(response).to have_http_status(:ok)
-    expect(response.body).to include(I18n.t("deputies.show.former"))
-  end
-
-  it "does not mark a deputy in office, or one whose details have not arrived" do
-    [ current, create(:deputy, situation: nil) ].each do |deputy|
+    [ former, current, create(:deputy, situation: nil) ].each do |deputy|
       get path(deputy)
 
-      expect(response.body).not_to include(I18n.t("deputies.show.former"))
+      Deputy::STATUS_TAGS.each_value { |key| expect(response.body).not_to include(tag(key)) }
     end
   end
 
-  it "keeps them out of the search index, and takes one out when they leave", :search do
-    refresh_search_index
-    expect(DeputySearch.suggest("Ana").map(&:name)).to eq([ "Ana Atual" ])
+  it "counts as active who is in office or on leave from the current legislature" do
+    long_gone = create(:legislature, starts_on: Date.new(1995, 2, 1), ends_on: Date.new(1999, 1, 31))
+    create(:deputy, situation: "Licença", legislature: long_gone)
 
-    current.update!(situation: "Fim de Mandato")
-    refresh_search_index
+    expect(Deputy.active).to contain_exactly(current, on_leave)
+    expect(StatsChain.pass).to contain_exactly(current, on_leave)
+  end
 
-    expect(Deputy.search("Ana").total_count).to eq(0)
+  it "notices that a bill of a deputy on leave was approved" do
+    on_leave.update!(history_fetched_at: Time.current, propositions_fetched_at: Time.current)
+    bill = create(:proposition, presented_on: Date.current)
+    on_leave.propositions << bill
+
+    step = StatsChain.next_step(on_leave)
+    expect(step).to have_attributes(kind: :status, arguments: [ bill.external_id ])
+    PropositionImporter.status(bill, "dados" => { "statusProposicao" => { "codSituacao" => Proposition::BECAME_LAW } })
+
+    expect(DeputyPageQuery.call(on_leave.id).stats.bills.approved_total).to eq(1)
   end
 end
