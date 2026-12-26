@@ -8,6 +8,9 @@
 -- e.g.   UPDATE users SET email = 'user-' || id || '@example.com', name = 'User ' || id;
 -- Candidates already in the schema: deputies.cpf and expenses.supplier_tax_id (see CLAUDE.md, rule 7).
 
+-- News descriptions are journalists' text that can name private people; development doesn't need them.
+UPDATE news_articles SET description = NULL;
+
 -- TSE candidates who are not one of our deputies are private people (CPF, name, what they own): only the
 -- deputies' own candidacies, and their assets, stay. Deleting is all it takes: nothing else points at them.
 DELETE FROM declared_assets WHERE candidacy_id IN (SELECT id FROM candidacies WHERE deputy_id IS NULL);

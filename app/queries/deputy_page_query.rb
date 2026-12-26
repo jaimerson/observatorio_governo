@@ -11,9 +11,11 @@
 #   page.votes, page.more_votes                   # DeputyVotesViewModel::Line x PER_PAGE, and whether more exist
 #   page.votes_history_complete                   # older votings may still be on their way
 #   page.declarations                             # [Declaration] newest election first
+#   page.news, page.more_news                     # NewsArticle x NEWS (newest first), and whether more exist
 #   page.stats                                    # what DeputyStatsDecorator turns into cards
 class DeputyPageQuery
-  Page = Data.define(:deputy, :votes, :more_votes, :votes_history_complete, :declarations, :stats)
+  Page = Data.define(:deputy, :votes, :more_votes, :votes_history_complete, :declarations, :stats, :news, :more_news)
+  NEWS = 5
   Declaration = Data.define(:election_year, :assets_total_cents)
   # The figures behind the statistics cards (DeputyStatsDecorator). Each is nil until what it needs is fetched, and
   # says how much of the history is in: the history arrives slowly (see ScheduleStatsBackfillJob).
@@ -109,6 +111,12 @@ class DeputyPageQuery
       SELECT DISTINCT ON (election_year) election_year, assets_total_cents FROM candidacies
        WHERE deputy_id = :id AND assets_total_cents IS NOT NULL
        ORDER BY election_year DESC, id DESC
+    ),
+    news_page AS (
+      SELECT n.id, n.source_key, n.url, n.title, n.published_at
+        FROM deputy_news_articles l JOIN news_articles n ON n.id = l.news_article_id
+       WHERE l.deputy_id = :id AND l.hidden_at IS NULL AND n.hidden_at IS NULL
+       ORDER BY n.published_at DESC, n.id DESC LIMIT :news_limit
     )
     SELECT #{(Deputy.column_names - LEFT_OUT).map { |name| "d.#{name}" }.join(", ")},
       (SELECT to_jsonb(p) FROM parties p WHERE p.id = d.party_id) AS party_json,
@@ -125,6 +133,8 @@ class DeputyPageQuery
         ) ORDER BY vp.registered_at DESC, vp.voting_id DESC), '[]'::jsonb) FROM vote_page vp) AS votes_json,
       (SELECT COALESCE(jsonb_agg(jsonb_build_object('election_year', election_year, 'assets_total_cents', assets_total_cents)
                                  ORDER BY election_year DESC), '[]'::jsonb) FROM declared) AS declarations_json,
+      (SELECT COALESCE(jsonb_agg(to_jsonb(np) ORDER BY np.published_at DESC, np.id DESC), '[]'::jsonb)
+         FROM news_page np) AS news_json,
       CASE WHEN EXISTS (SELECT 1 FROM periods) AND NOT EXISTS (SELECT 1 FROM legislatures WHERE members_fetched_at IS NULL)
         THEN jsonb_build_object(
           'days', (SELECT SUM(COALESCE(ended_on, :today) - started_on + 1) FROM periods),
@@ -172,13 +182,15 @@ class DeputyPageQuery
              votes_history_complete: VotingPlan.complete?, # older votings may still be on their way (cached app-wide)
              declarations: row[:declarations_json].map { |d|
  Declaration.new(d["election_year"], d["assets_total_cents"]) },
-             stats: stats)
+             stats: stats, news: row[:news_json].first(NEWS).map { |news| NewsArticle.instantiate(news) },
+             more_news: row[:news_json].size > NEWS)
   end
 
   private
 
   def binds
     { id: @id, today: @today, earliest: EARLIEST_DATE, votes_limit: DeputyVotesViewModel::PER_PAGE + 1,
+      news_limit: NEWS + 1,
       project_types: Proposition::PROJECT_TYPES, approved: Proposition::APPROVED, became_law: Proposition::BECAME_LAW,
       awaiting_senate: Proposition::AWAITING_SENATE }
   end

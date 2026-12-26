@@ -101,6 +101,7 @@ bundle exec rails fetch:legislatures
 bundle exec rails fetch:parties
 bundle exec rails fetch:deputies       # needs states, legislatures and parties first
 bundle exec rails fetch:party_details  # party leaders
+bundle exec rails fetch:news           # the outlets' news feeds (docs/news.md); SOURCE=key for one
 bundle exec rails fetch:deputy_details # FORCE=1 refetches everyone, not just stale ones
 bundle exec rails fetch:stats          # this month's statistics, all deputies (also part of fetch:all)
 bundle exec rails fetch:stats_history  # the next batch of older history for LIMIT=n deputies (default 5)

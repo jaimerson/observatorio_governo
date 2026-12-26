@@ -1,0 +1,18 @@
+<%# Locals: articles (NewsArticle), about (the deputy or party whose news this is, for the "report" button). Headline, outlet, date and a link to the original: nothing else of the article is ever shown. %>
+<% about_param = { about.model_name.element.to_sym => about.id } %>
+<ul class="divide-y divide-slate-100">
+  <% articles.each do |article| %>
+    <li class="py-3">
+      <p class="font-medium text-slate-900"><%= external_link(article.url, article.title, class: "hover:text-emerald-700 hover:underline") %></p>
+      <div class="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-slate-500">
+        <span><%= article.source_name %> · <%= l(article.published_at.to_date, format: :long) %></span>
+        <%# No session here, so no CSRF token: a report only carries two ids (see NewsReportsController). %>
+        <%= form_with url: news_report_path(article.id), method: :post, authenticity_token: false do %>
+          <% about_param.each do |name, id| %><%= hidden_field_tag name, id, id: nil %><% end %>
+          <%= button_tag t("news.report"), type: "submit", class: "cursor-pointer underline hover:text-slate-900",
+                aria: { label: t("news.report_label", title: article.title) } %>
+        <% end %>
+      </div>
+    </li>
+  <% end %>
+</ul>

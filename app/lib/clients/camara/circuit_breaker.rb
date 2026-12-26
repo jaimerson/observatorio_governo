@@ -98,14 +98,16 @@ module Camara
 
     # base_delay / max_delay: seconds. alert_after: consecutive failed attempts that
     # count as persistent. notifier: called with a Hash (no personal data) once per outage.
+    # label: what the log lines call the thing being protected (News::Client reuses this class per outlet).
     def initialize(base_delay: 30, max_delay: 900, alert_after: 5, key: "camara:breaker",
-                   redis: Throttle.default_redis, notifier: DEFAULT_NOTIFIER)
+                   redis: Throttle.default_redis, notifier: DEFAULT_NOTIFIER, label: "Camara API")
       @base_ms = (base_delay * 1000).to_i
       @max_ms = (max_delay * 1000).to_i
       @alert_after = alert_after
       @key = key
       @redis = redis
       @notifier = notifier
+      @label = label
     end
 
     # Call before each API request. Returns if it may go ahead; otherwise raises
@@ -123,7 +125,7 @@ module Camara
       recovered, failures, _alerted, outage_ms = @redis.eval(SUCCESS, keys: [ @key ])
       return unless recovered == 1
 
-      Rails.logger.info("Camara API recovered after #{failures} failed attempts over #{(outage_ms / 1000.0).round}s")
+      Rails.logger.info("#{@label} recovered after #{failures} failed attempts over #{(outage_ms / 1000.0).round}s")
     rescue Redis::BaseError => e
       log_unavailable(e)
     end
@@ -138,7 +140,7 @@ module Camara
       )
       cooldown = cooldown_ms / 1000.0
       if cooldown_ms.positive?
-        Rails.logger.warn("Camara API failure ##{failures} (#{reason}); pausing requests for #{cooldown.round(1)}s")
+        Rails.logger.warn("#{@label} failure ##{failures} (#{reason}); pausing requests for #{cooldown.round(1)}s")
       end
       if alert == 1
         notify(failures: failures, outage_seconds: (outage_ms / 1000.0).round, reason: reason.to_s,

@@ -80,6 +80,9 @@ pt-BR:
     card:
       leader: Líder
     show:
+      news:
+        title: "Notícias"
+        view_all: "Ver todas as notícias"
       back: Todos os deputados
       leader_of: Líder do %{party}
       legislature: "%{number}ª legislatura (%{starts} a %{ends})"
@@ -165,6 +168,15 @@ pt-BR:
         none: Nenhum voto nominal registrado ainda.
         collecting: Estamos reunindo o histórico de votações; votos mais antigos podem ainda não aparecer.
 
+  news:
+    intro: "Os vínculos são feitos automaticamente a partir do título e do resumo de cada notícia e podem estar errados."
+    none: "Nenhuma notícia encontrada até agora."
+    report: "Avisar erro"
+    report_label: "Avisar que a notícia “%{title}” foi ligada por engano"
+    reported: "Obrigado. Recebemos o aviso e vamos conferir o vínculo."
+  deputy_news:
+    index:
+      title: "Notícias sobre o deputado"
   breadcrumbs:
     states: "Estados"
     parties: Partidos

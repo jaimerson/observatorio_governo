@@ -105,6 +105,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_161729) do
     t.index ["state_id"], name: "index_deputies_on_state_id"
   end
 
+  create_table "deputy_news_articles", force: :cascade do |t|
+    t.bigint "deputy_id", null: false
+    t.bigint "news_article_id", null: false
+    t.float "score", null: false
+    t.string "classifier_version", null: false
+    t.string "matched_text", null: false
+    t.datetime "hidden_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["deputy_id", "news_article_id"], name: "index_deputy_news_articles_on_deputy_id_and_news_article_id", unique: true
+    t.index ["news_article_id"], name: "index_deputy_news_articles_on_news_article_id"
+  end
+
   create_table "election_files", force: :cascade do |t|
     t.integer "election_year", limit: 2, null: false
     t.integer "kind", limit: 2, null: false
@@ -170,6 +183,39 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_161729) do
     t.index ["external_id"], name: "index_legislatures_on_external_id", unique: true
   end
 
+  create_table "news_articles", force: :cascade do |t|
+    t.string "source_key", null: false
+    t.string "url", null: false
+    t.string "title", null: false
+    t.text "description"
+    t.datetime "published_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.datetime "classified_at"
+    t.datetime "hidden_at"
+    t.index ["id"], name: "index_news_articles_unclassified", where: "(classified_at IS NULL)"
+    t.index ["published_at"], name: "index_news_articles_on_published_at"
+    t.index ["source_key", "published_at"], name: "index_news_articles_on_source_key_and_published_at"
+    t.index ["url"], name: "index_news_articles_on_url", unique: true
+  end
+
+  create_table "news_feeds", force: :cascade do |t|
+    t.string "source_key", null: false
+    t.string "etag"
+    t.string "last_modified"
+    t.datetime "requested_at"
+    t.datetime "fetched_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["source_key"], name: "index_news_feeds_on_source_key", unique: true
+  end
+
+  create_table "news_skipped_urls", force: :cascade do |t|
+    t.string "url_digest", null: false
+    t.datetime "created_at", null: false
+    t.index ["url_digest"], name: "index_news_skipped_urls_on_url_digest", unique: true
+  end
+
   create_table "office_periods", force: :cascade do |t|
     t.bigint "deputy_id", null: false
     t.date "started_on", null: false
@@ -211,6 +257,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_161729) do
     t.index ["party_identifier"], name: "index_party_memberships_on_party_identifier"
   end
 
+  create_table "party_news_articles", force: :cascade do |t|
+    t.bigint "party_id", null: false
+    t.bigint "news_article_id", null: false
+    t.float "score", null: false
+    t.string "classifier_version", null: false
+    t.string "matched_text", null: false
+    t.datetime "hidden_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["news_article_id"], name: "index_party_news_articles_on_news_article_id"
+    t.index ["party_id", "news_article_id"], name: "index_party_news_articles_on_party_id_and_news_article_id", unique: true
+  end
+
   create_table "proposition_authorships", force: :cascade do |t|
     t.bigint "deputy_id", null: false
     t.bigint "proposition_id", null: false
@@ -247,6 +306,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_161729) do
     t.datetime "updated_at", null: false
     t.index ["abbreviation"], name: "index_states_on_abbreviation", unique: true
     t.index ["external_id"], name: "index_states_on_external_id", unique: true
+  end
+
+  create_table "users", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "email", null: false
+    t.string "google_uid"
+    t.string "token"
+    t.datetime "follows_consented_at"
+    t.string "follows_consent_version"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["email"], name: "index_users_on_email", unique: true
+    t.index ["google_uid"], name: "index_users_on_google_uid", unique: true
   end
 
   create_table "votes", force: :cascade do |t|
@@ -304,6 +376,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_161729) do
   add_foreign_key "deputies", "parties", on_delete: :nullify
   add_foreign_key "deputies", "states", column: "birth_state_id", on_delete: :nullify
   add_foreign_key "deputies", "states", on_delete: :nullify
+  add_foreign_key "deputy_news_articles", "deputies", on_delete: :cascade
+  add_foreign_key "deputy_news_articles", "news_articles", on_delete: :cascade
   add_foreign_key "expense_months", "deputies"
   add_foreign_key "expenses", "expense_months"
   add_foreign_key "legislature_memberships", "deputies"
@@ -312,6 +386,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_161729) do
   add_foreign_key "parties", "deputies", column: "leader_id", on_delete: :nullify
   add_foreign_key "party_legislature_members", "parties", on_delete: :cascade
   add_foreign_key "party_memberships", "deputies", on_delete: :cascade
+  add_foreign_key "party_news_articles", "news_articles", on_delete: :cascade
+  add_foreign_key "party_news_articles", "parties", on_delete: :cascade
   add_foreign_key "proposition_authorships", "deputies"
   add_foreign_key "proposition_authorships", "propositions"
   add_foreign_key "votes", "deputies"

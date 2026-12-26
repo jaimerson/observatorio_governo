@@ -1,0 +1,23 @@
+# Other ways the news writes a name, for matching (docs/news.md). Changing this file changes what gets linked:
+# bump NewsClassification::VERSION and run `rails news:reclassify`.
+#
+# parties: by the identifier we store. `forms` are matched exactly (case matters), besides the identifier and the
+#   full name. `ambiguous: true` marks a party whose forms are also ordinary words or other things ("PL" is also a
+#   bill, "Novo" an adjective): they only count next to words such as "partido" or "bancada".
+parties:
+  AVANTE: { forms: [Avante], ambiguous: true }
+  CIDADANIA: { forms: [Cidadania], ambiguous: true }
+  MISSÃO: { forms: [Missão], ambiguous: true }
+  NOVO: { forms: [Novo], ambiguous: true }
+  PL: { ambiguous: true }
+  PODE: { forms: [Podemos], ambiguous: true }
+  PP: { forms: [Progressistas], ambiguous: true }
+  PSOL: { forms: [Psol] }
+  REDE: { forms: [Rede], ambiguous: true }
+  REPUBLICANOS: { forms: [Republicanos], ambiguous: true }
+  SOLIDARIEDADE: { forms: [Solidariedade], ambiguous: true }
+  UNIÃO: { forms: [União, União Brasil], ambiguous: true }
+
+# deputies: by the Câmara's id (deputies.external_id), for nicknames and spellings that the names we import miss.
+#   Example:  204554: [Apelido Público]
+deputies: {}
