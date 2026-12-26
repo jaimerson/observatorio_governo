@@ -5,7 +5,7 @@ class StatesController < ApplicationController
 
   def index
     @states = State.alphabetical.to_a
-    @counts = Deputy.where(situation: PartyViewModel::IN_OFFICE).group(:state_id).count
+    @counts = Deputy.in_office.group(:state_id).count
   end
 
   def show

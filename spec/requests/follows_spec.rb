@@ -81,6 +81,17 @@ RSpec.describe "Following", type: :request do
     expect(Follow.count).to eq(2)
   end
 
+  it "tags a followed deputy who is no longer in office, in alphabetical order" do
+    sign_in_as("ana", follows_consent: "1")
+    follow(create(:deputy, name: "Zeca Dias"))
+    follow(create(:deputy, name: "ÁLVARO Reis", situation: "Fim de Mandato"))
+
+    get account_path
+
+    expect(response.body).to include(I18n.t("deputies.status.term_ended"))
+    expect(response.body.index("ÁLVARO Reis")).to be < response.body.index("Zeca Dias")
+  end
+
   it "shows nobody else's follows" do
     sign_in_as("ana", follows_consent: "1")
     follow

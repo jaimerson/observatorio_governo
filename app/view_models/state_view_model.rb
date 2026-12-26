@@ -22,7 +22,7 @@ class StateViewModel
 
   def members
     @members ||= begin
-      scope = in_office.includes(:party, :state).alphabetical
+      scope = in_office.includes(:party, :state).order(Deputy::NAME_ORDER, :id)
       party ? scope.where(party_id: party.id) : scope
     end.to_a
   end
@@ -62,7 +62,7 @@ class StateViewModel
 
   private
 
-  def in_office = Deputy.where(state_id: state.id, situation: PartyViewModel::IN_OFFICE)
+  def in_office = Deputy.in_office.where(state_id: state.id)
 
   def spent_since(from)
     scope = PartyAttribution.months_from(
