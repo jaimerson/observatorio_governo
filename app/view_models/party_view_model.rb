@@ -63,13 +63,8 @@ class PartyViewModel
 
   # --- Bills -----------------------------------------------------------------
 
-  def years
-    @years ||= PartyAttribution.party_bills(party).distinct.pluck(:year).compact.sort.reverse
-  end
-
-  def types
-    @types ||= PartyAttribution.party_bills(party).distinct.pluck(:type_code).sort
-  end
+  def years = @years ||= facets.keys.filter_map(&:first).uniq.sort.reverse
+  def types = @types ||= facets.keys.map(&:last).uniq.sort
 
   def year = (Integer(@year_param, 10, exception: false).presence_in(years))
   def type = @type_param.presence_in(types)
@@ -79,7 +74,8 @@ class PartyViewModel
       scope = PartyAttribution.party_bills(party)
       scope = scope.where(year: year) if year
       scope = scope.where(type_code: type) if type
-      Paginated.new(scope.order(presented_on: :desc, id: :desc), page: @page)
+      total = facets.sum { |(y, t), count| (year.nil? || y == year) && (type.nil? || t == type) ? count : 0 }
+      Paginated.new(scope.order(presented_on: :desc, id: :desc), page: @page, total: total)
     end
   end
 
@@ -87,6 +83,9 @@ class PartyViewModel
   def query = { uf: state&.abbreviation, ano: year, tipo: type }.compact
 
   private
+
+  # { [year, type] => bills }: the filters' options and every total from one query.
+  def facets = @facets ||= PartyAttribution.party_bills(party).group(:year, :type_code).count
 
   def in_office = Deputy.where(party_id: party.id, situation: IN_OFFICE)
 end

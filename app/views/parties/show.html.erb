@@ -37,6 +37,7 @@
           <p class="mt-3 text-3xl font-semibold tracking-tight text-slate-900"><%= money.(spending.cents) %></p>
           <p class="mt-2 text-sm text-slate-600"><%= t(".stats.average", value: money.(spending.average_cents), count: spending.deputies) %></p>
           <p class="mt-1 text-xs text-slate-500"><%= t(".stats.spending_note", date: l(spending.from, format: :long)) %></p>
+          <% if party.former_external_ids.any? %><p class="mt-1 text-xs text-slate-500"><%= t(".former_names") %></p><% end %>
           <p class="mt-1 text-xs text-slate-500"><%= t(".stats.coverage", count: vm.members_with_full_history, total: vm.members_total) %></p>
         </div>
       <% end %>
@@ -59,6 +60,7 @@
   <section aria-labelledby="members-heading">
     <h2 id="members-heading" class="text-xl font-semibold text-slate-900"><%= t(".members.title") %></h2>
     <%= form_with url: party_path(party), method: :get, class: "mt-3 flex flex-wrap items-end gap-3" do |form| %>
+      <% vm.query.except(:uf).each do |name, value| %><%= hidden_field_tag name, value, id: nil %><% end %>
       <div>
         <%= form.label :uf, t(".members.state"), class: "block text-xs text-slate-500" %>
         <%= form.select :uf, vm.states.map { |state| [ state.name, state.abbreviation ] },
@@ -78,8 +80,10 @@
   <section aria-labelledby="bills-heading">
     <h2 id="bills-heading" class="text-xl font-semibold text-slate-900"><%= t(".bills.title") %></h2>
     <p class="mt-1 text-sm text-slate-600"><%= t(".bills.note") %></p>
+    <% if party.former_external_ids.any? %><p class="mt-1 text-sm text-slate-600"><%= t(".former_names") %></p><% end %>
     <% if vm.years.any? %>
       <%= form_with url: party_path(party), method: :get, class: "mt-3 flex flex-wrap items-end gap-3" do |form| %>
+        <% vm.query.except(:ano, :tipo).each do |name, value| %><%= hidden_field_tag name, value, id: nil %><% end %>
         <div>
           <%= form.label :ano, t(".bills.year"), class: "block text-xs text-slate-500" %>
           <%= form.select :ano, vm.years, { include_blank: t(".bills.all"), selected: vm.year }, class: select_class %>

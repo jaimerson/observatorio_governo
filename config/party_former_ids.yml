@@ -1,0 +1,42 @@
+# The Câmara gives a renamed party a new id, and older history entries keep the old one. This lists, per current id, the
+# former ids of the SAME party (renamed or re-registered), so its page counts what was done under its earlier names.
+# Mergers and absorbed parties stay separate (DEM, PSL, PSC, PROS, Patriota, PRN, PRONA, the pre-2006 PL, PFL...).
+# Ids are from GET /partidos?idLegislatura=N (December 2026). Sources: TSE (Tribunal Superior Eleitoral).
+
+37903: # PP (Progressistas)
+  former: [36809, 36811] # PP "Partido Progressista", PPB
+  sources: # PPB renamed PP (Res. TSE 21.401, 29/05/2003); PP renamed Progressistas (PET 104, 11/09/2018)
+    - https://www.tse.jus.br/partidos/partidos-registrados-no-tse/partido-progressista
+37906: # PL
+  former: [36814] # PR
+  sources:
+    - https://www.tse.jus.br/comunicacao/noticias/2019/Maio/aprovada-alteracao-do-nome-do-partido-da-republica-pr-para-partido-liberal-pl
+36899: # MDB
+  former: [36800] # PMDB
+  sources:
+    - https://www.tse.jus.br/comunicacao/noticias/2018/Maio/aprovada-mudanca-do-nome-do-partido-do-movimento-democratico-brasileiro-pmdb
+37905: # Cidadania
+  former: [36813] # PPS
+  sources:
+    - https://www.tse.jus.br/comunicacao/noticias/2019/Setembro/plenario-aprova-mudanca-do-nome-do-pps-para-cidadania
+36896: # Podemos
+  former: [36848] # PTN
+  sources:
+    - https://www.tse.jus.br/comunicacao/noticias/2017/Maio/tse-autoriza-ptn-a-mudar-nome-para-201cpodemos201d
+36898: # Avante
+  former: [36847] # PTdoB
+  sources:
+    - https://www.tse.jus.br/comunicacao/noticias/2017/Setembro/tse-aprova-mudanca-do-nome-do-ptdob-para-201cavante201d
+37908: # Republicanos
+  former: [36815] # PRB (decision of 15/08/2019, RPP 0025929-56.2005.6.00.0000)
+  sources:
+    - https://www.tse.jus.br/partidos/partidos-registrados-no-tse/republicanos
+37902: # DC
+  former: [36836] # PSDC
+  sources:
+    - https://www.tse.jus.br/imprensa/noticias-tse/2018/Janeiro/tres-partidos-pedem-ao-tse-mudanca-de-nome
+    - https://temasselecionados.tse.jus.br/temas-selecionados/partido-politico/estatuto-partidario/registro-de-alteracoes
+37904: # Solidariedade: the same party under two earlier ids (SDD, SD)
+  former: [36764, 36765]
+  sources:
+    - https://www.tse.jus.br/partidos/partidos-registrados-no-tse

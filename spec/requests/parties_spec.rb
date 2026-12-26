@@ -60,6 +60,32 @@ RSpec.describe "Party pages", type: :request do
     expect(response.body).not_to include("PL 11/2023", "10.234")
   end
 
+  it "counts what was done under the party's former ids, and says so" do
+    create(:legislature, external_id: 57, starts_on: Date.new(2023, 2, 1), ends_on: Date.new(2027, 1, 31))
+    pp = create(:party, external_id: 37_903, identifier: "PP")
+    ana = create(:deputy, name: "Ana", party: pp, situation: "Exercício")
+    PartyMembership.create!(deputy: ana, party_identifier: "PP", party_external_id: 36_809,
+                            started_on: Date.new(2019, 2, 1), ended_on: Date.new(2023, 1, 31))
+    PartyMembership.create!(deputy: ana, party_identifier: "PP", party_external_id: 37_903,
+                            started_on: Date.new(2023, 2, 1), ended_on: Date.new(2027, 1, 31))
+    bill(11, Date.new(2020, 5, 1), ana)
+    bill(22, Date.new(2024, 5, 1), ana)
+
+    get party_path(pp)
+
+    expect(response.body).to include("PL 11/2020", "PL 22/2024", "nomes anteriores")
+  end
+
+  it "keeps each form's filters when the other is submitted" do
+    ana = member("Ana", state: state)
+    joined(ana, from: Date.new(2023, 1, 1))
+    bill(11, Date.new(2024, 5, 1), ana)
+
+    get party_path(party, uf: "PE", ano: "2024")
+
+    expect(response.body).to include('type="hidden" name="ano" value="2024"', 'type="hidden" name="uf" value="PE"')
+  end
+
   it "ignores filters that match nothing" do
     get party_path(party, uf: "ZZ", ano: "abc", tipo: "'--", pagina: "99")
 

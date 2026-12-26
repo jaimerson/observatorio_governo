@@ -308,6 +308,7 @@ pt-BR:
         one: "1 deputado em exercício"
         other: "%{count} deputados em exercício"
     show:
+      former_names: "Inclui o que foi feito sob os nomes anteriores deste mesmo partido."
       description: "Deputados, gastos e projetos do %{party} (%{identifier}) na Câmara."
       electoral_number: "Número eleitoral"
       members_count: "Membros"
