@@ -75,17 +75,22 @@ RSpec.describe "Câmara fetch chain" do
 
     def queued = enqueued_jobs.select { |j| j["job_class"] == "FetchPartyMembersJob" }.map { |j| j["arguments"] }
 
-    it "asks for every legislature since 2003 under each of the party's ids, then only the current one" do
+    it "asks for every list since 2003 under each of the party's ids, then only the missing and current ones" do
       party = create(:party, external_id: 37_906)
 
       described_class.enqueue_all
       expect(queued).to contain_exactly([ 37_906, 37_906, 56 ], [ 37_906, 37_906, 57 ], [ 37_906, 36_814, 56 ],
                                         [ 37_906, 36_814, 57 ])
 
-      PartyLegislatureMember.create!(party: party, legislature_number: 56, deputy_external_id: 1)
+      # One past list was read (and was empty); the other's job was given up on.
+      allow(client).to receive(:party_members).and_return("dados" => [], "links" => [])
+      described_class.perform_now(37_906, 37_906, 56)
+      described_class.perform_now(37_906, 37_906, 57)
       clear_enqueued_jobs
       described_class.enqueue_all
-      expect(queued).to contain_exactly([ 37_906, 37_906, 57 ], [ 37_906, 36_814, 57 ])
+
+      expect(queued).to contain_exactly([ 37_906, 37_906, 57 ], [ 37_906, 36_814, 56 ], [ 37_906, 36_814, 57 ])
+      expect(PartyMemberFetch.where(party: party).count).to eq(2)
     end
 
     it "stores a page, counts somebody under both ids once, and queues the next page" do
@@ -98,6 +103,7 @@ RSpec.describe "Câmara fetch chain" do
 
       expect(PartyLegislatureMember.bench_sizes(party)).to eq(56 => 2)
       expect(queued).to include([ 37_906, 36_814, 56, 2 ])
+      expect(PartyMemberFetch.count).to eq(0) # not read to the last page yet
     end
   end
 

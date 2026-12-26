@@ -9,17 +9,18 @@ class FetchPartyMembersJob < ApplicationJob
 
   queue_as :default
 
-  # Queues every party's lists: all legislatures the first time for a party, only the current one after that (past
-  # ones don't change).
+  # Queues every list never fetched, plus the current legislature's (past ones don't change).
   def self.enqueue_all(today: Date.current)
     legislatures = Legislature.where(external_id: EARLIEST.., starts_on: ..today).order(:external_id)
                               .pluck(:external_id)
     return if legislatures.empty?
 
+    fetched = PartyMemberFetch.pluck(:party_id, :source_external_id, :legislature_number).to_set
     calls = Party.order(:id).flat_map do |party|
-      known = PartyLegislatureMember.exists?(party: party, legislature_number: ...legislatures.last)
-      wanted = known ? [ legislatures.last ] : legislatures
-      party.all_external_ids.product(wanted).map { |source_id, number| [ party.external_id, source_id, number ] }
+      wanted = party.all_external_ids.product(legislatures).reject do |source_id, number|
+        number != legislatures.last && fetched.include?([ party.id, source_id, number ])
+      end
+      wanted.map { |source_id, number| [ party.external_id, source_id, number ] }
     end
     calls.each_with_index { |arguments, i| set(wait: i * SPACING).perform_later(*arguments) }
   end
@@ -27,7 +28,7 @@ class FetchPartyMembersJob < ApplicationJob
   def perform(external_id, source_id, legislature, page = 1)
     party = Party.find_by(external_id: external_id) or return
     body = camara.party_members(source_id, legislature: legislature, page: page)
-    PartyImporter.members(party, legislature, body)
+    PartyImporter.members(party, source_id, legislature, body)
     self.class.perform_later(external_id, source_id, legislature, page + 1) if Camara::Client.next_page?(body)
   end
 end

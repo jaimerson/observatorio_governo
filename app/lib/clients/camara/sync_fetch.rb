@@ -56,7 +56,7 @@ module Camara
           page = 1
           loop do
             body = patiently { @client.party_members(source_id, legislature: number, page: page) }
-            PartyImporter.members(party, number, body)
+            PartyImporter.members(party, source_id, number, body)
             break unless Client.next_page?(body)
 
             page += 1
