@@ -327,6 +327,13 @@ pt-BR:
         coverage: "Histórico de gastos completo para %{count} de %{total} membros atuais; o total pode estar incompleto."
         alignment: "Alinhamento nas votações"
         by_state: "Membros por estado"
+      history:
+        title: "Tamanho da bancada"
+        note: "Deputados que foram do partido em algum momento de cada legislatura, incluindo suplentes. Não é o número de cadeiras."
+        legislature: "Legislatura"
+        years: "Anos"
+        members: "Deputados"
+        number: "%{number}ª"
       members:
         title: "Deputados em exercício"
         state: "Estado"

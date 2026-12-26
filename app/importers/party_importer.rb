@@ -29,6 +29,15 @@ class PartyImporter
                   members_count: count(status["totalMembros"]), sworn_in_count: count(status["totalPosse"]))
   end
 
+  # One page of GET /partidos/{id}/membros for a legislature. Idempotent.
+  def self.members(party, legislature, body)
+    rows = body.fetch("dados").filter_map do |item|
+      id = item["id"] or next
+      { party_id: party.id, legislature_number: legislature, deputy_external_id: id }
+    end
+    PartyLegislatureMember.insert_all(rows, unique_by: %i[party_id legislature_number deputy_external_id]) if rows.any?
+  end
+
   # The API sends numbers as strings, or null.
   def self.count(value) = Integer(value.to_s, 10, exception: false)
   private_class_method :count

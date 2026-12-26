@@ -17,6 +17,7 @@ module Camara
       fetch_parties
       fetch_deputies
       fetch_party_details
+      fetch_party_members
       fetch_deputy_details
       fetch_legislature_members
       fetch_current_stats
@@ -43,6 +44,24 @@ module Camara
     def fetch_party_details
       each_with_progress("party details", Party.order(:id)) do |party|
         PartyImporter.detail(party, patiently { @client.party(party.external_id) })
+      end
+    end
+
+    # Each party's members in each legislature since 2003 (the size of the bench over time).
+    def fetch_party_members
+      numbers = Legislature.where(external_id: FetchPartyMembersJob::EARLIEST.., starts_on: ..Date.current)
+                           .order(:external_id).pluck(:external_id)
+      each_with_progress("party members", Party.order(:id)) do |party|
+        party.all_external_ids.product(numbers).each do |source_id, number|
+          page = 1
+          loop do
+            body = patiently { @client.party_members(source_id, legislature: number, page: page) }
+            PartyImporter.members(party, number, body)
+            break unless Client.next_page?(body)
+
+            page += 1
+          end
+        end
       end
     end
 

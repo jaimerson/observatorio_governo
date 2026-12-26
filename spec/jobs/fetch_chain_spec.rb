@@ -66,6 +66,41 @@ RSpec.describe "Câmara fetch chain" do
     end
   end
 
+  describe FetchPartyMembersJob do
+    before do
+      create(:legislature, external_id: 51, starts_on: Date.new(1999, 2, 1), ends_on: Date.new(2003, 1, 31))
+      create(:legislature, external_id: 56, starts_on: Date.new(2019, 2, 1), ends_on: Date.new(2023, 1, 31))
+      create(:legislature, external_id: 57, starts_on: Date.new(2023, 2, 1), ends_on: Date.new(2027, 1, 31))
+    end
+
+    def queued = enqueued_jobs.select { |j| j["job_class"] == "FetchPartyMembersJob" }.map { |j| j["arguments"] }
+
+    it "asks for every legislature since 2003 under each of the party's ids, then only the current one" do
+      party = create(:party, external_id: 37_906)
+
+      described_class.enqueue_all
+      expect(queued).to contain_exactly([ 37_906, 37_906, 56 ], [ 37_906, 37_906, 57 ], [ 37_906, 36_814, 56 ],
+                                        [ 37_906, 36_814, 57 ])
+
+      PartyLegislatureMember.create!(party: party, legislature_number: 56, deputy_external_id: 1)
+      clear_enqueued_jobs
+      described_class.enqueue_all
+      expect(queued).to contain_exactly([ 37_906, 37_906, 57 ], [ 37_906, 36_814, 57 ])
+    end
+
+    it "stores a page, counts somebody under both ids once, and queues the next page" do
+      party = create(:party, external_id: 37_906)
+      allow(client).to receive(:party_members).and_return("dados" => [ { "id" => 7 }, { "id" => 8 } ],
+                                                          "links" => [ { "rel" => "next" } ])
+
+      described_class.perform_now(37_906, 37_906, 56)
+      described_class.perform_now(37_906, 36_814, 56)
+
+      expect(PartyLegislatureMember.bench_sizes(party)).to eq(56 => 2)
+      expect(queued).to include([ 37_906, 36_814, 56, 2 ])
+    end
+  end
+
   describe FetchPartyDetailJob do
     it "sets the party's leader" do
       party = create(:party, external_id: 5)

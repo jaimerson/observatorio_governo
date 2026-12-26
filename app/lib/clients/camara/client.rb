@@ -71,6 +71,11 @@ module Camara
     # GET /partidos/{id}
     def party(id) = get("/partidos/#{Integer(id)}")
 
+    # GET /partidos/{id}/membros: the deputies who were in the party during a legislature.
+    def party_members(id, legislature:, page: 1)
+      get("/partidos/#{Integer(id)}/membros", idLegislatura: Integer(legislature), pagina: page, itens: 100)
+    end
+
     # GET /deputados -> deputies of the current legislature
     def deputies(page: 1, per_page: 100, legislature: nil)
       get("/deputados",

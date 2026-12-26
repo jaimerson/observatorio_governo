@@ -27,6 +27,11 @@ namespace :fetch do
     Camara::SyncFetch.new.fetch_party_details
   end
 
+  desc "Fetch each party's members by legislature (needs parties and legislatures)"
+  task party_members: :environment do
+    Camara::SyncFetch.new.fetch_party_members
+  end
+
   desc "Fetch full deputy details (/deputados/{id}); FORCE=1 refetches deputies already fetched"
   task deputy_details: :environment do
     Camara::SyncFetch.new.fetch_deputy_details(force: ENV["FORCE"].present?)

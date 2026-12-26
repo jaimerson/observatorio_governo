@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_26_154355) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_161729) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -194,6 +194,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_154355) do
     t.index ["leader_id"], name: "index_parties_on_leader_id"
   end
 
+  create_table "party_legislature_members", force: :cascade do |t|
+    t.bigint "party_id", null: false
+    t.integer "legislature_number", null: false
+    t.integer "deputy_external_id", null: false
+    t.index ["party_id", "legislature_number", "deputy_external_id"], name: "idx_on_party_id_legislature_number_deputy_external__b566fd0ecc", unique: true
+  end
+
   create_table "party_memberships", force: :cascade do |t|
     t.bigint "deputy_id", null: false
     t.string "party_identifier", null: false
@@ -303,6 +310,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_154355) do
   add_foreign_key "legislature_memberships", "legislatures"
   add_foreign_key "office_periods", "deputies"
   add_foreign_key "parties", "deputies", column: "leader_id", on_delete: :nullify
+  add_foreign_key "party_legislature_members", "parties", on_delete: :cascade
   add_foreign_key "party_memberships", "deputies", on_delete: :cascade
   add_foreign_key "proposition_authorships", "deputies"
   add_foreign_key "proposition_authorships", "propositions"
