@@ -63,28 +63,12 @@ class PartyViewModel
 
   # --- Bills -----------------------------------------------------------------
 
-  def years
-    @years ||= PartyAttribution.party_bills(party).distinct.pluck(:year).compact.sort.reverse
-  end
-
-  def types
-    @types ||= PartyAttribution.party_bills(party).distinct.pluck(:type_code).sort
-  end
-
-  def year = (Integer(@year_param, 10, exception: false).presence_in(years))
-  def type = @type_param.presence_in(types)
-
-  def bills
-    @bills ||= begin
-      scope = PartyAttribution.party_bills(party)
-      scope = scope.where(year: year) if year
-      scope = scope.where(type_code: type) if type
-      Paginated.new(scope.order(presented_on: :desc, id: :desc), page: @page)
-    end
+  def bill_list
+    @bill_list ||= BillList.new(PartyAttribution.party_bills(party), year: @year_param, type: @type_param, page: @page)
   end
 
   # The filters to keep while paging.
-  def query = { uf: state&.abbreviation, ano: year, tipo: type }.compact
+  def query = { uf: state&.abbreviation, **bill_list.query }.compact
 
   private
 

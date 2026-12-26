@@ -1,0 +1,25 @@
+<% content_for :title, t(".title") %>
+<% content_for :description, t(".intro") %>
+
+<div class="mx-auto w-full max-w-4xl px-4 py-8">
+  <%= render "shared/breadcrumbs", items: [ [ t("breadcrumbs.states"), nil ] ] %>
+
+  <h1 class="text-3xl font-semibold tracking-tight text-slate-900"><%= t(".title") %></h1>
+  <p class="mt-2 text-slate-600"><%= t(".intro") %></p>
+
+  <% if @states.any? %>
+    <ul class="mt-6 grid gap-3 sm:grid-cols-3">
+      <% @states.each do |state| %>
+        <li>
+          <%= link_to state_path(state), class: "block rounded-xl border border-slate-200 bg-white p-4 shadow-sm hover:border-emerald-300 hover:shadow" do %>
+            <span class="font-semibold text-slate-900"><%= state.abbreviation %></span>
+            <span class="block text-sm text-slate-600"><%= state.name %></span>
+            <span class="mt-2 block text-sm text-slate-500"><%= t(".deputies", count: @counts.fetch(state.id, 0)) %></span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="mt-8 rounded-xl border border-dashed border-slate-300 bg-white p-6 text-slate-600"><%= t(".none") %></p>
+  <% end %>
+</div>

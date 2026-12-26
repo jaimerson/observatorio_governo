@@ -8,6 +8,7 @@ en:
         pt-BR: Português (Brasil)
         en: English (US)
     nav:
+      states: "States"
       parties: Parties
       propositions: Bills
     footer:
@@ -163,6 +164,7 @@ en:
         collecting: We are still collecting the voting history; older votes may not show up yet.
 
   breadcrumbs:
+    states: "States"
     parties: Parties
     label: You are here
     home: Home
@@ -329,12 +331,45 @@ en:
         state: "State"
         all_states: "All states"
         none: "No sitting deputy."
-      bills:
-        title: "Bills"
-        note: "Bills deputies presented while they were in the party. Older mandates may lack that information."
-        year: "Year"
-        type: "Type"
-        all: "All"
-        count:
-          one: "1 bill"
-          other: "%{count} bills"
+      bills_note: "Bills deputies presented while they were in the party. Older mandates may lack that information."
+
+  shared:
+    bills:
+      title: "Bills"
+      year: "Year"
+      type: "Type"
+      all: "All"
+      filter: "Filter"
+      count:
+        one: "1 bill"
+        other: "%{count} bills"
+
+  states:
+    index:
+      title: "States"
+      intro: "The 26 states and the Federal District, with the sitting federal deputies of each."
+      none: "No state loaded yet."
+      deputies:
+        one: "1 sitting deputy"
+        other: "%{count} sitting deputies"
+    show:
+      description: "Federal deputies, spending and bills of the %{state} bench."
+      bench:
+        one: "1 sitting deputy"
+        other: "%{count} sitting deputies"
+      bills_note: "Bills presented by the deputies who sit for the state today."
+      stats:
+        title: "Figures"
+        spending: "Parliamentary quota spending"
+        average:
+          one: "%{value} per deputy on average (1 deputy)"
+          other: "%{value} per deputy on average (%{count} deputies)"
+        spending_note: "Since %{date}, adding up the spending of the deputies who sit for the state today."
+        coverage: "Spending history is complete for %{count} of %{total} current deputies; the total may be short."
+        votes: "How the bench voted"
+        by_party: "Bench by party"
+      members:
+        title: "Sitting deputies"
+        party: "Party"
+        all_parties: "All parties"
+        none: "No sitting deputy."
