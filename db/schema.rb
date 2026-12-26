@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_26_150237) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_151103) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -215,6 +215,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_150237) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "full_text_url"
+    t.datetime "authors_fetched_at"
     t.index ["external_id"], name: "index_propositions_on_external_id", unique: true
     t.index ["presented_on"], name: "index_propositions_on_presented_on"
     t.index ["status_code"], name: "index_propositions_on_status_code"
@@ -228,6 +229,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_150237) do
     t.datetime "updated_at", null: false
     t.index ["abbreviation"], name: "index_states_on_abbreviation", unique: true
     t.index ["external_id"], name: "index_states_on_external_id", unique: true
+  end
+
+  create_table "unknown_deputies", force: :cascade do |t|
+    t.bigint "external_id", null: false
+    t.bigint "legislature_ids", default: [], null: false, array: true
+    t.bigint "proposition_ids", default: [], null: false, array: true
+    t.datetime "requested_at"
+    t.datetime "failed_at"
+    t.datetime "resolved_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["external_id"], name: "index_unknown_deputies_on_external_id", unique: true
   end
 
   create_table "votes", force: :cascade do |t|
@@ -274,6 +287,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_150237) do
     t.datetime "detail_failed_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "votes_missing", default: [], null: false, array: true
     t.index ["external_id"], name: "index_votings_on_external_id", unique: true
     t.index ["voted_on", "id"], name: "index_votings_on_voted_on_and_id"
     t.index ["votes_fetched_at"], name: "index_votings_pending_votes", where: "(votes_fetched_at IS NULL)"

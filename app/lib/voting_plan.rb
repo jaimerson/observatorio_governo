@@ -1,6 +1,6 @@
 # Which months of votings are still to fetch. Votings are shared by every deputy (the API has one list
 # of votings and, for each, everyone's vote), so history is walked month by month, newest first, not per deputy.
-# The oldest month worth having is the start of the oldest legislature any of our deputies sat in.
+# The oldest month worth having is the start of the oldest legislature any deputy in office sat in.
 module VotingPlan
   EARLIEST = Date.new(1999, 2, 1) # the API's votings start around here
   COMPLETE_CACHE_FOR = 10.minutes
@@ -8,7 +8,8 @@ module VotingPlan
   module_function
 
   def floor
-    started = Legislature.joins(:memberships).minimum(:starts_on)
+    # Deputies in office only: the ones who left must not push the history (and so the deputies to fetch) back.
+    started = Legislature.joins(memberships: :deputy).merge(Deputy.in_office).minimum(:starts_on)
     [ started || Date.current.beginning_of_year, EARLIEST ].max.beginning_of_month
   end
 

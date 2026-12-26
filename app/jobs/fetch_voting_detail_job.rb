@@ -12,6 +12,9 @@ class FetchVotingDetailJob < ApplicationJob
     VotingImporter.detail(voting, camara.voting(external_id)).each do |proposition_id|
       FetchPropositionStatusJob.perform_later(proposition_id)
     end
+    voting.propositions.where(authors_fetched_at: nil).pluck(:external_id).each do |proposition_id|
+      FetchPropositionAuthorsJob.perform_later(proposition_id)
+    end
     VotingMonth.for(voting.voted_on.year, voting.voted_on.month).settle!
   end
 

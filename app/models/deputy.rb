@@ -67,6 +67,11 @@ class Deputy < ApplicationRecord
       .or(in_office.where(listed_at: ...LISTED_WITHIN.ago))
   end
 
+  # An ORDER BY term: deputies in office before everyone else.
+  def self.in_office_first
+    Arel.sql(sanitize_sql_array([ "(deputies.situation IS NOT DISTINCT FROM ?) DESC", IN_OFFICE ]))
+  end
+
   # Who the daily statistics pass covers: deputies in office, and anyone whose time in office is still open in
   # our records (they just left, and their history must be read again to close it).
   def self.in_stats_pass = in_office.or(where(id: OfficePeriod.where(ended_on: nil).select(:deputy_id)))

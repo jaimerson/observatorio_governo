@@ -102,6 +102,9 @@ module Camara
     # GET /proposicoes/{id}: includes statusProposicao
     def proposition(id) = get("/proposicoes/#{Integer(id)}")
 
+    # GET /proposicoes/{id}/autores (not paginated): everyone who signed it, deputies or not.
+    def proposition_authors(id) = get("/proposicoes/#{Integer(id)}/autores")
+
     # GET /votacoes of a date range (the API refuses more than three months), newest first.
     def votings(from:, to:, page: 1)
       get("/votacoes", dataInicio: from.iso8601, dataFim: to.iso8601, pagina: page, itens: 100,

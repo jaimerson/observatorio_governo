@@ -26,6 +26,19 @@ class PropositionImporter
     )
   end
 
+  # GET /proposicoes/{id}/autores: links the bill to the deputies among its authors (the others, such as senators
+  # or the Executive, have no deputy URI). Deputies we don't have are noted, to be fetched.
+  def self.authors(proposition, body)
+    ids = body.fetch("dados").filter_map do |author|
+      Camara::Client.id_from_uri(author["uri"]) if author["uri"].to_s.match?(%r{/deputados/\d+\z})
+    end
+    known = Deputy.where(external_id: ids).pluck(:external_id, :id).to_h
+    rows = known.values.map { |deputy_id| { deputy_id: deputy_id, proposition_id: proposition.id } }
+    PropositionAuthorship.insert_all(rows, unique_by: %i[deputy_id proposition_id]) if rows.any?
+    UnknownDeputy.note(ids - known.keys, proposition_id: proposition.id)
+    proposition.update_columns(authors_fetched_at: Time.current)
+  end
+
   def self.attributes_from_api(item)
     {
       external_id: item.fetch("id"),

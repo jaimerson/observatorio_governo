@@ -26,6 +26,17 @@ class Voting < ApplicationRecord
   }
   # Anything still to fetch, in one condition.
   scope :unfinished, -> { votes_pending.or(details_pending) }
+  # The API lists more voters than we hold.
+  scope :incomplete, -> { where("votes_total > (SELECT COUNT(*) FROM votes WHERE votes.voting_id = votings.id)") }
+  # Some of the voters we did not have now exist, and none of the others is still being fetched.
+  scope :ready_to_refetch, lambda {
+    where(<<~SQL.squish, lost: UnknownDeputy::RETRY_LOST_AFTER.ago)
+      cardinality(votings.votes_missing) > 0
+      AND EXISTS (SELECT 1 FROM deputies d WHERE d.external_id = ANY(votings.votes_missing))
+      AND NOT EXISTS (SELECT 1 FROM unknown_deputies u WHERE u.external_id = ANY(votings.votes_missing)
+                       AND u.resolved_at IS NULL AND u.failed_at IS NULL AND u.requested_at > :lost)
+    SQL
+  }
   # Not given up on during the last few hours (see VotingMonth::RETRY_FAILED_AFTER).
   scope :votes_not_failed_lately, -> { where("votes_failed_at IS NULL OR votes_failed_at < ?", VotingMonth::RETRY_FAILED_AFTER.ago) }
   scope :detail_not_failed_lately, -> { where("detail_failed_at IS NULL OR detail_failed_at < ?", VotingMonth::RETRY_FAILED_AFTER.ago) }

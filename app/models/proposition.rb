@@ -24,6 +24,10 @@ class Proposition < ApplicationRecord
   # Bills are addressed by the API's id in URLs.
   def to_param = external_id.to_s
 
+  # Voted on by name.
+  scope :voted, lambda {
+    where("EXISTS (SELECT 1 FROM voting_propositions vp WHERE vp.proposition_id = propositions.id)")
+  }
   scope :projects, -> { where(type_code: PROJECT_TYPES) }
   scope :became_law, -> { where(status_code: BECAME_LAW) }
   scope :awaiting_senate, -> { where(status_code: AWAITING_SENATE) }

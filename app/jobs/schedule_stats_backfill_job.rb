@@ -17,7 +17,7 @@ class ScheduleStatsBackfillJob < ApplicationJob
   def self.queue_deputies(limit: nil, spacing: SPACING)
     scope = Deputy.where(backfill_completed_at: nil)
                   .where("backfill_requested_at IS NULL OR backfill_requested_at < ?", CLAIM_FOR.ago)
-                  .order(Arel.sql("backfill_requested_at ASC NULLS FIRST"), :id)
+                  .order(Deputy.in_office_first, Arel.sql("backfill_requested_at ASC NULLS FIRST"), :id)
     deputies = (limit ? scope.limit(limit) : scope).to_a
     Deputy.where(id: deputies).update_all(backfill_requested_at: Time.current)
     deputies.each_with_index { |deputy, i|

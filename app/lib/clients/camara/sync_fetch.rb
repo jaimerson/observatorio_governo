@@ -113,6 +113,17 @@ module Camara
       fetch_votings(months: VotingPlan.next_months(limit))
     end
 
+    # The deputies noted as missing (see UnknownDeputy) that are not fetched yet, up to `limit`; then the votings
+    # that were waiting for them. What FetchUnknownDeputyJob and RefetchVotesJob do.
+    def fetch_unknown_deputies(limit: 20)
+      each_with_progress("unknown deputies", UnknownDeputy.where(resolved_at: nil).order(:id).limit(limit)) do |record|
+        deputy = DeputyImporter.detail(patiently { @client.deputy(record.external_id) })
+        UnknownDeputy.resolve(deputy)
+        OfficePeriodImporter.history(deputy, patiently { @client.deputy_history(record.external_id) })
+      end
+      each_with_progress("votes refetched", Voting.ready_to_refetch.newest_first) { |voting| fetch_voting(voting) }
+    end
+
     private
 
     # One voting's votes and, when some are ours, the bills it was about (and the status of new projects).
@@ -123,6 +134,9 @@ module Camara
       VotingImporter.detail(voting, patiently { @client.voting(voting.external_id) }).each do |external_id|
         PropositionImporter.status(Proposition.find_by!(external_id: external_id),
                                    patiently { @client.proposition(external_id) })
+      end
+      voting.propositions.where(authors_fetched_at: nil).find_each do |proposition|
+        PropositionImporter.authors(proposition, patiently { @client.proposition_authors(proposition.external_id) })
       end
     end
 
