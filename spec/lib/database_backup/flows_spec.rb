@@ -111,6 +111,7 @@ RSpec.describe "database backup flows" do
 
       expect(sql).to include("DELETE FROM candidacies WHERE deputy_id IS NULL;")
       expect(sql).to include("DELETE FROM declared_assets WHERE candidacy_id IN")
+      expect(sql).to include("UPDATE news_articles SET description = NULL;")
     end
   end
 

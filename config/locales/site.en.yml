@@ -52,6 +52,7 @@ en:
         votes: "We also store the Chamber's votings and how each deputy voted in roll-call votes (Yes, No, Abstention, etc.), which are public."
         bills: "We also store the bills (propositions) each deputy has authored, with a link to each one's page on the Chamber's website."
         basis: "This data is publicly accessible, and we process it on the basis of the purpose, good faith and public interest that justified its publication (art. 7, §§ 3 and 4, of the LGPD) and Brazil's Access to Information Law (Law No. 12,527/2011)."
+        news: "We also read the RSS feeds of these news outlets: %{outlets}. For each article we keep only the headline, the link, the date and the summary published in the feed itself, always with a link to the original. These are already published news stories, which may mention people; we process them on the basis of the legitimate interest in informing about the public conduct of elected representatives (art. 7, IX, of the LGPD). These stories are kept with no deletion deadline. To ask for a story to be corrected or removed here, write to the contact e-mail below."
         correction: "To correct a piece of information, the source is the Chamber of Deputies: we reflect the correction in the next refresh."
       visitors:
         title: Data about people who visit the site
