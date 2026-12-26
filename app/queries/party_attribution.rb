@@ -23,8 +23,28 @@ module PartyAttribution
                          .distinct.count(:proposition_id)
   end
 
-  def join_memberships(deputy_column, date_column)
-    "LEFT JOIN party_memberships ON party_memberships.deputy_id = #{deputy_column} " \
+  # The spending dated from `from` on made by deputies while in this party: [cents, how many deputies].
+  def party_spending(party, from:)
+    scope = Expense.joins(:expense_month)
+                   .joins(join_memberships("expense_months.deputy_id", SPENT_ON, kind: "JOIN"))
+                   .where(party_memberships: { party_external_id: party.external_id })
+                   .where("#{SPENT_ON} >= ?", from)
+    cents, deputies = scope.pick(Arel.sql("SUM(expenses.document_cents - expenses.disallowed_cents), " \
+                                          "COUNT(DISTINCT expense_months.deputy_id)"))
+    [ cents.to_i, deputies.to_i ]
+  end
+
+  # Bills (projects) a deputy authored or co-authored while in this party.
+  def party_bills(party)
+    authored = PropositionAuthorship
+               .joins(:proposition)
+               .joins(join_memberships("proposition_authorships.deputy_id", "propositions.presented_on", kind: "JOIN"))
+               .where(party_memberships: { party_external_id: party.external_id })
+    Proposition.projects.where(id: authored.select(:proposition_id))
+  end
+
+  def join_memberships(deputy_column, date_column, kind: "LEFT JOIN")
+    "#{kind} party_memberships ON party_memberships.deputy_id = #{deputy_column} " \
     "AND #{date_column} BETWEEN party_memberships.started_on AND party_memberships.ended_on"
   end
   private_class_method :join_memberships

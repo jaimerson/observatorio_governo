@@ -7,4 +7,6 @@ class Party < ApplicationRecord
 
   validates :external_id, presence: true, uniqueness: true
   validates :identifier, :name, presence: true
+
+  def to_param = "#{id}-#{identifier.parameterize}"
 end

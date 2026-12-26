@@ -8,6 +8,7 @@ pt-BR:
         pt-BR: Português (Brasil)
         en: English (US)
     nav:
+      parties: Partidos
       propositions: Proposições
     footer:
       github: Código-fonte no GitHub
@@ -162,6 +163,7 @@ pt-BR:
         collecting: Estamos reunindo o histórico de votações; votos mais antigos podem ainda não aparecer.
 
   breadcrumbs:
+    parties: Partidos
     label: Você está em
     home: Início
     propositions: Proposições
@@ -296,3 +298,43 @@ pt-BR:
 
   errors_page:
     not_found: Página não encontrada
+
+  parties:
+    index:
+      title: "Partidos"
+      intro: "Os partidos da Câmara dos Deputados e seus deputados em exercício."
+      none: "Nenhum partido carregado ainda."
+      deputies:
+        one: "1 deputado em exercício"
+        other: "%{count} deputados em exercício"
+    show:
+      description: "Deputados, gastos e projetos do %{party} (%{identifier}) na Câmara."
+      electoral_number: "Número eleitoral"
+      members_count: "Membros"
+      sworn_in_count: "Empossados na legislatura"
+      leader: "Líder na Câmara:"
+      filter: "Filtrar"
+      stats:
+        title: "Números"
+        spending: "Gastos da cota parlamentar"
+        average:
+          one: "Média de %{value} por deputado (1 deputado)"
+          other: "Média de %{value} por deputado (%{count} deputados)"
+        spending_note: "Desde %{date}, contando cada gasto para o partido do deputado na data do documento."
+        coverage: "Histórico de gastos completo para %{count} de %{total} membros atuais; o total pode estar incompleto."
+        alignment: "Alinhamento nas votações"
+        by_state: "Membros por estado"
+      members:
+        title: "Deputados em exercício"
+        state: "Estado"
+        all_states: "Todos os estados"
+        none: "Nenhum deputado em exercício."
+      bills:
+        title: "Projetos"
+        note: "Projetos apresentados por deputados enquanto estavam no partido. Mandatos antigos podem não ter essa informação."
+        year: "Ano"
+        type: "Tipo"
+        all: "Todos"
+        count:
+          one: "1 projeto"
+          other: "%{count} projetos"

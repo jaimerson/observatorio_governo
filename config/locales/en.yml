@@ -8,6 +8,7 @@ en:
         pt-BR: Português (Brasil)
         en: English (US)
     nav:
+      parties: Parties
       propositions: Bills
     footer:
       github: Source code on GitHub
@@ -162,6 +163,7 @@ en:
         collecting: We are still collecting the voting history; older votes may not show up yet.
 
   breadcrumbs:
+    parties: Parties
     label: You are here
     home: Home
     propositions: Bills
@@ -296,3 +298,43 @@ en:
 
   errors_page:
     not_found: Page not found
+
+  parties:
+    index:
+      title: "Parties"
+      intro: "The parties in the Chamber of Deputies and their sitting deputies."
+      none: "No party loaded yet."
+      deputies:
+        one: "1 sitting deputy"
+        other: "%{count} sitting deputies"
+    show:
+      description: "Deputies, spending and bills of %{party} (%{identifier}) in the Chamber."
+      electoral_number: "Electoral number"
+      members_count: "Members"
+      sworn_in_count: "Sworn in this legislature"
+      leader: "Leader in the Chamber:"
+      filter: "Filter"
+      stats:
+        title: "Figures"
+        spending: "Parliamentary quota spending"
+        average:
+          one: "%{value} per deputy on average (1 deputy)"
+          other: "%{value} per deputy on average (%{count} deputies)"
+        spending_note: "Since %{date}, counting each expense for the party the deputy was in on the document's date."
+        coverage: "Spending history is complete for %{count} of %{total} current members; the total may be short."
+        alignment: "Alignment on roll calls"
+        by_state: "Members by state"
+      members:
+        title: "Sitting deputies"
+        state: "State"
+        all_states: "All states"
+        none: "No sitting deputy."
+      bills:
+        title: "Bills"
+        note: "Bills deputies presented while they were in the party. Older mandates may lack that information."
+        year: "Year"
+        type: "Type"
+        all: "All"
+        count:
+          one: "1 bill"
+          other: "%{count} bills"
