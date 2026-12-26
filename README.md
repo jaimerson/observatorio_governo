@@ -158,8 +158,10 @@ no docker-compose. Elasticsearch is a single node with security off, listening o
 localhost only (`ELASTICSEARCH_URL`, default `http://localhost:9200`), with a 512 MB
 heap; it is installed in `/opt/elasticsearch` by the Dockerfile.
 
-- `postCreateCommand` → `.devcontainer/setup.sh`: starts services, runs
-  `bundle install`, prepares the development and test databases.
+- `postCreateCommand` → `.devcontainer/setup.sh`: starts services, installs
+  the Claude Code hook of [rtk](https://github.com/rtk-ai/rtk) (it shortens command output so
+  agents use fewer tokens; only inside the container), runs `bundle install`, prepares the
+  development and test databases.
 - `postStartCommand` → `.devcontainer/start-services.sh`: starts PostgreSQL,
   Redis and Elasticsearch on every container start (idempotent; rerun it anytime;
   Elasticsearch takes up to a minute to come up).

@@ -154,6 +154,11 @@ script/load_test.rb      # load test a production-mode server on this machine (d
 bundle exec rails fetch:all   # or fetch:states, :legislatures, :parties, :deputies, ...
 ```
 
+In the devcontainer a Claude Code hook runs many commands through [rtk](https://github.com/rtk-ai/rtk),
+which shortens their output: `bundle exec rspec` becomes `rtk rspec`, and so on. A summary can leave out what you need
+(for a failed example, the "expected / got" lines): run the `rtk recall ID` it prints to see the full output, or
+`rtk bypass COMMAND` for the raw output of a command.
+
 ## Testing
 
 - Examples tagged `:search` run against the real local Elasticsearch (index prefix
