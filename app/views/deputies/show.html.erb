@@ -42,6 +42,7 @@
         </p>
       <% end %>
     </div>
+    <div class="sm:ml-auto"><%= render "follows/button", kind: "deputado", target: @deputy, followed: @page.followed %></div>
   </header>
 
   <% unless @deputy.details_fetched? %>

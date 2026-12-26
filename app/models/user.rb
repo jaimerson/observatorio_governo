@@ -1,6 +1,8 @@
 # Somebody with an account: name, e-mail, Google's subject id if they use Google, our session token, and whether they
 # agreed to us storing who they follow. Nothing else.
 class User < ApplicationRecord
+  has_many :follows, dependent: :delete_all
+
   # The text of the consent shown at sign-up. Bump it when the wording changes in substance.
   FOLLOWS_CONSENT_VERSION = "2026-12-26".freeze
 
@@ -27,9 +29,12 @@ class User < ApplicationRecord
     update!(follows_consented_at: Time.current, follows_consent_version: FOLLOWS_CONSENT_VERSION)
   end
 
-  # Withdrawing it must delete what was followed (#37 adds the follows).
+  # Withdrawing it deletes what was followed.
   def withdraw_follows_consent!
-    update!(follows_consented_at: nil, follows_consent_version: nil)
+    transaction do
+      follows.delete_all
+      update!(follows_consented_at: nil, follows_consent_version: nil)
+    end
   end
 
   # The token the login cookie must match; nil when signed out, or if the encryption keys have changed.

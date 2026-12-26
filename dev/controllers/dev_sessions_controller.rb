@@ -2,7 +2,6 @@
 # development (config/environments/development.rb and config/routes.rb).
 class DevSessionsController < ApplicationController
   def create
-    sign_in(User.samples.find(params[:user_id]))
-    redirect_to account_path, status: :see_other
+    redirect_to sign_in(User.samples.find(params[:user_id])), status: :see_other
   end
 end

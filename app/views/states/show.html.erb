@@ -9,7 +9,7 @@
     <%= render "shared/breadcrumbs", items: [ [ t("breadcrumbs.states"), states_path ], [ state.abbreviation, nil ] ] %>
     <h1 class="text-3xl font-semibold tracking-tight text-slate-900"><%= state.name %> <span class="text-slate-500">(<%= state.abbreviation %>)</span></h1>
     <p class="mt-1 text-lg text-slate-600"><%= t(".bench", count: vm.members_total) %></p>
-    <%# The Follow button (#37) goes here. %>
+    <div class="mt-3"><%= render "follows/button", kind: "estado", target: state, followed: @followed %></div>
   </header>
 
   <section aria-labelledby="stats-heading">

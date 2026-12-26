@@ -3,7 +3,9 @@ class AccountsController < ApplicationController
   before_action :private_page
   before_action :require_user
 
-  def show; end
+  def show
+    @follows = current_user.follows.includes(:deputy, :party, :state).order(:created_at).to_a
+  end
 
   def consent
     params[:follows_consent] == "1" ? current_user.give_follows_consent! : current_user.withdraw_follows_consent!

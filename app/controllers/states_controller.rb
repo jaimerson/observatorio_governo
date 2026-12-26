@@ -11,5 +11,6 @@ class StatesController < ApplicationController
   def show
     state = State.find_by!(abbreviation: params[:id].to_s.upcase)
     @view_model = StateViewModel.new(state, params.slice(:partido, :ano, :tipo, :pagina))
+    @followed = followed?(state)
   end
 end

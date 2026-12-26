@@ -63,6 +63,7 @@ pt-BR:
         why: "Usamos esses dados para reconhecer você e, com o seu consentimento, guardar quem você segue, que nunca é mostrado a outras pessoas. A base legal é a execução do serviço que você pediu (art. 7º, V, da LGPD) e, para a lista de quem você segue, o seu consentimento (art. 7º, I, e art. 11, I), que você pode retirar na página da conta."
         how: "A entrada é feita com a sua conta Google. O Google (Google LLC, Estados Unidos) fica sabendo que você entrou neste site e nos informa nome, e-mail e identificador, o que pode envolver transferência internacional de dados (LGPD, art. 33)."
         keep: "Mantemos a conta até você excluí-la, na própria página da conta; a exclusão apaga o registro na hora. Cópias de segurança do banco podem conservá-lo até serem descartadas."
+        follows: "Se você seguir um deputado, um partido ou um estado, guardamos essa escolha. Como ela pode revelar opiniões políticas, é um dado sensível: só a tratamos com o seu consentimento específico (art. 11, I), nunca a mostramos a outras pessoas e ela é apagada quando você deixa de seguir, retira o consentimento ou exclui a conta."
       third_parties:
         title: Terceiros
         photos: "As fotos dos deputados são carregadas diretamente dos servidores da Câmara dos Deputados (camara.leg.br). Ao exibir uma foto, seu navegador se conecta a esses servidores, que veem seu endereço IP, conforme as políticas deles."

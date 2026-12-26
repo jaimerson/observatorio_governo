@@ -14,7 +14,8 @@
 #   page.news, page.more_news                     # NewsArticle x NEWS (newest first), and whether more exist
 #   page.stats                                    # what DeputyStatsDecorator turns into cards
 class DeputyPageQuery
-  Page = Data.define(:deputy, :votes, :more_votes, :votes_history_complete, :declarations, :stats, :news, :more_news)
+  Page = Data.define(:deputy, :votes, :more_votes, :votes_history_complete, :declarations, :stats, :news, :more_news,
+                     :followed)
   NEWS = 5
   Declaration = Data.define(:election_year, :assets_total_cents)
   # The figures behind the statistics cards (DeputyStatsDecorator). Each is nil until what it needs is fetched, and
@@ -156,15 +157,18 @@ class DeputyPageQuery
                          JOIN fetched f ON f.year = EXTRACT(year FROM mo.m) AND f.month = EXTRACT(month FROM mo.m)),
           'all_expected', (SELECT count(*) FROM months))
       END AS spending_json,
-      CASE WHEN d.propositions_fetched_at IS NOT NULL THEN (SELECT to_jsonb(bills) FROM bills) END AS bills_json
+      CASE WHEN d.propositions_fetched_at IS NOT NULL THEN (SELECT to_jsonb(bills) FROM bills) END AS bills_json,
+      EXISTS (SELECT 1 FROM follows f WHERE f.user_id = :user_id AND f.deputy_id = d.id) AS followed
     FROM deputies d
     WHERE d.id = :id
     SQL
   end
 
-  def self.call(id, today: Date.current) = new(id, today).call
+  # `user_id`: who is looking, when signed in, to know whether they follow the deputy.
+  def self.call(id, today: Date.current, user_id: nil) = new(id, today, user_id).call
 
-  def initialize(id, today)
+  def initialize(id, today, user_id = nil)
+    @user_id = user_id
     @id = Integer(id.to_s[/\A\d+/] || -1)
     @today = today
   end
@@ -183,14 +187,14 @@ class DeputyPageQuery
              declarations: row[:declarations_json].map { |d|
  Declaration.new(d["election_year"], d["assets_total_cents"]) },
              stats: stats, news: row[:news_json].first(NEWS).map { |news| NewsArticle.instantiate(news) },
-             more_news: row[:news_json].size > NEWS)
+             more_news: row[:news_json].size > NEWS, followed: row[:followed])
   end
 
   private
 
   def binds
-    { id: @id, today: @today, earliest: EARLIEST_DATE, votes_limit: DeputyVotesViewModel::PER_PAGE + 1,
-      news_limit: NEWS + 1,
+    { id: @id, user_id: @user_id, today: @today, earliest: EARLIEST_DATE,
+      votes_limit: DeputyVotesViewModel::PER_PAGE + 1, news_limit: NEWS + 1,
       project_types: Proposition::PROJECT_TYPES, approved: Proposition::APPROVED, became_law: Proposition::BECAME_LAW,
       awaiting_senate: Proposition::AWAITING_SENATE }
   end

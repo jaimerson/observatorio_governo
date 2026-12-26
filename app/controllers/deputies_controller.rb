@@ -17,7 +17,8 @@ class DeputiesController < ApplicationController
   end
 
   def show
-    @page = DeputyPageQuery.call(params[:id]) # everything the page shows, in one query
+    @page = DeputyPageQuery.call(params[:id], user_id: current_user&.id) # everything the page shows, in one query
+    private_page if current_user
     @deputy = DeputyDecorator.new(@page.deputy, view_context)
     @stats = DeputyStatsDecorator.new(@page.stats, view_context)
   end

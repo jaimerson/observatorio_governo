@@ -19,5 +19,6 @@ DELETE FROM candidacies WHERE deputy_id IS NULL;
 
 -- Accounts are people: drop every real one and add the sample users. Tables that hang off users (what they
 -- follow, #37) must be emptied here too, before this.
+DELETE FROM follows;
 DELETE FROM users;
 \ir sample_users.sql
