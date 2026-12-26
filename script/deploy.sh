@@ -47,6 +47,15 @@ else
 fi
 rm -f backup-credentials.env
 
+# The Claude API key (only Sidekiq reads it), handled the same way. Without it no AI summaries are written; a key
+# removed from GitHub stays on the cluster until the Secret is deleted by hand (docs/ai_summaries.md).
+if [ -s ai-credentials.env ]; then
+  k create secret generic ai-credentials --from-env-file=ai-credentials.env --dry-run=client -o yaml \
+    | k apply --server-side --force-conflicts -f - \
+    || echo "WARNING: could not store the Claude API key; re-apply k8s/platform/10-rbac.yml (docs/ai_summaries.md)"
+fi
+rm -f ai-credentials.env
+
 echo "==> Stopping Elasticsearch for the duration of the deploy"
 k scale statefulset/elasticsearch --replicas=0 || echo "(no Elasticsearch yet)"
 k wait --for=delete pod -l app=elasticsearch --timeout=120s || true

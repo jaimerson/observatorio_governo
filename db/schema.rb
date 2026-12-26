@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_23_202353) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_151344) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -95,6 +95,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_202353) do
     t.datetime "propositions_fetched_at"
     t.datetime "backfill_requested_at"
     t.datetime "backfill_completed_at"
+    t.jsonb "ai_summary"
+    t.datetime "ai_summary_generated_at"
+    t.string "ai_summary_input_digest"
+    t.integer "ai_summary_input_tokens"
+    t.integer "ai_summary_output_tokens"
+    t.boolean "ai_summary_hidden", default: false, null: false
     t.index ["birth_state_id"], name: "index_deputies_on_birth_state_id"
     t.index ["cpf"], name: "index_deputies_on_cpf"
     t.index ["external_id"], name: "index_deputies_on_external_id", unique: true

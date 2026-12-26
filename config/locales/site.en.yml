@@ -61,6 +61,7 @@ en:
         photos: "Deputies' photos are loaded directly from the Chamber of Deputies' servers (camara.leg.br). When a photo is shown, your browser connects to those servers, which see your IP address, under their own policies."
         none: "We use no analytics, advertising or tracking tools, and we don't sell or share visitors' data for commercial purposes."
         infra: "Infrastructure providers that host the site may process the technical data on our behalf and under our instructions. We may also provide data to authorities when the law requires it."
+        ai: "The summaries marked AI ✨ on deputies' pages are written by Claude, an artificial intelligence service of Anthropic (United States), from public data about their term: name, party, state, gender, bills, votes and yearly spending. No data about visitors is sent, and no CPF. As the service is outside Brazil, this is an international data transfer (LGPD, art. 33). The texts may contain mistakes; to ask for a summary to be corrected or removed, write to the contact in this policy."
         monitoring: "We use Sentry (Functional Software, Inc., with servers in the United States) to know when the site fails. When an error happens we send the error type, the code location and the page it happened on, without the search part of the address, cookies or your IP address. Because the servers are outside Brazil, this is an international data transfer (LGPD, art. 33)."
       rights:
         title: Your rights

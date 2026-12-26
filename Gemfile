@@ -87,3 +87,5 @@ gem "aws-sdk-s3", "~> 1.250"
 gem "rubyzip", "~> 3.9"
 
 gem "csv", "~> 3.3"
+
+gem "anthropic", "~> 2.25"

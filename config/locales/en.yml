@@ -89,6 +89,10 @@ en:
         view_all: "See the assets declared in %{year}"
         none: We have not loaded any asset declaration for this deputy yet.
         note: "Amounts declared by the candidate, usually at acquisition cost: they are not market values. Source: Superior Electoral Court (open data)."
+      summary:
+        title: Summary
+        label: AI
+        tooltip: Text written by artificial intelligence from the Câmara's public data. It may contain mistakes.
       about:
         title: About
         civil_name: Civil name
