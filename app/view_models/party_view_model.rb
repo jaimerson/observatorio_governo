@@ -60,6 +60,21 @@ class PartyViewModel
 
   def members_with_full_history = @members_with_full_history ||= in_office.where.not(backfill_completed_at: nil).count
 
+  # --- History -------------------------------------------------------------
+
+  Bench = Data.define(:legislature, :starts_on, :ends_on, :members)
+
+  # The size of the bench in each legislature we have lists for, newest first.
+  def benches
+    @benches ||= begin
+      sizes = PartyLegislatureMember.bench_sizes(party)
+      years = Legislature.where(external_id: sizes.keys).index_by(&:external_id)
+      sizes.to_a.reverse.map do |number, count|
+        Bench.new(number, years[number]&.starts_on, years[number]&.ends_on, count)
+      end
+    end
+  end
+
   # --- Bills -----------------------------------------------------------------
 
   def bill_list

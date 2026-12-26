@@ -29,6 +29,21 @@ class PartyImporter
                   members_count: count(status["totalMembros"]), sworn_in_count: count(status["totalPosse"]))
   end
 
+  # One page of GET /partidos/{id}/membros for a legislature, asked under the party's id `source_id`. The last page
+  # marks the list as fetched. Idempotent.
+  def self.members(party, source_id, legislature, body)
+    rows = body.fetch("dados").filter_map do |item|
+      id = item["id"] or next
+      { party_id: party.id, legislature_number: legislature, deputy_external_id: id }
+    end
+    PartyLegislatureMember.insert_all(rows, unique_by: %i[party_id legislature_number deputy_external_id]) if rows.any?
+    return if Camara::Client.next_page?(body)
+
+    PartyMemberFetch.upsert({ party_id: party.id, source_external_id: source_id, legislature_number: legislature,
+                              fetched_at: Time.current },
+                            unique_by: %i[party_id source_external_id legislature_number])
+  end
+
   # The API sends numbers as strings, or null.
   def self.count(value) = Integer(value.to_s, 10, exception: false)
   private_class_method :count

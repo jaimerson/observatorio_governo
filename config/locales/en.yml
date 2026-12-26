@@ -335,6 +335,13 @@ en:
         coverage: "Spending history is complete for %{count} of %{total} current members; the total may be short."
         alignment: "Alignment on roll calls"
         by_state: "Members by state"
+      history:
+        title: "Size of the bench"
+        note: "Deputies who were in the party at some point of each legislature, substitutes included. It is not the number of seats."
+        legislature: "Legislature"
+        years: "Years"
+        members: "Deputies"
+        number: "%{number}"
       members:
         title: "Sitting deputies"
         state: "State"
