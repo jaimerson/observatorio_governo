@@ -42,4 +42,19 @@ RSpec.describe "Search suggestions", type: :system do
     expect(page).to have_css("#suggestions-list:not([hidden])")
     expect(page.evaluate_script("document.activeElement.name")).to eq "q"
   end
+
+  describe "spelling variants", :search do
+    let!(:variants) do
+      [ create(:deputy, name: "Nikolas Ferreira"), create(:deputy, name: "Natália Bonavides") ].tap { refresh_search_index }
+    end
+
+    { "Nicolas" => "Nikolas Ferreira", "Nata" => "Natália Bonavides" }.each do |typed, name|
+      it "suggests #{name} when #{typed} is typed" do
+        visit root_path
+        fill_in "q", with: typed
+
+        expect(page).to have_css("[role=option]", text: name)
+      end
+    end
+  end
 end

@@ -1,20 +1,29 @@
 # Searches deputies by name or party identifier (plus state and party filters).
-# Elasticsearch ranks by relevance; if it is unreachable, falls back to a plain
-# Postgres query so the site keeps working (just without ranking and typo tolerance).
-# TODO(#6): make that fallback use Postgres full-text search with pg_trgm.
+#
+# Matches come in tiers, the same in Elasticsearch and in the Postgres fallback (DeputySearchFallback, used when
+# Elasticsearch is unreachable):
+#   1. words that start like the query's, ignoring case and accents;
+#   2. then the same ignoring pt-BR spelling variants too (SearchNormalizer: "Nicolas" finds "Nikolas");
+#   3. only when neither finds anything, one-letter typos.
 class DeputySearch
   PER_PAGE = 24
   SUGGESTIONS = 8
   MIN_TYPO_QUERY_LENGTH = 4
-  # name/electoral_name matter most, then party, then state; search_text lets a
-  # query mix attributes ("maria PT").
+  # Spelling variants are not guessed from less than this ("PL" must not become something else).
+  MIN_VARIANT_QUERY_LENGTH = 3
+  # More than every deputy there will ever be in the table, within Elasticsearch's result window.
+  MAX_MATCHES = 10_000
   # The list is alphabetical. A search ranks by relevance, then those in office, then by name.
   # unmapped_type: an index built before the fields existed (it is rebuilt at the end of the deploy), which `name`
   # still orders.
   ALPHABETICAL = { sort_name: { order: :asc, unmapped_type: "keyword" },
                    sort_id: { order: :asc, unmapped_type: "long" }, name: :asc }.freeze
   RELEVANCE = { _score: :desc, in_office: { order: :desc, unmapped_type: "boolean" } }.merge(ALPHABETICAL).freeze
+  # name/electoral_name matter most, then party, then state; search_text lets a query mix attributes ("maria PT").
   FIELDS = %w[name^10 electoral_name^10 party_identifier^6 state_abbreviation^3 search_text].freeze
+  VARIANT_FIELDS = %w[search_variants].freeze
+  # One edit in words of four letters or more, none in shorter ones.
+  TYPOS = { edit_distance: "AUTO:4,100", prefix_length: 1, max_expansions: 50 }.freeze
   SEARCH_ERRORS = [ Faraday::Error, Searchkick::Error, Elastic::Transport::Transport::Error ].freeze
 
   Page = Struct.new(:deputies, :total, :page, :per_page, keyword_init: true) do
@@ -37,21 +46,23 @@ class DeputySearch
     @results ||= search_elasticsearch
   rescue *SEARCH_ERRORS => e
     IssueReporter.warn("DeputySearch: falling back to SQL (#{e.class}: #{e.message})", fingerprint: "search-fallback")
-    search_sql
+    @results = search_sql
   end
 
-  # Autocomplete: prefix matches only (no typo tolerance), best matches first.
+  # Autocomplete: the same tiers as the results page, capped.
   def self.suggest(query, limit: SUGGESTIONS)
     query = query.to_s.strip.first(100)
     return [] if query.blank?
 
-    Deputy.search(query, fields: FIELDS, match: :word_start, misspellings: false,
-                         order: RELEVANCE,
-                         limit: limit, includes: %i[party state]).to_a
+    new(query: query).suggestions(limit)
+  end
+
+  def suggestions(limit)
+    load_deputies(matching_ids(limit).first(limit))
   rescue *SEARCH_ERRORS => e
     IssueReporter.warn("DeputySearch.suggest: falling back to SQL (#{e.class}: #{e.message})",
                          fingerprint: "search-fallback")
-    new(query: query).send(:sql_scope).limit(limit).to_a
+    fallback.relation.limit(limit).to_a
   end
 
   # Params that reproduce this search, for building links.
@@ -62,41 +73,52 @@ class DeputySearch
   private
 
   def search_elasticsearch
-    where = {}
-    where[:state_abbreviation] = state if state
-    where[:party_identifier] = party if party
+    return everyone if query.blank?
 
-    hits = Deputy.search(
-      query.presence || "*",
-      fields: FIELDS, match: :word_start, where: where,
-      misspellings: misspellings,
-      order: query.present? ? RELEVANCE : ALPHABETICAL,
-      page: @page, per_page: PER_PAGE, includes: %i[party state]
-    )
-    Page.new(deputies: hits.to_a, total: hits.total_count, page: @page, per_page: PER_PAGE)
+    ids = matching_ids(MAX_MATCHES)
+    page_of(load_deputies(ids.slice((@page - 1) * PER_PAGE, PER_PAGE).to_a), ids.size)
   end
 
-  # Typo tolerance is a last resort: only when nothing matches exactly, and never
-  # for very short queries ("PL" must not match "PT").
-  def misspellings
-    query.length >= MIN_TYPO_QUERY_LENGTH ? { below: 1, edit_distance: 1 } : false
+  def everyone
+    hits = Deputy.search("*", where: filters, order: ALPHABETICAL, page: @page, per_page: PER_PAGE,
+                              includes: %i[party state])
+    page_of(hits.to_a, hits.total_count)
   end
+
+  # Ids of the matches, best tier first. A tier is only asked while there is room for more.
+  def matching_ids(limit)
+    ids = search_ids(query, FIELDS, limit)
+
+    variant = SearchNormalizer.query(query)
+    ids |= search_ids(variant, VARIANT_FIELDS, limit) if ids.size < limit && variant.length >= MIN_VARIANT_QUERY_LENGTH
+
+    ids = search_ids(variant, VARIANT_FIELDS, limit, misspellings: TYPOS) if ids.empty? && typos_allowed?
+    ids
+  end
+
+  def typos_allowed? = SearchNormalizer.fold(query).length >= MIN_TYPO_QUERY_LENGTH
+
+  def search_ids(term, fields, limit, misspellings: false)
+    Deputy.search(term, fields: fields, match: :word_start, where: filters, misspellings: misspellings,
+                        order: RELEVANCE, limit: limit, load: false, select: false)
+          .hits.map { |hit| hit["_id"].to_i }
+  end
+
+  def filters
+    { state_abbreviation: state, party_identifier: party }.compact
+  end
+
+  # In the order of the ids; one still indexed but gone from the database is skipped.
+  def load_deputies(ids)
+    Deputy.includes(:party, :state).where(id: ids).index_by(&:id).values_at(*ids).compact
+  end
+
+  def page_of(deputies, total) = Page.new(deputies: deputies, total: total, page: @page, per_page: PER_PAGE)
+
+  def fallback = DeputySearchFallback.new(query: query, state: state, party: party)
 
   def search_sql
-    scope = sql_scope
-    Page.new(deputies: scope.offset((@page - 1) * PER_PAGE).limit(PER_PAGE).to_a,
-             total: scope.count, page: @page, per_page: PER_PAGE)
-  end
-
-  def sql_scope
-    scope = Deputy.includes(:party, :state).left_joins(:party, :state)
-    scope = scope.order(Deputy.in_office_first) if query.present? # the database has no relevance to rank by
-    scope = scope.order(Deputy::NAME_ORDER, :id)
-    scope = scope.where(states: { abbreviation: state }) if state
-    scope = scope.where(parties: { identifier: party }) if party
-    return scope if query.blank?
-
-    like = "%#{Deputy.sanitize_sql_like(query)}%"
-    scope.where("deputies.name ILIKE :q OR deputies.electoral_name ILIKE :q OR parties.identifier ILIKE :q", q: like)
+    scope = fallback.relation
+    page_of(scope.offset((@page - 1) * PER_PAGE).limit(PER_PAGE).to_a, scope.count(:all))
   end
 end

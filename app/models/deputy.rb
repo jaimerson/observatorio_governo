@@ -8,7 +8,7 @@ class Deputy < ApplicationRecord
   # Index kept fresh asynchronously (Active Job -> Sidekiq); `word_start` fields
   # power autocomplete. `search_text` lets a query mix attributes ("maria PT").
   searchkick callbacks: :async,
-             word_start: %i[name electoral_name party_identifier state_abbreviation search_text],
+             word_start: %i[name electoral_name party_identifier state_abbreviation search_text search_variants],
              text_start: %i[name]
 
   enum :kind, { federal: "federal", state: "state" }, prefix: true, default: "federal"
@@ -120,7 +120,17 @@ class Deputy < ApplicationRecord
       sort_id: id, # the last tie-break, so that pages neither repeat nor skip anyone
       party_id: party_id,
       state_id: state_id,
-      search_text: [ name, electoral_name, party&.identifier, state&.abbreviation, state&.name ].compact.uniq.join(" ")
+      search_text: [ name, electoral_name, party&.identifier, state&.abbreviation, state&.name ].compact.uniq.join(" "),
+      search_variants: search_variants
     }
+  end
+
+  private
+
+  # What spelling-tolerant matching compares: names and state normalised (SearchNormalizer), and the
+  # abbreviations as they are, so a query can still mix them in ("nicolas PL").
+  def search_variants
+    [ SearchNormalizer.call("#{name} #{electoral_name}"), party&.identifier&.downcase,
+      state&.abbreviation&.downcase, SearchNormalizer.call(state&.name) ].compact_blank.join(" ")
   end
 end
