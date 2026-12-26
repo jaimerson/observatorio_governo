@@ -49,8 +49,14 @@ the user that when you start, and whether a merge to `main` deploys.
 
 ## 4. Supervise
 
-Run `watch.sh` in the background; it exits when a session needs you. Handle the event, then **start it again** with the
-same `STATE_DIR`. Until then, end your turn.
+Run `watch.sh` in the background; it exits when a session needs you. Handle the event. Then:
+
+- **You asked the user nothing**: start it again with the same `STATE_DIR` and end your turn.
+- **You asked the user something**: leave it stopped and end your turn. Start it again after the user replies. The
+  sessions keep working meanwhile, and the next run reports what they logged while nobody was watching.
+
+Ask each question once. When the user replies, relay the answers, read every session with `status.sh`, and start the
+watcher. If the reply leaves some questions open, list those in one short line, without the explanations again.
 
 - **QUESTION / BLOCKED**: answer it yourself only if the issue, CLAUDE.md, the code or an earlier answer of the user
   settles it, and tell the user you did. Take the rest to the user: batched across sessions, naming the session and
