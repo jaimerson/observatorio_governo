@@ -43,6 +43,7 @@
   <section aria-labelledby="members-heading">
     <h2 id="members-heading" class="text-xl font-semibold text-slate-900"><%= t(".members.title") %></h2>
     <%= form_with url: state_path(state), method: :get, class: "mt-3 flex flex-wrap items-end gap-3" do |form| %>
+      <% vm.query.except(:partido).each do |name, value| %><%= hidden_field_tag name, value, id: nil %><% end %>
       <div>
         <%= form.label :partido, t(".members.party"), class: "block text-xs text-slate-500" %>
         <%= form.select :partido, vm.parties.map(&:identifier), { include_blank: t(".members.all_parties"), selected: vm.party&.identifier },

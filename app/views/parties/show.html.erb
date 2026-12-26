@@ -37,6 +37,7 @@
           <p class="mt-3 text-3xl font-semibold tracking-tight text-slate-900"><%= money.(spending.cents) %></p>
           <p class="mt-2 text-sm text-slate-600"><%= t(".stats.average", value: money.(spending.average_cents), count: spending.deputies) %></p>
           <p class="mt-1 text-xs text-slate-500"><%= t(".stats.spending_note", date: l(spending.from, format: :long)) %></p>
+          <% if party.former_external_ids.any? %><p class="mt-1 text-xs text-slate-500"><%= t(".former_names") %></p><% end %>
           <p class="mt-1 text-xs text-slate-500"><%= t(".stats.coverage", count: vm.members_with_full_history, total: vm.members_total) %></p>
         </div>
       <% end %>
@@ -59,6 +60,7 @@
   <section aria-labelledby="members-heading">
     <h2 id="members-heading" class="text-xl font-semibold text-slate-900"><%= t(".members.title") %></h2>
     <%= form_with url: party_path(party), method: :get, class: "mt-3 flex flex-wrap items-end gap-3" do |form| %>
+      <% vm.query.except(:uf).each do |name, value| %><%= hidden_field_tag name, value, id: nil %><% end %>
       <div>
         <%= form.label :uf, t(".members.state"), class: "block text-xs text-slate-500" %>
         <%= form.select :uf, vm.states.map { |state| [ state.name, state.abbreviation ] },
@@ -75,5 +77,5 @@
     <% end %>
   </section>
 
-  <%= render "shared/bills", list: vm.bill_list, url: party_path(party), query: vm.query, note: t(".bills_note") %>
+  <%= render "shared/bills", list: vm.bill_list, url: party_path(party), query: vm.query, note: party.former_external_ids.any? ? "#{t(".bills_note")} #{t(".former_names")}" : t(".bills_note") %>
 </div>

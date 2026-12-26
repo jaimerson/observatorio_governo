@@ -65,8 +65,9 @@ class StateViewModel
   def in_office = Deputy.where(state_id: state.id, situation: PartyViewModel::IN_OFFICE)
 
   def spent_since(from)
-    scope = Expense.joins(:expense_month).where(expense_months: { deputy_id: in_office.select(:id) })
-                   .where("#{PartyAttribution::SPENT_ON} >= ?", from)
+    scope = PartyAttribution.months_from(
+      Expense.joins(:expense_month).where(expense_months: { deputy_id: in_office.select(:id) }), from
+    )
     cents, deputies = scope.pick(Arel.sql("SUM(expenses.document_cents - expenses.disallowed_cents), " \
                                           "COUNT(DISTINCT expense_months.deputy_id)"))
     Spending.new(cents.to_i, deputies.to_i, from)

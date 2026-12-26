@@ -39,6 +39,16 @@ RSpec.describe "State pages", type: :request do
     expect(response.body).not_to include("Bruno Lima")
   end
 
+  it "keeps each form's filters when the other is submitted" do
+    ana = member("Ana", party: abc)
+    bill = Proposition.create!(external_id: 33, type_code: "PL", number: 33, year: 2024, presented_on: Date.new(2024, 5, 1))
+    PropositionAuthorship.create!(deputy: ana, proposition: bill)
+
+    get state_path(state, partido: "ABC", ano: "2024")
+
+    expect(response.body).to include('type="hidden" name="ano" value="2024"', 'type="hidden" name="partido" value="ABC"')
+  end
+
   it "ignores filters that match nothing" do
     get state_path(state, partido: "'--", ano: "abc", pagina: "99")
 

@@ -310,6 +310,7 @@ en:
         one: "1 sitting deputy"
         other: "%{count} sitting deputies"
     show:
+      former_names: "Includes what was done under this same party's earlier names."
       description: "Deputies, spending and bills of %{party} (%{identifier}) in the Chamber."
       electoral_number: "Electoral number"
       members_count: "Members"
