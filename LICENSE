@@ -1,0 +1,106 @@
+LICENÇA DO OBSERVATÓRIO DO GOVERNO, versão 1.0
+
+Copyright (c) 2026 Jaimerson Araújo
+https://github.com/jaimerson/observatorio_governo
+
+(English version below. The Portuguese version prevails.)
+
+
+PORTUGUÊS
+
+É concedida permissão, gratuitamente e em todo o mundo, a qualquer pessoa ou
+organização, para usar, copiar, hospedar, modificar e distribuir este software
+e a documentação que o acompanha (o "Software"), inclusive para fins
+comerciais, desde que cumpridas as condições abaixo.
+
+1. Atribuição. Toda cópia do Software ou versão modificada, e todo site ou
+   serviço que execute qualquer uma delas, deve exibir de forma visível ao
+   público a frase:
+
+       Baseado em um projeto original de Jaimerson Araújo
+
+   ou, em inglês:
+
+       Based on an original project by Jaimerson Araújo
+
+   As palavras "projeto original" ("original project") devem ser um link para
+   https://github.com/jaimerson/observatorio_governo ou, onde links não forem
+   possíveis, vir acompanhadas desse endereço. A frase pode ser traduzida para
+   o idioma do site ou serviço. Em cópias distribuídas sem interface, basta
+   exibi-la no README ou em documento equivalente. A atribuição não pode
+   sugerir que o autor apoia ou endossa quem usa o Software, nem o uso feito.
+
+2. Integridade dos dados. O Software não pode ser usado para, com conhecimento
+   de que o faz, falsificar, fabricar, ou alterar ou omitir de forma enganosa
+   dados sobre agentes públicos, partidos ou candidatos, ou a origem desses
+   dados, para obter vantagem política, pessoal ou financeira. O uso fiel dos
+   dados é permitido, inclusive para crítica, opinião, jornalismo, pesquisa e
+   campanha eleitoral. Erros de boa-fé não violam esta condição.
+
+3. Mesmas condições. Toda cópia ou versão modificada que for distribuída deve
+   incluir o texto integral desta licença e permanecer sujeita às condições 1
+   e 2.
+
+Término. O descumprimento de qualquer condição encerra a permissão concedida a
+quem a descumpriu. A permissão é restabelecida se o descumprimento for corrigido
+em até 30 dias após o recebimento de notificação. O término não afeta a
+permissão de quem recebeu cópias dessa pessoa e cumpre esta licença.
+
+Dados e materiais de terceiros. Esta licença não abrange os dados públicos
+obtidos da Câmara dos Deputados, do Tribunal Superior Eleitoral ou de outras
+fontes, nem componentes de terceiros, que seguem seus próprios termos.
+
+Ausência de garantia. NA MÁXIMA EXTENSÃO PERMITIDA PELA LEI, O SOFTWARE É
+FORNECIDO "NO ESTADO EM QUE SE ENCONTRA", SEM GARANTIA DE QUALQUER TIPO,
+EXPRESSA OU IMPLÍCITA, E O AUTOR NÃO RESPONDE POR QUALQUER RECLAMAÇÃO, DANO OU
+OUTRA RESPONSABILIDADE DECORRENTE DO SOFTWARE OU DO SEU USO.
+
+
+ENGLISH
+
+Permission is granted, free of charge and worldwide, to any person or
+organization to use, copy, host, modify and distribute this software and its
+accompanying documentation (the "Software"), including for commercial purposes,
+provided that the conditions below are met.
+
+1. Attribution. Every copy of the Software or modified version, and every site
+   or service running either, must display, visibly to the public, the sentence:
+
+       Based on an original project by Jaimerson Araújo
+
+   or, in Portuguese:
+
+       Baseado em um projeto original de Jaimerson Araújo
+
+   The words "original project" ("projeto original") must link to
+   https://github.com/jaimerson/observatorio_governo or, where links are not
+   possible, be accompanied by that address. The sentence may be translated into
+   the language of the site or service. For copies distributed without an
+   interface, displaying it in the README or an equivalent document is enough.
+   The attribution must not suggest that the author supports or endorses whoever
+   uses the Software, or their use of it.
+
+2. Data integrity. The Software must not be used to knowingly falsify,
+   fabricate, or misleadingly alter or omit data about public officials, parties
+   or candidates, or the source of that data, for political, personal or
+   financial gain. Accurate use of the data is allowed, including for criticism,
+   opinion, journalism, research and election campaigning. Good-faith mistakes
+   do not breach this condition.
+
+3. Same conditions. Every copy or modified version that is distributed must
+   include the full text of this license and remain subject to conditions 1
+   and 2.
+
+Termination. Breaching any condition ends the permission granted to whoever
+breached it. The permission is restored if the breach is corrected within 30
+days of receiving notice. Termination does not affect the permission of those
+who received copies from that person and comply with this license.
+
+Third-party data and materials. This license does not cover the public data
+obtained from the Câmara dos Deputados, the Tribunal Superior Eleitoral or other
+sources, nor third-party components, which follow their own terms.
+
+No warranty. TO THE MAXIMUM EXTENT PERMITTED BY LAW, THE SOFTWARE IS PROVIDED
+"AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, AND THE AUTHOR IS NOT
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM THE SOFTWARE OR
+ITS USE.

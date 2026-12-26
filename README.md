@@ -244,3 +244,20 @@ The Sidekiq dashboard is mounted at <http://localhost:3000/sidekiq> in developme
 - External HTTP is blocked by WebMock. Tag an example with `:vcr` to record and
   replay its HTTP calls; cassettes are saved in `spec/fixtures/vcr_cassettes/`.
 - Jobs use the `:test` Active Job adapter in specs, so nothing is pushed to Redis.
+
+## License
+
+Anyone may use, copy, host, modify and distribute this project, including commercially, under the
+[Observatório do Governo license](LICENSE), as long as they:
+
+1. **Give visible credit**, on the site or service too: "Based on an
+   [original project](https://github.com/jaimerson/observatorio_governo) by Jaimerson Araújo".
+2. **Don't knowingly misrepresent the data** for political, personal or financial gain. Accurate use,
+   including criticism, journalism and campaigning, is fine.
+3. **Keep the same conditions** on copies and modified versions they distribute.
+
+This is a summary; the [LICENSE](LICENSE) file is what applies. Because of the second condition the project is
+source-available rather than "open source" as the Open Source Initiative defines it. The public data
+itself belongs to its sources and is not covered.
+
+By contributing, you agree that your contribution is under the same license: see [CONTRIBUTING.md](CONTRIBUTING.md).

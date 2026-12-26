@@ -11,6 +11,14 @@ k8s/elasticsearch/  applied last by every deploy
 script/deploy.sh    the deploy itself (runs on the server)
 ```
 
+## When a deploy is skipped
+
+A merge that only touches documentation (`*.md` in the root, `LICENSE`, `docs/`, `.github/ISSUE_TEMPLATE/`) does not
+deploy: the workflow's `check` job (`script/deploy_needed.sh`) logs the reason and the `deploy` job shows as skipped.
+It compares with the last commit that was **successfully deployed**, not with the parent, so code whose deploy failed
+still goes out with the next merge. That commit is read from the URL of the `production` deployment on GitHub. If it
+cannot be determined, the deploy runs.
+
 ## How a deploy works
 
 1. **Elasticsearch is scaled to 0** to free ~1 GB: the rolling update (`maxSurge: 1`,
