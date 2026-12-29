@@ -1,12 +1,14 @@
 # Reads an RSS 2.0 or Atom document into the few things we keep. The XML comes from third parties: a document with
 # a DTD is refused (no entity expansion, no external references) and nothing is ever fetched while parsing.
 module NewsFeedParser
-  Item = Data.define(:url, :title, :description, :published_at, :categories)
+  # summary is what may be shown; text is the longest thing the item carries, which may be the whole article.
+  Item = Data.define(:url, :title, :summary, :text, :published_at, :categories)
 
   ATOM = "http://www.w3.org/2005/Atom".freeze
   TITLE_LENGTH = 300
   SUMMARY_LENGTH = 300 # what we show
-  FULL_TEXT_LENGTH = 1_000 # a "summary" longer than this is the article itself, which we don't keep or excerpt
+  FULL_TEXT_LENGTH = 1_000 # a "summary" longer than this is the article itself, which is never excerpted
+  TEXT_LENGTH = 50_000 # of an article's text, kept and never shown
   URL_LENGTH = 1_000
   # Folha links through a redirector that holds the article's address after a "*".
   REDIRECTOR = %r{\Ahttps://redir\.folha\.com\.br/[^*]*\*}
@@ -44,7 +46,7 @@ module NewsFeedParser
     title = text(child(node, "title")).truncate(TITLE_LENGTH)
     return if url.nil? || title.blank?
 
-    Item.new(url: url, title: title, description: summary(node),
+    Item.new(url: url, title: title, summary: summary(node), text: full_text(node),
              published_at: time(child(node, "pubDate") || child(node, "published") || child(node, "updated")),
              categories: categories(node))
   end
@@ -55,6 +57,11 @@ module NewsFeedParser
             .map { |part| plain_summary(part) }.reject { |part| part.length > FULL_TEXT_LENGTH }
             .compact_blank.uniq.join(" ")
     value.truncate(SUMMARY_LENGTH, separator: " ", omission: "…").presence
+  end
+
+  def full_text(node)
+    %w[description summary encoded content].map { |name| plain_summary(child(node, name)) }
+                                           .max_by(&:length).truncate(TEXT_LENGTH, separator: " ").presence
   end
 
   # Folha ends every summary with "Leia mais (date)", The Intercept (WordPress) with "O post … apareceu primeiro em …".

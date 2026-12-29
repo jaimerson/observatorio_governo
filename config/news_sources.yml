@@ -8,7 +8,7 @@
 #   limit    newest items taken per fetch (default 100)
 #   sections for a general feed: keep only articles whose URL path starts with one of these
 #   categories for a general feed: keep only items with one of these <category> values
-#   summaries  false to store headlines only (the feed's "summary" is the article's text)
+#   summaries  false to show headlines only (the feed's "summary" is the article's text)
 sources:
   - key: agencia-camara
     name: Agência Câmara Notícias

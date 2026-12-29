@@ -21,6 +21,15 @@ RSpec.describe "News", type: :request do
     expect(page.at_css("main h2 a")["rel"]).to include("noopener")
   end
 
+  it "never shows the text of a headline-only article" do
+    article("Só título", 1.hour.ago, description: "Texto integral da matéria", headline_only: true)
+
+    get "/noticias"
+
+    expect(titles).to eq([ "Só título" ])
+    expect(response.body).not_to include("Texto integral")
+  end
+
   it "continues after the last article shown, repeating none when new ones arrive" do
     time = 1.day.ago
     (NewsIndex::PER_PAGE + 2).times { |n| article("Matéria #{n}", time) } # same instant: the id decides

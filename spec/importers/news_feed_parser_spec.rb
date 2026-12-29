@@ -7,10 +7,10 @@ RSpec.describe NewsFeedParser do
     expect(first).to have_attributes(
       url: "https://example.com/politica/projeto?id=7",
       title: "Deputada Fulana de Teste (XYZ-SP) apresenta projeto",
-      description: "Resumo curto Texto da matéria & mais.",
+      summary: "Resumo curto Texto da matéria & mais.",
       published_at: Time.zone.parse("2026-12-26 11:32:22 -0300")
     )
-    expect(second).to have_attributes(title: "Sem data e sem resumo", description: nil, published_at: nil)
+    expect(second).to have_attributes(title: "Sem data e sem resumo", summary: nil, published_at: nil)
     expect(described_class.parse(news_fixture("rss.xml")).size).to eq(2)
   end
 
@@ -18,13 +18,13 @@ RSpec.describe NewsFeedParser do
     item = described_class.parse(news_fixture("atom.xml")).sole
 
     expect(item).to have_attributes(url: "https://example.com/noticia/1", title: "Comissão aprova relatório",
-                                    description: "Sessão de teste")
+                                    summary: "Sessão de teste")
   end
 
   def feed(item) = "<rss xmlns:content=\"http://purl.org/rss/1.0/modules/content/\"><channel><item><title>t</title>" \
                    "<link>https://example.com/a</link>#{item}</item></channel></rss>"
 
-  def summary(item) = described_class.parse(feed(item)).sole.description
+  def summary(item) = described_class.parse(feed(item)).sole.summary
 
   it "cuts a long summary between words, with an ellipsis" do
     result = summary("<description>#{'palavra ' * 100}</description>")
@@ -41,6 +41,14 @@ RSpec.describe NewsFeedParser do
     expect(summary("<description>Resumo</description>#{content}")).to eq("Resumo")
   end
 
+  it "keeps the longest text the item carries, apart from the summary" do
+    content = "<content:encoded><![CDATA[<p>#{'texto ' * 500}</p>]]></content:encoded>"
+    item = described_class.parse(feed("<description>Resumo</description>#{content}")).sole
+
+    expect(item.summary).to eq("Resumo")
+    expect(item.text).to start_with("texto texto").and(have_attributes(length: 2_999))
+  end
+
   it "drops the trailer WordPress adds" do
     expect(summary("<description>Texto. O post Um título apareceu primeiro em Intercept Brasil.</description>"))
       .to eq("Texto.")
@@ -52,7 +60,7 @@ RSpec.describe NewsFeedParser do
            "<description>Texto. Leia mais (12/29/2026 - 19h32)</description></item></channel></rss>"
 
     expect(described_class.parse(body).sole)
-      .to have_attributes(url: "https://www1.folha.uol.com.br/a.shtml", description: "Texto.")
+      .to have_attributes(url: "https://www1.folha.uol.com.br/a.shtml", summary: "Texto.")
   end
 
   it "refuses a DTD, so no entity is ever expanded or fetched" do

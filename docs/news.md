@@ -1,14 +1,16 @@
 # News from the outlets' feeds
 
 We read the RSS/Atom feeds listed in `config/news_sources.yml` and keep, for each article, the headline, the link,
-the date and a short summary, and list them on `/noticias`, newest first. Readers get headline, outlet, date, that
-summary and a link to the original; never the full text or images.
+the date and a summary or the article's text, and list them on `/noticias`, newest first. Readers get headline, outlet, date, the
+feed's short summary and a link to the original; never the full text or images.
 
 The summary is the feed's own (`description`, `summary`, `subtitle`), as plain text cut between words at 300
-characters, with an ellipsis. **When an item only carries the article's text, we keep the headline alone**: the full
-text is never excerpted. That covers items without a summary, sources marked `summaries: false` (Agência Senado and
-Agência Brasil put the whole article in `description`) and any "summary" over 1,000 characters. Article pages are never
-fetched. Deciding which deputies an article is about is not part of this version (issue #62).
+characters, with an ellipsis. **When an item only carries the article's text, readers get the headline alone**: the
+full text is never shown or excerpted. That covers items without a summary, sources marked `summaries: false` (Agência
+Senado and Agência Brasil put the whole article in `description`) and any "summary" over 1,000 characters. Those rows
+have `headline_only` set and keep the text (up to 50,000 characters) in `description`, to work out later who the
+article is about (issue #62). Anything that shows an article must use `NewsArticle#summary`, never `description`.
+Article pages are never fetched.
 
 `/noticias` pages by "older than this article" (`?antes=<id>`, `NewsIndex`), so new arrivals don't repeat entries. The
 link works without JavaScript; `infinite_scroll_controller.js` follows it as the reader approaches the end.
@@ -54,7 +56,7 @@ means reviewing this list: Agência Senado and others allow only non-commercial 
 |---|---|
 | Agência Câmara | [Public domain](https://www.camara.leg.br/noticias/rss), free to reproduce with credit |
 | Agência Brasil | [Reproduction with the source named](https://agenciabrasil.ebc.com.br/sobre); the [portal terms](https://www.ebc.com.br/termos-de-uso-e-condicoes-gerais-do-portal-da-ebc) say personal, non-commercial use |
-| Agência Senado | [Unaltered reproduction with credit, no commercial or political-ideological use](https://www12.senado.leg.br/noticias/politica-de-uso); headlines only |
+| Agência Senado | [Unaltered reproduction with credit, no commercial or political-ideological use](https://www12.senado.leg.br/noticias/politica-de-uso); headlines shown only |
 | Poder360, Estadão | the site refuses the reader used |
 | Congresso em Foco | [Privacy policy only](https://www.congressoemfoco.com.br/termos-de-uso); the feed has a copyright line |
 | CartaCapital | [Privacy and cookies only](https://www.cartacapital.com.br/termos-de-uso-e-privacidade/); all rights reserved |
@@ -78,4 +80,4 @@ Not listed, so that nobody adds them again without permission:
 | Agência Senado | The URL needs `/RSS`; everything the Senate publishes |
 | Folha | Politics section; links go through a redirector that the parser unwraps |
 | Congresso em Foco | One general feed of a politics outlet: an occasional other story (a heat alert) gets through |
-| Estadão | No summary, only the full text, so headlines only; `robots.txt` blocks named AI crawlers, not us |
+| Estadão | No summary, only the full text, so headlines shown only; `robots.txt` blocks named AI crawlers, not us |

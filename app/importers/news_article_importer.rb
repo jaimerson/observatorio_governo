@@ -11,14 +11,16 @@ module NewsArticleImporter
                          .first(source.limit).filter_map { |item| row(source, item, now) }
     return 0 if rows.empty?
 
-    NewsArticle.upsert_all(rows.uniq { |row| row[:url] }, unique_by: :url, update_only: %i[title description]).length
+    NewsArticle.upsert_all(rows.uniq { |row| row[:url] }, unique_by: :url,
+                                                           update_only: %i[title description headline_only]).length
   end
 
   def row(source, item, now)
     published_at = [ item.published_at || now, now ].min
     return if published_at < now - MAX_AGE
 
-    { source_key: source.key, url: item.url, title: item.title, description: (item.description if source.summaries),
-      published_at: published_at }
+    summary = item.summary if source.summaries
+    { source_key: source.key, url: item.url, title: item.title, description: summary || item.text,
+      headline_only: summary.nil?, published_at: published_at }
   end
 end
