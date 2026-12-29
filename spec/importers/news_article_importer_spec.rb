@@ -15,6 +15,12 @@ RSpec.describe NewsArticleImporter do
     expect(NewsArticle.find_by!(url: "https://example.com/politica/sem-data").published_at).to eq(now)
   end
 
+  it "stores only the headline of a source without summaries" do
+    described_class.feed(news_source(summaries: false), news_fixture("rss.xml"), now: now)
+
+    expect(NewsArticle.pluck(:description)).to all(be_nil)
+  end
+
   it "takes no more than the source's limit, nothing old, and never a date in the future" do
     expect(described_class.feed(news_source(limit: 1), news_fixture("rss.xml"), now: now)).to eq(1)
     expect(described_class.feed(source, news_fixture("atom.xml"), now: now + 60.days)).to eq(0)

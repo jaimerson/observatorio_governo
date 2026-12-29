@@ -1,8 +1,17 @@
 # News from the outlets' feeds
 
 We read the RSS/Atom feeds listed in `config/news_sources.yml` and keep, for each article, the headline, the link,
-the date and the feed's own summary (plain text, cut at 1,000 characters: several outlets put the whole article
-there). Readers only ever get headline, outlet, date and a link to the original; no full text, no images.
+the date and a short summary, and list them on `/noticias`, newest first. Readers get headline, outlet, date, that
+summary and a link to the original; never the full text or images.
+
+The summary is the feed's own (`description`, `summary`, `subtitle`), as plain text cut between words at 300
+characters, with an ellipsis. **When an item only carries the article's text, we keep the headline alone**: the full
+text is never excerpted. That covers items without a summary, sources marked `summaries: false` (Agência Senado and
+Agência Brasil put the whole article in `description`) and any "summary" over 1,000 characters. Article pages are never
+fetched. Deciding which deputies an article is about is not part of this version (issue #62).
+
+`/noticias` pages by "older than this article" (`?antes=<id>`, `NewsIndex`), so new arrivals don't repeat entries. The
+link works without JavaScript; `infinite_scroll_controller.js` follows it as the reader approaches the end.
 
 ## How it runs
 
@@ -24,10 +33,11 @@ ScheduleNewsFetchJob (cron, every 5 minutes)
 
 ## Adding or disabling a source
 
-Add an entry to `config/news_sources.yml` (the file explains the fields) and deploy. Before adding one, check that
-`robots.txt` allows the feed's path and that the outlet's terms don't forbid linking to its headlines. Use the
-final URL: a redirect to another host is refused. `enabled: false` stops fetching; stored articles stay. The
-privacy policy lists the enabled outlets by itself.
+Add an entry to `config/news_sources.yml` (the file explains the fields) and deploy. Before adding one, check that the
+feed is about politics (for a general feed, list its politics `sections`), that `robots.txt` allows its path and that
+the outlet's terms don't forbid the use. Use the final URL: a redirect to another host is refused. `enabled: false`
+stops fetching and `/noticias` keeps what was stored; removing the entry also hides its articles. The privacy policy
+lists the enabled outlets by itself.
 
 ## Retention
 
@@ -35,35 +45,37 @@ Articles are kept for good (owner's decision, December 2026): there is no cleanu
 
 ## Terms of use
 
-Read on 2026-12-26, with an automated page reader: check the exact wording in a browser before relying on a quote.
-"Forbidden" means a general clause on copying, linking or automated collection covers what we do; none of the pages
-names RSS or headlines. Forbidden outlets are `enabled: false` until they give written permission. "Unclear" and
-"could not be read" stay enabled.
+Terms were read between 2026-12-26 and 2026-12-29 with an automated page reader, which some sites refuse; where it says
+"owner", the project's owner judged them on 2026-12-29. "Forbidden" means a general clause on copying, linking or
+automated collection covers what we do. Anything that would make the site commercial or partisan (ads, campaigning)
+means reviewing this list: Agência Senado and others allow only non-commercial use.
 
-Agência Senado's permission has a condition that applies to us: its news must not be used for commercial or
-political-ideological ends. Anything that would turn the site that way (ads, campaigning) means disabling it.
+| Listed outlet | What the terms say |
+|---|---|
+| Agência Câmara | [Public domain](https://www.camara.leg.br/noticias/rss), free to reproduce with credit |
+| Agência Brasil | [Reproduction with the source named](https://agenciabrasil.ebc.com.br/sobre); the [portal terms](https://www.ebc.com.br/termos-de-uso-e-condicoes-gerais-do-portal-da-ebc) say personal, non-commercial use |
+| Agência Senado | [Unaltered reproduction with credit, no commercial or political-ideological use](https://www12.senado.leg.br/noticias/politica-de-uso); headlines only |
+| Poder360, Estadão | the site refuses the reader used |
+| Congresso em Foco | [Privacy policy only](https://www.congressoemfoco.com.br/termos-de-uso); the feed has a copyright line |
+| CartaCapital | [Privacy and cookies only](https://www.cartacapital.com.br/termos-de-uso-e-privacidade/); all rights reserved |
+| Folha, Veja, Intercept Brasil | allowed (owner) |
 
-| Outlet | Read | What it says | Verdict |
-|---|---|---|---|
-| Agência Câmara | [RSS page](https://www.camara.leg.br/noticias/rss), [terms](https://www2.camara.leg.br/termo-de-uso-e-politica-de-privacidade) | Public domain; free to reproduce with credit | allowed |
-| Agência Senado | [use policy](https://www12.senado.leg.br/noticias/politica-de-uso), [copyright guide](https://www12.senado.leg.br/manualdecomunicacao/guia-de-direitos-autorais) | Reproduce unaltered with credit. **Condition to respect: no commercial or political-ideological use** | allowed |
-| Poder360 | nothing (the site refuses the reader used) | | could not be read |
-| Congresso em Foco | [terms](https://www.congressoemfoco.com.br/termos-de-uso), [RSS](https://www.congressoemfoco.com.br/rss) | The terms page is only a privacy policy; the feed has a copyright line and no conditions | unclear |
-| JOTA | [terms](https://portal.jota.info/termos-de-uso) | CC BY-NC-ND (copy with credit and link, non-commercial); also bans automated devices that monitor or copy content, and AI training | forbidden |
-| CartaCapital | [terms and privacy](https://www.cartacapital.com.br/termos-de-uso-e-privacidade/) | Privacy and cookies only; footer says all rights reserved | unclear |
-| Correio Braziliense | [terms](https://www.correiobraziliense.com.br/termos-de-uso/) | Forbids reproduction, distribution or any unauthorised use; feeds and links not mentioned | forbidden |
-| Estadão | nothing (the site refuses the reader used); reported to be at [termo-de-uso](https://www.estadao.com.br/termo-de-uso) | | could not be read |
-| O Globo | [terms, May 2021](https://editoraglobo.my.site.com/assinante/resource/1621865561000/Termo_de_Uso_O_Globo) (may not be current) | No automated collection or "frames or links" without permission; personal use only | forbidden |
-| Valor Econômico | website terms not read; [Editora Globo app terms](https://s3.glbimg.com/v1/AUTH_9bc62c204a814c0fb1705a5180aa5999/docs/globo-mais/TermodeUsoGloboMais_produtosdigitais_EG202205.html) include Valor and forbid automated collection and links to app content | | forbidden (the group's other outlets and its app terms forbid it) |
-| G1 | [globo.com security policy, Dec. 2020](https://ajuda.globo/cartolafc/faq/politica-de-seguranca.ghtml) (group-wide; G1's own page not read) | Personal, non-commercial viewing; no data collection except by public search engines | forbidden |
-| Gazeta do Povo | [terms](https://www.gazetadopovo.com.br/termos-de-uso/) | No robots or automated collection without authorisation; no publishing content through frames or links | forbidden |
+Not listed, so that nobody adds them again without permission:
+
+| Outlet | Why |
+|---|---|
+| JOTA, Correio Braziliense, O Globo, Valor, G1, Gazeta do Povo | terms forbid this use |
+| Metrópoles, CNN Brasil, Nexo, Agência Pública | terms forbid this use |
+| BBC News Brasil, UOL | no free use of the feed (owner) |
 
 ## What was checked (December 2026)
 
 | Outlet | Note |
 |---|---|
-| Poder360 | General feed: the Congress section has none. 10 items, so fetched often |
-| Agência Câmara | Politics feed, 10 items |
-| Agência Senado | The URL needs `/RSS` |
-| Estadão, Gazeta do Povo | `robots.txt` blocks named AI crawlers (not us); the feed paths are allowed |
-| O Globo, Valor, G1 | The description carries the article's whole text; we cut it |
+| Poder360 | General feed: only the government, Congress, elections, justice and polls sections are kept |
+| Intercept Brasil | General feed: only items in the "Poder" category are kept |
+| Agência Câmara, Agência Brasil | Politics feeds, 10 items each |
+| Agência Senado | The URL needs `/RSS`; everything the Senate publishes |
+| Folha | Politics section; links go through a redirector that the parser unwraps |
+| Congresso em Foco | One general feed of a politics outlet: an occasional other story (a heat alert) gets through |
+| Estadão | No summary, only the full text, so headlines only; `robots.txt` blocks named AI crawlers, not us |

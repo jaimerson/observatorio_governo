@@ -1,12 +1,16 @@
 # Reads an RSS 2.0 or Atom document into the few things we keep. The XML comes from third parties: a document with
 # a DTD is refused (no entity expansion, no external references) and nothing is ever fetched while parsing.
 module NewsFeedParser
-  Item = Data.define(:url, :title, :description, :published_at)
+  Item = Data.define(:url, :title, :description, :published_at, :categories)
 
   ATOM = "http://www.w3.org/2005/Atom".freeze
   TITLE_LENGTH = 300
-  DESCRIPTION_LENGTH = 1_000 # some outlets put the whole article in the description; we don't keep that
+  SUMMARY_LENGTH = 300 # what we show
+  FULL_TEXT_LENGTH = 1_000 # a "summary" longer than this is the article itself, which we don't keep or excerpt
   URL_LENGTH = 1_000
+  # Folha links through a redirector that holds the article's address after a "*".
+  REDIRECTOR = %r{\Ahttps://redir\.folha\.com\.br/[^*]*\*}
+  TRAILER = /\s*(?:Leia mais \([^()]*\)|O post .{1,300} apareceu primeiro em [^.]{1,60}\.)\z/
   TRACKING_PARAMS = /\A(utm_|at_)|\A(fbclid|gclid|dclid|msclkid|igshid|mc_cid|mc_eid|srsltid|origem|ref)\z/
 
   module_function
@@ -40,15 +44,30 @@ module NewsFeedParser
     title = text(child(node, "title")).truncate(TITLE_LENGTH)
     return if url.nil? || title.blank?
 
-    description = [ child(node, "subtitle"), child(node, "description") || child(node, "summary") ]
-                  .map { |value| text(value) }.compact_blank.uniq.join(" ").truncate(DESCRIPTION_LENGTH)
-    Item.new(url: url, title: title, description: description.presence,
-             published_at: time(child(node, "pubDate") || child(node, "published") || child(node, "updated")))
+    Item.new(url: url, title: title, description: summary(node),
+             published_at: time(child(node, "pubDate") || child(node, "published") || child(node, "updated")),
+             categories: categories(node))
+  end
+
+  # The feed's own summary, cut between words with an ellipsis. nil when the item only carries the article's text.
+  def summary(node)
+    value = [ child(node, "subtitle"), child(node, "description") || child(node, "summary") ]
+            .map { |part| plain_summary(part) }.reject { |part| part.length > FULL_TEXT_LENGTH }
+            .compact_blank.uniq.join(" ")
+    value.truncate(SUMMARY_LENGTH, separator: " ", omission: "…").presence
+  end
+
+  # Folha ends every summary with "Leia mais (date)", The Intercept (WordPress) with "O post … apareceu primeiro em …".
+  def plain_summary(value) = text(value).sub(TRAILER, "")
+
+  def categories(node)
+    node.element_children.select { |element| element.name == "category" }
+        .filter_map { |element| (element["term"] || element.text).strip.presence }
   end
 
   # The text of the item's own child of that name, whatever its namespace (atom:subtitle in an RSS feed).
   def child(node, name)
-    node.element_children.find { |element| element.name == name }&.text
+    node.element_children.find { |element| element.name == name && element.text.present? }&.text
   end
 
   def link(node)
@@ -69,7 +88,7 @@ module NewsFeedParser
   end
 
   def canonical_url(value)
-    url = HttpUrl.sanitize(value)
+    url = HttpUrl.sanitize(value.to_s.strip.sub(REDIRECTOR, ""))
     return if url.nil? || url.length > URL_LENGTH
 
     uri = URI.parse(url)

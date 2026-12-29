@@ -21,11 +21,38 @@ RSpec.describe NewsFeedParser do
                                     description: "Sessão de teste")
   end
 
-  it "cuts a description that holds the whole article" do
-    body = "<rss><channel><item><title>t</title><link>https://example.com/a</link>" \
-           "<description>#{'palavra ' * 1_000}</description></item></channel></rss>"
+  def feed(item) = "<rss xmlns:content=\"http://purl.org/rss/1.0/modules/content/\"><channel><item><title>t</title>" \
+                   "<link>https://example.com/a</link>#{item}</item></channel></rss>"
 
-    expect(described_class.parse(body).sole.description.length).to eq(described_class::DESCRIPTION_LENGTH)
+  def summary(item) = described_class.parse(feed(item)).sole.description
+
+  it "cuts a long summary between words, with an ellipsis" do
+    result = summary("<description>#{'palavra ' * 100}</description>")
+
+    expect(result.length).to be <= described_class::SUMMARY_LENGTH
+    expect(result).to end_with("palavra…")
+  end
+
+  it "has no summary when the item only carries the article's text, wherever the feed puts it" do
+    content = "<content:encoded><![CDATA[<p>Começo do texto.</p>]]></content:encoded>"
+
+    expect(summary("<description/>#{content}")).to be_nil
+    expect(summary("<description>#{'palavra ' * 200}</description>")).to be_nil
+    expect(summary("<description>Resumo</description>#{content}")).to eq("Resumo")
+  end
+
+  it "drops the trailer WordPress adds" do
+    expect(summary("<description>Texto. O post Um título apareceu primeiro em Intercept Brasil.</description>"))
+      .to eq("Texto.")
+  end
+
+  it "drops Folha's trailer and reads the article's address out of its redirector" do
+    body = "<rss><channel><item><title>t</title>" \
+           "<link>https://redir.folha.com.br/redir/online/poder/rss091/*https://www1.folha.uol.com.br/a.shtml</link>" \
+           "<description>Texto. Leia mais (12/29/2026 - 19h32)</description></item></channel></rss>"
+
+    expect(described_class.parse(body).sole)
+      .to have_attributes(url: "https://www1.folha.uol.com.br/a.shtml", description: "Texto.")
   end
 
   it "refuses a DTD, so no entity is ever expanded or fetched" do

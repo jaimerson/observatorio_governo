@@ -3,9 +3,21 @@ require "rails_helper"
 RSpec.describe NewsSource do
   it "has a valid config/news_sources.yml with every outlet of the issue" do
     expect(described_class.all.map(&:key)).to contain_exactly(
-      "agencia-camara", "agencia-senado", "poder360", "congresso-em-foco", "jota", "cartacapital",
-      "correio-braziliense", "estadao", "o-globo", "valor", "g1", "gazeta-do-povo"
+      "agencia-camara", "agencia-brasil", "agencia-senado", "poder360", "congresso-em-foco", "cartacapital", "estadao",
+      "folha", "veja", "intercept"
     )
+  end
+
+  it "covers only the listed sections or categories of a general feed" do
+    item = ->(path, *categories) { NewsFeedParser::Item.new("https://example.com/#{path}/x", "t", nil, nil, categories) }
+    by_section = news_source(sections: %w[poder-governo])
+    by_category = news_source(categories: %w[Poder])
+
+    expect(by_section.covers?(item.("poder-governo"))).to be(true)
+    expect(by_section.covers?(item.("poder-tech"))).to be(false)
+    expect(by_category.covers?(item.("a", "Brasil", "Poder"))).to be(true)
+    expect(by_category.covers?(item.("a", "Tecnologia"))).to be(false)
+    expect(news_source.covers?(item.("poder-tech"))).to be(true)
   end
 
   it "refuses a feed that is not https" do
