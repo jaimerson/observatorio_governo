@@ -29,8 +29,12 @@ recognised by the subject id (never by the address, which can change hands), and
 ## Setting up production
 In the Google Cloud console create an OAuth consent screen (scopes `openid`, `email`, `profile` only) and an OAuth
 client of type "Web application" with the redirect URI `https://<host>/auth/google_oauth2/callback` for each host of
-`APP_HOST`. Put its id and secret in `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in the `app` Secret and restart the
-deployments (or run the deploy workflow).
+`APP_HOST`. Set its id and secret as the GitHub secrets `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` on the
+`production` environment: the deploy workflow applies them on the next deploy. To not wait for a merge,
+[run the workflow](deploy.md#changed-a-secret-or-a-variable-run-the-workflow) by hand.
+
+A server set up before accounts also needs `kubectl apply -f k8s/platform/10-rbac.yml`, once, as root
+([deploy.md](deploy.md#the-ci-deploy-user)); without it the deploy only warns and there is no sign-in.
 
 **Encryption keys** are derived from `secret_key_base` unless `ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY` and
 `ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT` are set.

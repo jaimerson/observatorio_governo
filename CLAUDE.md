@@ -132,6 +132,11 @@ group messages that differ only in numbers or ids, and never put personal data i
   breve") with no numbers: never display fake data about real people.
 - Policies, the banner and error pages are translated like everything else
   (`config/locales/site.*.yml`). Who runs the site comes from `LGPD_*` env vars, never hard-coded.
+- **Goal: every env var and secret is managed through GitHub** (Environments' Variables and Secrets), applied by the
+  deploy workflow, none created by hand on the cluster. Moving to a new host (e.g. a managed Kubernetes provider)
+  should need no manual intervention beyond running the setup script and pointing the GitHub deployment at the new
+  host. `docs/deploy.md` is the source of truth for what is a Variable, a Secret, or (for now, being phased out)
+  still manual; check it before assuming a given credential's category.
 - Controllers stay thin: build one **view model** (`app/view_models/`, e.g. `DeputyExpensesViewModel.new(deputy,
   params.slice(:ano, :mes, :pagina))`) from the whitelisted params and assign it to `@view_model`; the view reads
   everything from it (queries, pagination, derived figures) instead of a pile of instance variables and logic in the
