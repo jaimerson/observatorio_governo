@@ -8,6 +8,7 @@ pt-BR:
         pt-BR: Português (Brasil)
         en: English (US)
     nav:
+      news: Notícias
       propositions: Proposições
     footer:
       github: Código-fonte no GitHub
@@ -170,9 +171,18 @@ pt-BR:
         collecting: Estamos reunindo o histórico de votações; votos mais antigos podem ainda não aparecer.
 
   breadcrumbs:
+    news: Notícias
     label: Você está em
     home: Início
     propositions: Proposições
+  news:
+    index:
+      title: "Notícias"
+      intro: "O que a imprensa publicou sobre política, da mais recente para a mais antiga. Leia a íntegra no site de cada um."
+      more: "Notícias mais antigas"
+      loading: "Carregando…"
+      failed: "Não foi possível carregar mais notícias."
+      none: "Ainda não há notícias."
   propositions:
     index:
       title: Proposições votadas

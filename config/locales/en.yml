@@ -8,6 +8,7 @@ en:
         pt-BR: Português (Brasil)
         en: English (US)
     nav:
+      news: News
       propositions: Bills
     footer:
       github: Source code on GitHub
@@ -170,9 +171,18 @@ en:
         collecting: We are still collecting the voting history; older votes may not show up yet.
 
   breadcrumbs:
+    news: News
     label: You are here
     home: Home
     propositions: Bills
+  news:
+    index:
+      title: "News"
+      intro: "What news outlets published about politics, newest first, in Portuguese. Read the full story on each outlet's site."
+      more: "Older news"
+      loading: "Loading…"
+      failed: "Could not load more news."
+      none: "No news yet."
   propositions:
     index:
       title: Bills voted on

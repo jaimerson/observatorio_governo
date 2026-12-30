@@ -20,6 +20,8 @@ Rails.application.routes.draw do
     resources :votings, path: "votacoes", only: :show, controller: "proposition_votings"
   end
 
+  get "noticias", to: "news#index", as: :news
+
   # Policies and cookie consent. Public URLs are in Portuguese.
   get "politica-de-privacidade", to: "legal#privacy", as: :privacy
   get "politica-de-cookies", to: "legal#cookies_policy", as: :cookies_policy

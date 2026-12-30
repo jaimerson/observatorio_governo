@@ -1,0 +1,26 @@
+# Stores a parsed feed. Idempotent: articles are upserted by canonical URL; the date and the source of the first
+# sighting stay, a corrected headline replaces the old one.
+module NewsArticleImporter
+  MAX_AGE = 30.days # feeds can list very old items; we are not collecting an archive
+
+  module_function
+
+  # The number of articles stored or updated.
+  def feed(source, body, now: Time.current)
+    rows = NewsFeedParser.parse(body).select { |item| source.covers?(item) }
+                         .first(source.limit).filter_map { |item| row(source, item, now) }
+    return 0 if rows.empty?
+
+    NewsArticle.upsert_all(rows.uniq { |row| row[:url] }, unique_by: :url,
+                                                           update_only: %i[title description headline_only]).length
+  end
+
+  def row(source, item, now)
+    published_at = [ item.published_at || now, now ].min
+    return if published_at < now - MAX_AGE
+
+    summary = item.summary if source.summaries
+    { source_key: source.key, url: item.url, title: item.title, description: summary || item.text,
+      headline_only: summary.nil?, published_at: published_at }
+  end
+end

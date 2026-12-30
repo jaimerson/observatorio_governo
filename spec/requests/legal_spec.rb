@@ -97,3 +97,11 @@ RSpec.describe "Policies", type: :request do
     end
   end
 end
+
+RSpec.describe "News sources on the privacy policy", type: :request do
+  it "names the enabled outlets" do
+    get privacy_path
+
+    expect(response.body).to include(*NewsSource.enabled.map { |source| ERB::Util.html_escape(source.name) })
+  end
+end
