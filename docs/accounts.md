@@ -13,8 +13,9 @@ recognised by the subject id (never by the address, which can change hands), and
 ## Cookies
 - `login`: encrypted, `HttpOnly`, `SameSite=Lax`, `Secure`, 30 days. Set on signing in. Signing out changes the token,
   which signs the person out on every device.
-- `signin`: the Rails session, on the sign-in and account pages (form protection, the Google round trip). Anonymous
-  visitors must never get it: a page they can see must not read or write the session.
+- `signin`: the Rails session (form protection, the Google round trip). Anonymous visitors get it only on the sign-in
+  and account pages: what they see of a public page must not read or write the session. Signed-in people also get it
+  elsewhere, from the sign-out form in the header.
 
 ## For features that need a signed-in person
 - `before_action :require_user` sends anyone else to `/entrar`; `current_user` is `nil` for visitors and costs them no

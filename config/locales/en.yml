@@ -10,6 +10,8 @@ en:
     nav:
       sign_in: "Sign in"
       account: "My account"
+      account_menu: "Account menu of %{name}"
+      sign_out: "Sign out"
       propositions: Bills
     footer:
       github: Source code on GitHub

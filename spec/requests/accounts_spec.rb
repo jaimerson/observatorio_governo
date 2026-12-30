@@ -157,6 +157,12 @@ RSpec.describe "Accounts", type: :request do
       expect(response).to redirect_to(login_path)
     end
 
+    it "has a menu in the header, with the initials, the account and sign out" do
+      get root_path
+
+      expect(response.body).to include(">MT<", %(href="#{account_path}"), %(action="#{account_sign_out_path}"))
+    end
+
     it "expires the login after 30 days" do
       travel 31.days do
         get account_path

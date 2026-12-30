@@ -103,7 +103,7 @@ en:
           kind: "Necessary"
           duration: "30 days"
         signin:
-          purpose: "Protects the sign-in and account forms and the round trip to Google. Only appears on the sign-in and account pages."
+          purpose: "Protects the sign-in and account forms and the round trip to Google. Without signing in, it only appears on the sign-in and account pages; once signed in, on any page."
           kind: "Necessary"
           duration: "Until you close the browser"
         duration_value: 1 year

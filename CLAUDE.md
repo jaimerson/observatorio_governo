@@ -74,8 +74,9 @@ the purpose and the development environment.
    `docs/analytics.md`). Any new cookie or
    browser storage must be listed on the cookie policy page (`legal.cookies.list`) and gated
    by consent unless strictly necessary. Accounts (`docs/accounts.md`) add a `login`
-   cookie, set on signing in, and use the session only on the sign-in and account pages: public pages must not read or
-   write the session (it sets a cookie) or add `csrf_meta_tags`. The Content-Security-Policy
+   cookie, set on signing in. For anonymous visitors, the session is used only on the sign-in and account pages: what
+   they see of a public page must not read or write it (it sets a cookie). Forms for signed-in people may (the
+   header's sign-out), and no page adds `csrf_meta_tags`. The Content-Security-Policy
    (`config/initializers/content_security_policy.rb`) blocks inline scripts and styles and any
    third-party host: no `style=` attributes or inline `<script>` in views (use Tailwind classes and
    Stimulus), and a new external host (images, fonts, APIs) must be added to the policy and the privacy policy.

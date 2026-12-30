@@ -103,7 +103,7 @@ pt-BR:
           kind: "Necessário"
           duration: "30 dias"
         signin:
-          purpose: "Protege os formulários de login e da conta e a ida e volta ao Google. Só aparece nas páginas de login e de conta."
+          purpose: "Protege os formulários de login e da conta e a ida e volta ao Google. Sem entrar em uma conta, só aparece nas páginas de login e de conta; depois de entrar, em qualquer página."
           kind: "Necessário"
           duration: "Até fechar o navegador"
         duration_value: 1 ano

@@ -10,6 +10,8 @@ pt-BR:
     nav:
       sign_in: "Entrar"
       account: "Minha conta"
+      account_menu: "Menu da conta de %{name}"
+      sign_out: "Sair"
       propositions: Proposições
     footer:
       github: Código-fonte no GitHub

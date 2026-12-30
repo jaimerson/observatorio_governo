@@ -24,4 +24,20 @@ RSpec.describe "Signing in as a sample user in development", type: :system do
     expect(page).to have_css("h1", text: "Minha conta")
     expect(page).to have_text("bruno@example.com")
   end
+
+  it "has an account menu behind the initials, closing on a click outside, with sign out" do
+    visit login_path
+    click_button "Bruno Exemplo (bruno@example.com)"
+    visit root_path
+    expect(page).to have_no_link("Minha conta")
+
+    find("summary", text: "BE").click
+    expect(page).to have_link("Minha conta")
+    find("h1").click
+    expect(page).to have_no_link("Minha conta")
+
+    find("summary", text: "BE").click
+    click_button "Sair"
+    expect(page).to have_link("Entrar")
+  end
 end
