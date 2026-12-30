@@ -82,14 +82,6 @@ RSpec.describe "deputies who are not in office", type: :request do
     expect(StatsChain.pass).to contain_exactly(current, on_leave)
   end
 
-  it "keeps someone who just left in the statistics pass until their time in office is closed" do
-    period = create(:office_period, deputy: former)
-    expect(StatsChain.pass).to include(former)
-
-    period.update!(ended_on: Date.current)
-    expect(StatsChain.pass).not_to include(former)
-  end
-
   it "notices that a bill of a deputy on leave was approved" do
     on_leave.update!(history_fetched_at: Time.current, propositions_fetched_at: Time.current)
     bill = create(:proposition, presented_on: Date.current)

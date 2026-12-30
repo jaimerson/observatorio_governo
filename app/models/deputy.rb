@@ -52,6 +52,7 @@ class Deputy < ApplicationRecord
   scope :active, lambda {
     in_office.or(where(situation: TEMPORARY_LEAVE, legislature_id: Legislature.current&.id || -1))
   }
+  scope :not_active, -> { where.not(id: active.select(:id)) }
   scope :with_open_office_period, -> { where(id: OfficePeriod.where(ended_on: nil).select(:deputy_id)) }
   scope :with_photo, -> { where.not(photo_url: [ nil, "" ]) }
 
@@ -71,13 +72,47 @@ class Deputy < ApplicationRecord
 
   REFRESH_AFTER = 7.days
 
-  # Details are refreshed weekly; the list is refreshed daily. Someone marked as in office who is no longer on
-  # the list is refreshed at once: their details say where they went.
+  # Recurring refreshes are for active deputies only. Details are refreshed weekly; the list is refreshed daily.
+  # Someone marked as in office who is no longer on the list is refreshed at once: their details say where they
+  # went. Anyone else is only fetched if their details never were.
   def self.needing_details(older_than: 7.days)
     where(details_fetched_at: nil)
-      .or(where(details_fetched_at: ...older_than.ago))
+      .or(active.where(details_fetched_at: ...older_than.ago))
       .or(in_office.where(listed_at: nil))
       .or(in_office.where(listed_at: ...LISTED_WITHIN.ago))
+      .or(where(id: left_behind_on_leave))
+  end
+
+  # On leave when last read, in a legislature that has ended since: read once more, to learn how it ended.
+  def self.left_behind_on_leave
+    where(situation: TEMPORARY_LEAVE).joins(:legislature)
+      .where(legislatures: { ends_on: ...Date.current })
+      .where("deputies.details_fetched_at::date <= legislatures.ends_on").select(:id)
+  end
+
+  # How long we keep trying to give someone who stopped being active their final refresh.
+  FINAL_REFRESH_FOR = 30.days
+
+  # Owed a final refresh, so their end date and last months of spending are recorded (see StatsChain).
+  scope :owed_final_refresh, lambda {
+    not_active.where(final_refreshed_at: nil, left_at: FINAL_REFRESH_FOR.ago..)
+  }
+
+  def active?
+    in_office? || (TEMPORARY_LEAVE.include?(situation) && legislature_id.present? &&
+                   legislature_id == Legislature.current&.id)
+  end
+
+  # Whether they were active when their details were last read (the legislature may have turned since).
+  def active_when_read?
+    return true if in_office?
+    return false unless TEMPORARY_LEAVE.include?(situation) && legislature
+
+    legislature.ends_on >= (details_fetched_at || Time.current).to_date
+  end
+
+  def final_refresh_due?
+    !active? && final_refreshed_at.nil? && left_at.present? && left_at > FINAL_REFRESH_FOR.ago
   end
 
   # Alphabetical order as people read it, ignoring case and accents (many older names come in capitals). The
@@ -100,8 +135,9 @@ class Deputy < ApplicationRecord
 
   def in_office? = situation == IN_OFFICE
 
-  # Known to have left (a deputy whose details have not arrived yet is neither).
-  def former? = situation.present? && !in_office?
+  # Known not to be in office. Some long gone have no "situacao" at all; a deputy whose details have not arrived
+  # yet is neither.
+  def former? = !in_office? && (situation.present? || details_fetched_at.present?)
 
   def status_tag = STATUS_TAGS[situation]
 

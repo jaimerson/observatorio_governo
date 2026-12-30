@@ -133,7 +133,9 @@ class DeputyPageQuery
           'days_complete', NOT EXISTS (SELECT 1 FROM sat_in)
                            OR (SELECT MIN(started_on) FROM periods) <= (SELECT ends_on FROM sat_in ORDER BY starts_on LIMIT 1))
       END AS service_json,
+      -- Many old deputies' histories say nothing of when they served: once collected, show what there is.
       CASE WHEN EXISTS (SELECT 1 FROM periods)
+             OR (d.backfill_completed_at IS NOT NULL AND EXISTS (SELECT 1 FROM fetched))
         THEN jsonb_build_object(
           'legislature_cents', (SELECT COALESCE(SUM(f.total_cents), 0) FROM months_here h
                                   JOIN fetched f ON f.year = EXTRACT(year FROM h.m) AND f.month = EXTRACT(month FROM h.m)),
