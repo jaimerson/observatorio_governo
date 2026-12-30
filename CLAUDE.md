@@ -25,7 +25,7 @@ the purpose and the development environment.
    exception is rake tasks, which are not requests: they wrap calls in `Camara::Patiently`.
    **News feeds** (`docs/news.md`) are fetched only through `News::Client` (per-host throttle and breaker), from
    jobs and rake tasks; only headline, outlet, date, link and an excerpt of about 300 characters of the feed's summary are ever shown. An article's full
-   text, when the feed carries it, is stored with `headline_only` and never rendered (views use `NewsArticle#summary`).
+   text, when the feed carries it, is stored in `news_articles.full_text` and never rendered, indexed or logged.
    **The TSE's election data** (candidates and declared assets, `docs/elections.md`) comes only through `Tse::Client`,
    from jobs and rake tasks like the Câmara's. It is bulk ZIPs, not an API, so there is no throttle: files are imported
    one at a time (`ImportElectionFileJob`). Candidates' CPFs are kept only to tie them to deputies.

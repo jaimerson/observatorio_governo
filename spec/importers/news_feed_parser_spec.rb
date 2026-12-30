@@ -41,12 +41,18 @@ RSpec.describe NewsFeedParser do
     expect(summary("<description>Resumo</description>#{content}")).to eq("Resumo")
   end
 
-  it "keeps the longest text the item carries, apart from the summary" do
+  it "keeps the article's text apart from the summary" do
     content = "<content:encoded><![CDATA[<p>#{'texto ' * 500}</p>]]></content:encoded>"
     item = described_class.parse(feed("<description>Resumo</description>#{content}")).sole
 
     expect(item.summary).to eq("Resumo")
-    expect(item.text).to start_with("texto texto").and(have_attributes(length: 2_999))
+    expect(item.body).to start_with("texto texto").and(have_attributes(length: 2_999))
+  end
+
+  it "does not take a picture's credit for the article's text" do
+    media = '<media:content xmlns:media="http://search.yahoo.com/mrss/"><media:credit>Foto</media:credit></media:content>'
+
+    expect(described_class.parse(feed("<description>Resumo</description>#{media}")).sole.body).to be_nil
   end
 
   it "drops the trailer WordPress adds" do

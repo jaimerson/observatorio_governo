@@ -12,7 +12,7 @@
       <pubDate>Sat, 26 Dec 2026 11:32:22 -0300</pubDate>
       <atom:subtitle>Resumo curto</atom:subtitle>
       <description><![CDATA[<img src="https://example.com/a.jpg" alt="foto" /><br />  Texto   da <b>matéria</b> &amp; mais.<script>alert(1)</script>]]></description>
-      <content:encoded><![CDATA[<p>Corpo inteiro que não guardamos.</p>]]></content:encoded>
+      <content:encoded><![CDATA[<p>Corpo inteiro que não mostramos.</p>]]></content:encoded>
     </item>
     <item>
       <title><![CDATA[Sem data e sem resumo]]></title>
