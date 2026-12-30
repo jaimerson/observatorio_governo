@@ -1,7 +1,8 @@
 # Turns GET /deputados/{id}/historico into the stretches in which the deputy was in office.
 # The history is a list of status changes ("Exercício", "SUPLENCIA", "FIM_MANDATO",
 # "CONVOCADO"...; some entries have no status and are ignored). Only "Exercício" means the
-# deputy is serving: any other status ends the stretch.
+# deputy is serving: any other status ends the stretch. The same entries give the party over time
+# (PartyMembershipImporter), so both are stored from this one call.
 class OfficePeriodImporter
   IN_OFFICE = "exercicio".freeze
 
@@ -10,8 +11,10 @@ class OfficePeriodImporter
     periods = periods_from(body.fetch("dados"))
 
     OfficePeriod.transaction do
+      Deputy.where(id: deputy.id).lock.pick(:id) # two jobs may read the same history at once
       deputy.office_periods.delete_all
       periods.each { |started_on, ended_on| deputy.office_periods.create!(started_on: started_on, ended_on: ended_on) }
+      PartyMembershipImporter.history(deputy, body)
       deputy.close_open_office_periods
       deputy.update_columns(history_fetched_at: Time.current)
     end

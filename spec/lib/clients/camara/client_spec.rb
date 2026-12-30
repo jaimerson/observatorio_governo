@@ -15,6 +15,17 @@ RSpec.describe Camara::Client do
     expect(stub).to have_been_requested
   end
 
+  it "asks for every party since a date with both ends of the range" do
+    today = Date.current.iso8601
+    stub = stub_request(:get, "https://api.test/v2/partidos")
+      .with(query: { pagina: 1, itens: 100, ordenarPor: "id", dataInicio: "1826-01-01", dataFim: today })
+      .to_return(status: 200, body: body.to_json)
+
+    client.parties(since: Party::EARLIEST_DATE)
+
+    expect(stub).to have_been_requested
+  end
+
   it "raises Throttled without calling the API when out of budget" do
     allow(throttle).to receive(:reserve).and_return([ 1.5, true ])
 

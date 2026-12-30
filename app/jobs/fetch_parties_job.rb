@@ -7,5 +7,9 @@ class FetchPartiesJob < ApplicationJob
 
   def fetch_page(page) = camara.parties(page: page)
   def import(body) = PartyImporter.page(body)
-  def after_last_page = FetchDeputiesJob.perform_later
+
+  def after_last_page
+    FetchPastPartiesJob.perform_later # beside the chain: its failure must not stop the rest
+    FetchDeputiesJob.perform_later
+  end
 end

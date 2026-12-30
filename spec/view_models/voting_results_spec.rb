@@ -11,11 +11,17 @@ RSpec.describe VotingResults do
     end
   end
 
+  def member_of(identifier, deputy, from: Date.new(2023, 2, 1), to: Date.new(2027, 1, 31))
+    PartyMembership.create!(deputy: deputy, party_identifier: identifier, started_on: from, ended_on: to)
+  end
+
   before do
     ana = deputy_in_office(pt, "Ana")
     bia = deputy_in_office(pt, "Bia")
     cau = deputy_in_office(pl, "Cau")
-    deputy_in_office(pl, "Duda") # in office, did not vote
+    duda = deputy_in_office(pl, "Duda") # in office, did not vote
+    member_of("MDB", duda, to: Date.new(2026, 5, 31)) # left for PL afterwards
+    member_of("PL", duda, from: Date.new(2026, 6, 1))
     left = create(:deputy, party: pl, name: "Eva") # not in office that day
     OfficePeriod.create!(deputy: left, started_on: Date.new(2020, 1, 1), ended_on: Date.new(2025, 1, 1))
     Vote.create!(voting: voting, deputy: ana, choice: "Sim", party_code: "PT")
@@ -29,10 +35,16 @@ RSpec.describe VotingResults do
     expect(results.totals).to have_attributes(yes: 1, no: 1, other: 1, absent: 1, total: 4)
   end
 
-  it "splits by the party the deputy had when voting, absentees by their current one" do
+  it "splits everyone, absentees included, by the party they were in that day" do
     expect(results.parties.transform_values { |totals| totals.to_h.values.first(4) }).to include(
-      "PT" => [ 1, 1, 0, 0 ], "PSD" => [ 0, 0, 1, 0 ], "PL" => [ 0, 0, 0, 1 ]
+      "PT" => [ 1, 1, 0, 0 ], "PSD" => [ 0, 0, 1, 0 ], "MDB" => [ 0, 0, 0, 1 ]
     )
+  end
+
+  it "does not guess the party of an absent deputy whose history doesn't cover the day" do
+    PartyMembership.delete_all
+
+    expect(results.rows.find { |row| row.kind == :absent }.party).to be_nil
   end
 
   it "lists everyone by name" do
