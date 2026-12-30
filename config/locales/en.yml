@@ -8,7 +8,8 @@ en:
         pt-BR: Português (Brasil)
         en: English (US)
     nav:
-      menu: "Menu"
+      deputies: "Deputies"
+      parties: Parties
       sign_in: "Sign in"
       account: "My account"
       account_menu: "Account menu of %{name}"
@@ -16,6 +17,7 @@ en:
       news: News
       propositions: Bills
     footer:
+      content: "Content"
       github: Source code on GitHub
       source_html: Open data from the %{link} and the %{tse_link}.
       source_link: Chamber of Deputies
@@ -181,6 +183,7 @@ en:
         collecting: We are still collecting the voting history; older votes may not show up yet.
 
   breadcrumbs:
+    parties: Parties
     news: News
     label: You are here
     home: Home
@@ -325,6 +328,67 @@ en:
   errors_page:
     not_found: Page not found
 
+  parties:
+    unseated: "No seats in the Chamber"
+    index:
+      past_intro: "Parties with no sitting deputies today. Some may still exist outside the Chamber."
+      title: "Parties"
+      intro: "The parties in the Chamber of Deputies and their sitting deputies."
+      none: "No party loaded yet."
+      deputies:
+        one: "1 sitting deputy"
+        other: "%{count} sitting deputies"
+    show:
+      former_names: "Includes what was done under this same party's earlier names."
+      description: "Deputies, spending and bills of %{party} (%{identifier}) in the Chamber."
+      electoral_number: "Electoral number"
+      members_count: "Members"
+      sworn_in_count: "Sworn in this legislature"
+      leader: "Leader in the Chamber:"
+      filter: "Filter"
+      stats:
+        title: "Figures"
+        spending: "Parliamentary quota spending"
+        average:
+          one: "%{value} per deputy on average (1 deputy)"
+          other: "%{value} per deputy on average (%{count} deputies)"
+        spending_note: "Since %{date}, counting each expense for the party the deputy was in on the document's date."
+        coverage: "Spending history is complete for %{count} of %{total} current members; the total may be short."
+        spending_details: "See the breakdown"
+        by_state: "Members by state"
+      members:
+        title: "Sitting deputies"
+        state: "State"
+        all_states: "All states"
+        none: "No sitting deputy."
+      bills:
+        latest: "Latest bills"
+        see_all:
+          one: "See the party's bill"
+          other: "See all %{count} bills of the party"
+        title: "Bills"
+        note: "Bills deputies presented while they were in the party. Older mandates may lack that information."
+        year: "Year"
+        type: "Type"
+        all: "All"
+        count:
+          one: "1 bill"
+          other: "%{count} bills"
+    propositions:
+      title: "Bills of %{party}"
+      description: "Bills presented by deputies of %{party} (%{identifier})."
+    expenses:
+      title: "Spending of %{party}"
+      description: "Parliamentary quota spending of the deputies of %{party} (%{identifier}), by month, kind and deputy."
+      breadcrumb: "Spending"
+      incomplete: "The history is still being loaded; figures may be incomplete."
+      none: "No spending loaded for this party."
+      by_month: "By month"
+      by_kind: "By kind of expense"
+      by_deputy: "By deputy"
+      month: "Month"
+      kind: "Kind"
+      amount: "Amount"
   logins:
     new:
       title: "Sign in"

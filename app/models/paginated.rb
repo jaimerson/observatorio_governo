@@ -4,9 +4,10 @@ class Paginated
 
   attr_reader :page, :total, :per_page
 
-  def initialize(scope, page:, per_page: PER_PAGE)
+  # `total`: pass it when already known, to save the count.
+  def initialize(scope, page:, per_page: PER_PAGE, total: nil)
     @per_page = per_page
-    @total = scope.count
+    @total = total || scope.count
     @page = [ [ page.to_i, 1 ].max, total_pages ].min
     @scope = scope.offset((@page - 1) * per_page).limit(per_page)
   end

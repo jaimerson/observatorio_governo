@@ -220,6 +220,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_035814) do
     t.datetime "updated_at", null: false
     t.bigint "leader_id"
     t.boolean "seated", default: false, null: false
+    t.integer "electoral_number"
+    t.integer "members_count"
+    t.integer "sworn_in_count"
     t.index ["external_id"], name: "index_parties_on_external_id", unique: true
     t.index ["leader_id"], name: "index_parties_on_leader_id"
   end

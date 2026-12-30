@@ -16,6 +16,11 @@ Rails.application.routes.draw do
     get "bens-declarados(/:ano)", to: "deputy_assets#index", as: :assets, constraints: { ano: /\d{4}/ }
   end
 
+  resources :parties, path: "partidos", only: %i[index show] do
+    get "proposicoes", on: :member, action: :propositions, as: :propositions
+    get "gastos", on: :member, action: :expenses, as: :expenses
+  end
+
   resources :propositions, path: "proposicoes", only: %i[index show] do
     resources :votings, path: "votacoes", only: :show, controller: "proposition_votings"
   end
@@ -43,7 +48,11 @@ Rails.application.routes.draw do
   post "dev/entrar", to: "dev_sessions#create" if Rails.env.development?
 
   # Discoverability for search engines: both are generated, never static files.
-  get "sitemap.xml", to: "sitemaps#show", defaults: { format: :xml }, as: :sitemap
+  get "sitemap.xml", to: "sitemaps#index", defaults: { format: :xml }, as: :sitemap
+  get "sitemaps/paginas.xml", to: "sitemaps#pages", defaults: { format: :xml }, as: :pages_sitemap
+  get "sitemaps/partidos.xml", to: "sitemaps#parties", defaults: { format: :xml }, as: :parties_sitemap
+  get "sitemaps/deputados-:number.xml", to: "sitemaps#deputies", defaults: { format: :xml }, as: :deputies_sitemap,
+                                        constraints: { number: /[1-9]\d{0,3}/ }
   get "robots.txt", to: "robots#show", defaults: { format: :text }, as: :robots
 
   # Error pages (config.exceptions_app = routes): see ErrorsController.

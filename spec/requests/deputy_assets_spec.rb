@@ -115,13 +115,11 @@ RSpec.describe "Deputy declared assets", type: :request do
   end
 
   it "lists the page in the sitemap, once a declaration exists" do
-    get "/sitemap.xml"
-    expect(response.body).not_to include("bens-declarados")
+    expect(sitemap_files).not_to include("bens-declarados")
 
     declare(2022, [ { value_cents: 1 } ])
-    get "/sitemap.xml"
 
-    expect(response.body).to include("#{deputy_assets_path(deputy)}")
+    expect(sitemap_files).to include(deputy_assets_path(deputy))
   end
 
   it "dates the sitemap entry by the latest import of the lines, even when the totals did not move" do
