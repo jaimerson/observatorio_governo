@@ -13,7 +13,7 @@ class FetchDeputiesJob < ApplicationJob
   def after_last_page
     step = Camara::Client.default_throttle.interval * 1.2
     ids = [
-      *Party.order(:id).pluck(:external_id).map { |id| [ FetchPartyDetailJob, id ] },
+      *Party.seated.order(:id).pluck(:external_id).map { |id| [ FetchPartyDetailJob, id ] },
       *Deputy.needing_details.order(:id).pluck(:external_id).map { |id| [ FetchDeputyDetailJob, id ] }
     ]
     ids.each_with_index do |(job, id), i|

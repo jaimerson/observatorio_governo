@@ -34,6 +34,8 @@ module Camara
 
     def fetch_parties
       each_page("parties", ->(page) { @client.parties(page: page) }, PartyImporter.method(:page))
+      each_page("past parties", ->(page) { @client.parties(page: page, since: Party::EARLIEST_DATE) },
+                PartyImporter.method(:past_page))
     end
 
     def fetch_deputies
@@ -41,7 +43,7 @@ module Camara
     end
 
     def fetch_party_details
-      each_with_progress("party details", Party.order(:id)) do |party|
+      each_with_progress("party details", Party.seated.order(:id)) do |party|
         PartyImporter.detail(party, patiently { @client.party(party.external_id) })
       end
     end
