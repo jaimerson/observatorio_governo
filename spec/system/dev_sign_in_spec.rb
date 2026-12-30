@@ -25,6 +25,15 @@ RSpec.describe "Signing in as a sample user in development", type: :system do
     expect(page).to have_text("bruno@example.com")
   end
 
+  it "lists the device and signs out of it with the trash button" do
+    visit login_path
+    click_button "Bruno Exemplo (bruno@example.com)"
+    expect(page).to have_text("Este dispositivo")
+
+    find("button[aria-label^='Sair do dispositivo']").click
+    expect(page).to have_link("Entrar")
+  end
+
   it "has an account menu behind the initials, closing on a click outside, with sign out" do
     visit login_path
     click_button "Bruno Exemplo (bruno@example.com)"

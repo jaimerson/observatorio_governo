@@ -52,7 +52,7 @@ RSpec.describe "Accounts", type: :request do
   end
 
   describe "with Google" do
-    it "creates the user only on success, and signs them in with our own token, keeping no Google one" do
+    it "creates the user only on success, and signs them in with our own session, keeping no Google token" do
       mock_google(email: "Maria@Example.com")
       sign_in_with_google
 
@@ -60,8 +60,9 @@ RSpec.describe "Accounts", type: :request do
       expect(User.sole).to have_attributes(email: "maria@example.com", name: "Maria Teste", google_uid: "g-1",
                                            follows_consented_at: nil)
       expect(set_cookies).to include("login=", "httponly", "samesite=lax", "expires=")
-      row = User.connection.select_one("SELECT * FROM users").values.join(" ")
-      expect(row).not_to include("google-token", User.sole.token)
+      rows = %w[users user_sessions].flat_map { |t| User.connection.select_one("SELECT * FROM #{t}").values }.join(" ")
+      expect(rows).not_to include("google-token")
+      expect(UserSession.sole.token_digest).to match(/\A\h{64}\z/)
     end
 
     it "records the consent and its text version when the box is ticked at sign-up" do
@@ -161,6 +162,62 @@ RSpec.describe "Accounts", type: :request do
       get root_path
 
       expect(response.body).to include(">MT<", %(href="#{account_path}"), %(action="#{account_sign_out_path}"))
+    end
+
+    def other_device(user = User.sole) = UserSession.start!(user, user_agent: "Mozilla/5.0 (Android) Firefox/1").first
+
+    it "signs out this device only" do
+      other = other_device
+
+      post account_sign_out_path
+
+      expect(UserSession.all).to eq([ other ])
+    end
+
+    it "lists the devices, and signs out of one" do
+      other = other_device
+      get account_path
+      expect(response.body).to include("Firefox · Android", "Este dispositivo", account_device_path(other))
+
+      delete account_device_path(other)
+
+      expect(response).to redirect_to(account_path)
+      expect(UserSession.count).to eq(1)
+      get account_path
+      expect(response).to have_http_status(:ok)
+    end
+
+    it "signs out when the device removed is this one" do
+      delete account_device_path(UserSession.sole)
+
+      expect(response).to redirect_to(root_path)
+      expect(UserSession.count).to eq(0)
+    end
+
+    it "signs out of all the other devices" do
+      2.times { other_device }
+      current = UserSession.order(:id).first
+
+      delete account_devices_path
+
+      expect(UserSession.all).to eq([ current ])
+    end
+
+    it "cannot sign out somebody else's device" do
+      theirs = other_device(User.create!(name: "Outra", email: "outra@example.com"))
+
+      delete account_device_path(theirs)
+
+      expect(response).to have_http_status(:not_found)
+      expect(UserSession.exists?(theirs.id)).to be(true)
+    end
+
+    it "removes the sessions with the account" do
+      other_device
+
+      delete account_path
+
+      expect(UserSession.count).to eq(0)
     end
 
     it "expires the login after 30 days" do

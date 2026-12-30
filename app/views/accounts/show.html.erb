@@ -24,6 +24,32 @@
     <% end %>
   </section>
 
+  <section class="<%= box %> space-y-3" aria-labelledby="devices-heading">
+    <h2 id="devices-heading" class="font-semibold text-slate-900"><%= t(".devices") %></h2>
+    <ul class="divide-y divide-slate-100">
+      <% @view_model.sessions.each do |device| %>
+        <% name = device.device_name || t(".unknown_device") %>
+        <li class="flex items-center justify-between gap-3 py-2 text-sm">
+          <div>
+            <p class="text-slate-900">
+              <%= name %>
+              <% if @view_model.current?(device) %>
+                <span class="ml-1 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-800"><%= t(".this_device") %></span>
+              <% end %>
+            </p>
+            <p class="text-slate-500"><%= t(".signed_in_on", date: l(device.created_at.to_date, format: :long)) %></p>
+          </div>
+          <%= button_to account_device_path(device), method: :delete, "aria-label": t(".sign_out_device", device: name), title: t(".sign_out_device", device: name), class: "cursor-pointer rounded-md p-2 hover:bg-red-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600" do %>
+            <%= image_tag "trash.svg", alt: "", width: 18, height: 18 %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+    <% if @view_model.other_sessions? %>
+      <%= button_to t(".sign_out_others"), account_devices_path, method: :delete, class: button %>
+    <% end %>
+  </section>
+
   <%= button_to t(".sign_out"), account_sign_out_path, class: button %>
 
   <section class="<%= box %> space-y-3" aria-labelledby="delete-heading">

@@ -33,6 +33,8 @@ Rails.application.routes.draw do
   get "conta", to: "accounts#show", as: :account
   delete "conta", to: "accounts#destroy"
   post "conta/consentimento", to: "accounts#consent", as: :account_consent
+  delete "conta/dispositivos", to: "accounts#sign_out_other_devices", as: :account_devices
+  delete "conta/dispositivos/:id", to: "accounts#sign_out_device", as: :account_device
   post "sair", to: "accounts#sign_out_session", as: :account_sign_out
   get "auth/google_oauth2/callback", to: "google_sessions#create"
   get "auth/failure", to: "google_sessions#failure"

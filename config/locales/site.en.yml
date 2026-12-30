@@ -62,7 +62,7 @@ en:
       cookies_analytics_html: "The cookies we use are described in the %{link}. The language cookie and the Google Analytics ones are only stored if you accept. Signing in to an account adds the login cookies."
       accounts:
         title: "Accounts"
-        what: "An account is optional. We store only your full name, your e-mail address, the identifier Google gives your account, a session code of our own (encrypted) and, if you agree, the date and text version of your consent about who you follow. We store no password, photo or Google token."
+        what: "An account is optional. We store only your full name, your e-mail address, the identifier Google gives your account, for each signed-in device, its browser and system, when you signed in and a one-way hash of a session code of our own (erased when you sign out or, once expired after 30 days, at a later sign-in on the site) and, if you agree, the date and text version of your consent about who you follow. We store no password, photo or Google token."
         why: "We use these to recognise you and, with your consent, to keep who you follow, which is never shown to other people. The legal basis is providing the service you asked for (LGPD art. 7, V) and, for the list of who you follow, your consent (art. 7, I and art. 11, I), which you can withdraw on the account page."
         how: "You sign in with your Google account. Google (Google LLC, United States) learns that you signed in to this site and tells us your name, e-mail and identifier, which may involve transferring data abroad (LGPD art. 33)."
         keep: "We keep the account until you delete it, on the account page; deleting erases the record at once. Database backups may still hold it until they are discarded."

@@ -5,14 +5,19 @@ Optional. A visitor signs in with Google; there are no passwords. Without `GOOGL
 with a code by e-mail is a later step, #55; `google_uid` is nullable so it can be added.)
 
 ## What is stored
-`users`: full name, e-mail, Google's subject id, our own session token (encrypted; no Google token is kept) and when,
+`users`: full name, e-mail, Google's subject id, no Google token, and when,
 and to which text, they agreed to us storing who they follow. The account is created only after Google's answer, is
 recognised by the subject id (never by the address, which can change hands), and is kept until its owner deletes it on
 `/conta`, which removes the row.
 
+`user_sessions`: one row per signed-in device: the SHA-256 of its token (the token itself is only in the cookie), a
+name taken from the User-Agent (`DeviceName`, "Firefox · Linux"; the User-Agent is not kept) and when it expires.
+"Sair" removes this device's row; `/conta` lists the devices and can remove one, or all the others. Expired rows are
+deleted at the next sign-in by anyone.
+
 ## Cookies
-- `login`: encrypted, `HttpOnly`, `SameSite=Lax`, `Secure`, 30 days. Set on signing in. Signing out changes the token,
-  which signs the person out on every device.
+- `login`: encrypted, `HttpOnly`, `SameSite=Lax`, `Secure`, 30 days. Set on signing in; holds the id and token of this
+  device's session.
 - `signin`: the Rails session (form protection, the Google round trip). Anonymous visitors get it only on the sign-in
   and account pages: what they see of a public page must not read or write the session. Signed-in people also get it
   elsewhere, from the sign-out form in the header.
@@ -36,9 +41,6 @@ client of type "Web application" with the redirect URI `https://<host>/auth/goog
 
 A server set up before accounts also needs `kubectl apply -f k8s/platform/10-rbac.yml`, once, as root
 ([deploy.md](deploy.md#the-ci-deploy-user)); without it the deploy only warns and there is no sign-in.
-
-**Encryption keys** are derived from `secret_key_base` unless `ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY` and
-`ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT` are set.
 
 ## Development
 No Google. `bin/rails db:seed` creates three made-up users (`script/sample_users.sql`, also what the development

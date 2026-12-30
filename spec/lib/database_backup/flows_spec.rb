@@ -114,7 +114,8 @@ RSpec.describe "database backup flows" do
     end
 
     it "drops every account, leaving the three sample users" do
-      User.create!(name: "Pessoa Real", email: "real@pessoa.test", google_uid: "g-9", token: "secret")
+      real = User.create!(name: "Pessoa Real", email: "real@pessoa.test", google_uid: "g-9")
+      UserSession.start!(real, user_agent: "Firefox/1")
       # \ir is psql's include: inline it to run the real script here.
       script = File.read(described_class::OBFUSCATE_SQL).sub("\\ir sample_users.sql") do
         File.read(Rails.root.join("script/sample_users.sql"))
@@ -124,7 +125,8 @@ RSpec.describe "database backup flows" do
 
       expect(User.order(:email).pluck(:email)).to eq(%w[ana@example.com bruno@example.com carla@example.com])
       expect(User.samples.count).to eq(3)
-      expect(User.pluck(:google_uid, :token).flatten.compact).to be_empty
+      expect(User.pluck(:google_uid).compact).to be_empty
+      expect(UserSession.count).to eq(0)
     end
   end
 

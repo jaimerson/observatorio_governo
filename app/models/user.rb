@@ -1,12 +1,13 @@
-# Somebody with an account: name, e-mail, Google's subject id if they use Google, our session token, and whether they
-# agreed to us storing who they follow. Nothing else.
+# Somebody with an account: name, e-mail, Google's subject id if they use Google, and whether they agreed to
+# us storing who they follow. Nothing else.
 class User < ApplicationRecord
   # The text of the consent shown at sign-up. Bump it when the wording changes in substance.
   FOLLOWS_CONSENT_VERSION = "2026-12-26".freeze
 
-  encrypts :token
+  # Its sessions go with it: the foreign key deletes them.
+  has_many :user_sessions
 
-  # Masked in logs and #inspect (email and token already are, by filter_parameters).
+  # Masked in logs and #inspect (email already is, by filter_parameters).
   self.filter_attributes += %i[name google_uid]
 
   normalizes :email, with: ->(email) { email.strip.downcase }
@@ -31,19 +32,4 @@ class User < ApplicationRecord
   def withdraw_follows_consent!
     update!(follows_consented_at: nil, follows_consent_version: nil)
   end
-
-  # The token the login cookie must match; nil when signed out, or if the encryption keys have changed.
-  def stored_token
-    token
-  rescue ActiveRecord::Encryption::Errors::Decryption
-    nil
-  end
-
-  def session_token
-    update!(token: SecureRandom.hex(32)) if stored_token.blank?
-    token
-  end
-
-  # Signs the user out everywhere: cookies holding the old token stop working.
-  def reset_session_token! = update!(token: nil)
 end
