@@ -71,8 +71,8 @@ Senate and other levels of government may follow.
   the cookie policy page and put it behind consent unless it is strictly necessary.
 - **Error pages** (404, 422, 500...) render in the site's layout (`ErrorsController`,
   `config.exceptions_app`); `public/500.html` is the static last resort.
-- **`/sitemap.xml`** (generated from the database, cached 12 hours, with language
-  alternates) and **`/robots.txt`** (dynamic, so it points to this site's own sitemap).
+- **`/sitemap.xml`** (an index of the files under `/sitemaps/`, generated from the database, cached 12 hours; each
+  page is listed in both languages, deputy pages 20,000 to a file) and **`/robots.txt`** (dynamic, so it points to this site's own sitemap).
 
 ## Production settings
 

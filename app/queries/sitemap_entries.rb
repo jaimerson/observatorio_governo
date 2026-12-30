@@ -1,11 +1,11 @@
-# Every deputy page that belongs in sitemap.xml, from ONE query: the deputy's own page, and (only
+# Every deputy page that belongs in the sitemap, from ONE query: the deputy's own page, and (only
 # when there is something on them) the list of bills, the list of spending and the declared assets, each with the time
 # its data last changed. Reads only from our database. The sitemap protocol allows 50,000 URLs per
-# file, so the result is cut there (we are nowhere near).
+# file and each page is two (one per language), so they are read a file's worth at a time.
 class SitemapEntries
   Entry = Data.define(:kind, :deputy, :lastmod)
 
-  LIMIT = 49_000 # leaves room for the other pages
+  PER_FILE = 20_000
 
   SQL = <<~SQL.squish.freeze
     SELECT d.id, d.name, 'show' AS kind, d.updated_at AS lastmod
@@ -27,18 +27,23 @@ class SitemapEntries
       JOIN candidacies c ON c.deputy_id = d.id AND c.assets_total_cents IS NOT NULL
       LEFT JOIN declared_assets a ON a.candidacy_id = c.id
      GROUP BY d.id
-    ORDER BY id, kind
-    LIMIT :limit
   SQL
 
-  def self.call = new.call
-
   # [Entry(kind: "show" | "projects" | "expenses" | "assets", deputy: Deputy (id and name only), lastmod: Time)]
-  def call
-    binds = { project_types: Proposition::PROJECT_TYPES, limit: LIMIT }
-    sql = ActiveRecord::Base.sanitize_sql_array([ SQL, binds ])
-    ActiveRecord::Base.connection.select_all(sql).cast_values.map do |id, name, kind, lastmod|
+  # of the sitemap file `number`, from 1.
+  def self.call(number = 1)
+    page = "#{SQL} ORDER BY id, kind LIMIT :limit OFFSET :offset"
+    select(page, limit: PER_FILE, offset: (number - 1) * PER_FILE).map do |id, name, kind, lastmod|
       Entry.new(kind: kind, deputy: Deputy.new(id: id, name: name), lastmod: lastmod)
     end
   end
+
+  # How many files the entries take.
+  def self.files = select("SELECT COUNT(*) FROM (#{SQL}) entries").first.fdiv(PER_FILE).ceil
+
+  def self.select(sql, binds = {})
+    sql = ActiveRecord::Base.sanitize_sql_array([ sql, { project_types: Proposition::PROJECT_TYPES, **binds } ])
+    ActiveRecord::Base.connection.select_all(sql).cast_values
+  end
+  private_class_method :select
 end

@@ -1,0 +1,68 @@
+<% vm = @view_model %>
+<% party = vm.party %>
+<% money = ->(cents) { number_to_currency(cents / 100.0, unit: "R$") } %>
+<% content_for :title, t(".title", party: party.identifier) %>
+<% content_for :description, t(".description", party: party.name, identifier: party.identifier) %>
+<% box = "mt-3 overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm" %>
+<% heading = "text-xl font-semibold text-slate-900" %>
+
+<div class="mx-auto w-full max-w-4xl space-y-10 px-4 py-8">
+  <header>
+    <%= render "shared/breadcrumbs", items: [ [ t("breadcrumbs.parties"), parties_path ],
+          [ party.identifier, party_path(party) ], [ t(".breadcrumb"), nil ] ] %>
+    <h1 class="text-3xl font-semibold tracking-tight text-slate-900"><%= t(".title", party: party.identifier) %></h1>
+    <% if vm.from %>
+      <p class="mt-2 text-sm text-slate-600"><%= t("parties.show.stats.spending_note", date: l(vm.from, format: :long)) %></p>
+    <% end %>
+    <% if party.former_external_ids.any? %><p class="mt-1 text-sm text-slate-600"><%= t("parties.show.former_names") %></p><% end %>
+    <p class="mt-1 text-sm text-slate-600"><%= t(".incomplete") %></p>
+    <% unless vm.empty? %>
+      <p class="mt-4 text-3xl font-semibold tracking-tight text-slate-900"><%= money.(vm.total_cents) %></p>
+    <% end %>
+  </header>
+
+  <% if vm.empty? %>
+    <p class="rounded-xl border border-dashed border-slate-300 bg-white p-6 text-slate-600"><%= t(".none") %></p>
+  <% else %>
+    <% [ [ "months", t(".by_month"), t(".month"), vm.months.map { |date, cents| [ l(date, format: "%B %Y").capitalize, cents ] } ],
+         [ "kinds", t(".by_kind"), t(".kind"), vm.kinds.map { |kind, cents| [ kind.to_s.capitalize, cents ] } ] ].each do |id, title, column, rows| %>
+      <section aria-labelledby="<%= id %>-heading">
+        <h2 id="<%= id %>-heading" class="<%= heading %>"><%= title %></h2>
+        <div class="<%= box %>">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-slate-50 text-slate-600">
+              <tr>
+                <th scope="col" class="px-4 py-3 font-medium"><%= column %></th>
+                <th scope="col" class="px-4 py-3 text-right font-medium"><%= t(".amount") %></th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <% rows.each do |label, cents| %>
+                <tr>
+                  <th scope="row" class="px-4 py-2 font-normal text-slate-700"><%= label %></th>
+                  <td class="whitespace-nowrap px-4 py-2 text-right tabular-nums text-slate-900"><%= money.(cents) %></td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    <% end %>
+
+    <section aria-labelledby="deputies-heading">
+      <h2 id="deputies-heading" class="<%= heading %>"><%= t(".by_deputy") %></h2>
+      <ul class="<%= box %> divide-y divide-slate-100 text-sm">
+        <% vm.deputies.each do |deputy, cents| %>
+          <li class="flex items-center justify-between gap-3 px-4 py-2">
+            <div class="min-w-0">
+              <%= link_to deputy.name, deputy_expenses_path(deputy), class: "font-medium text-emerald-700 hover:underline" %>
+              <% if deputy.state %><span class="text-slate-500"><%= deputy.state.abbreviation %></span><% end %>
+              <%= render "deputies/status_tag", deputy: deputy %>
+            </div>
+            <span class="whitespace-nowrap tabular-nums text-slate-900"><%= money.(cents) %></span>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+</div>

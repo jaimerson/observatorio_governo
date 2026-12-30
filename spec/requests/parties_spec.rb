@@ -41,10 +41,10 @@ RSpec.describe "Party pages", type: :request do
       expect(response.body).to include("Sem bancada na Câmara", "Partido da Frente Liberal")
       expect(response.body).not_to include("Partido Vazio")
 
-      get "/sitemap.xml"
-      expect(response.body).to include(party_path(past))
-      expect(response.body).not_to include(propositions_party_path(past))
-      expect(response.body).not_to include("vazio")
+      sitemap = sitemap_files
+      expect(sitemap).to include(party_path(past))
+      expect(sitemap).not_to include(propositions_party_path(past))
+      expect(sitemap).not_to include("vazio")
     end
 
     it "flags its page, and only such pages" do
@@ -111,6 +111,39 @@ RSpec.describe "Party pages", type: :request do
     expect(response.body).not_to include("PL 11/2023", "10.234")
   end
 
+  it "breaks the spending down by month, kind and deputy, counting only their time in the party" do
+    create(:legislature, external_id: 57, starts_on: Date.new(2023, 2, 1), ends_on: Date.new(2027, 1, 31))
+    ana = member("Ana Souza", state: state)
+    bia = member("Bia Reis", state: state)
+    joined(ana, from: Date.new(2024, 1, 1))
+    joined(bia, from: Date.new(2023, 2, 1))
+    spend = lambda do |deputy, month, kind, cents|
+      record = deputy.expense_months.find_or_create_by!(year: 2024, month: month, fetched_at: Time.current)
+      record.expenses.create!(page: 1, kind: kind, issued_on: Date.new(2024, month, 2), document_cents: cents)
+    end
+    spend.(ana, 3, "COMBUSTÍVEIS", 100_000)
+    spend.(bia, 3, "TELEFONIA", 50_000)
+    spend.(bia, 4, "COMBUSTÍVEIS", 25_000)
+    ana.expense_months.create!(year: 2023, month: 3, fetched_at: Time.current)
+       .expenses.create!(page: 1, issued_on: Date.new(2023, 3, 2), document_cents: 900_000) # before joining
+
+    get party_path(party)
+    expect(response.body).to include(expenses_party_path(party))
+
+    get expenses_party_path(party)
+    text = response.parsed_body.at_css("main").text.squish
+    expect(text).to include("R$ 1.750,00", "Março 2024 R$ 1.500,00", "Abril 2024 R$ 250,00",
+                            "Combustíveis R$ 1.250,00", "Telefonia R$ 500,00")
+    expect(text).to match(/Ana Souza PE R\$ 1\.000,00.*Bia Reis PE R\$ 750,00/)
+    expect(text).not_to include("9.000")
+  end
+
+  it "has a spending page for a party with nothing spent" do
+    get expenses_party_path(party)
+
+    expect(response.body).to include("Nenhum gasto carregado")
+  end
+
   it "counts what was done under the party's former ids, and says so" do
     create(:legislature, external_id: 57, starts_on: Date.new(2023, 2, 1), ends_on: Date.new(2027, 1, 31))
     pp = create(:party, external_id: 37_903, identifier: "PP")
@@ -163,9 +196,8 @@ RSpec.describe "Party pages", type: :request do
   it "is in the sitemap, with its bills while it has seats" do
     party.update!(seated: true)
 
-    get sitemap_path
-
-    expect(response.body).to include(party_path(party), propositions_party_path(party), propositions_path)
+    expect(sitemap_files).to include(party_path(party), propositions_party_path(party), expenses_party_path(party),
+                                     propositions_path)
   end
 
   it "has no page for an unknown party" do

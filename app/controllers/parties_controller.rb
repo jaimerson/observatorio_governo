@@ -16,14 +16,24 @@ class PartiesController < ApplicationController
     build_view_model(params.slice(:ano, :tipo, :pagina)) { |successor| propositions_party_path(successor) }
   end
 
+  def expenses
+    with_party { |successor| expenses_party_path(successor) }
+    @view_model = PartyExpensesViewModel.new(@party) if @party
+  end
+
   private
 
+  def build_view_model(filters, &successor_path)
+    with_party(&successor_path)
+    @view_model = PartyViewModel.new(@party, filters) if @party
+  end
+
   # An earlier name of a renamed party has no page of its own: it redirects to the current name's.
-  def build_view_model(filters)
+  def with_party
     party = Party.find(params[:id])
     successor = party.successor
     return redirect_to yield(successor), status: :moved_permanently if successor
 
-    @view_model = PartyViewModel.new(party, filters)
+    @party = party
   end
 end

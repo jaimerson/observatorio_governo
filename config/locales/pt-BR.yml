@@ -354,6 +354,7 @@ pt-BR:
           other: "Média de %{value} por deputado (%{count} deputados)"
         spending_note: "Desde %{date}, contando cada gasto para o partido do deputado na data do documento."
         coverage: "Histórico de gastos completo para %{count} de %{total} membros atuais; o total pode estar incompleto."
+        spending_details: "Ver detalhes"
         by_state: "Membros por estado"
       members:
         title: "Deputados em exercício"
@@ -376,6 +377,18 @@ pt-BR:
     propositions:
       title: "Projetos do %{party}"
       description: "Projetos apresentados por deputados do %{party} (%{identifier})."
+    expenses:
+      title: "Gastos do %{party}"
+      description: "Gastos da cota parlamentar dos deputados do %{party} (%{identifier}), por mês, tipo e deputado."
+      breadcrumb: "Gastos"
+      incomplete: "O histórico ainda está sendo carregado; os valores podem estar incompletos."
+      none: "Nenhum gasto carregado para este partido."
+      by_month: "Por mês"
+      by_kind: "Por tipo de despesa"
+      by_deputy: "Por deputado"
+      month: "Mês"
+      kind: "Tipo"
+      amount: "Valor"
   logins:
     new:
       title: "Entrar"
