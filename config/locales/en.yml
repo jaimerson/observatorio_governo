@@ -8,8 +8,8 @@ en:
         pt-BR: Português (Brasil)
         en: English (US)
     nav:
+      deputies: "Deputies"
       parties: Parties
-      menu: "Menu"
       sign_in: "Sign in"
       account: "My account"
       account_menu: "Account menu of %{name}"
@@ -17,6 +17,7 @@ en:
       news: News
       propositions: Bills
     footer:
+      content: "Content"
       github: Source code on GitHub
       source_html: Open data from the %{link} and the %{tse_link}.
       source_link: Chamber of Deputies
@@ -353,7 +354,6 @@ en:
           other: "%{value} per deputy on average (%{count} deputies)"
         spending_note: "Since %{date}, counting each expense for the party the deputy was in on the document's date."
         coverage: "Spending history is complete for %{count} of %{total} current members; the total may be short."
-        alignment: "Alignment on roll calls"
         by_state: "Members by state"
       members:
         title: "Sitting deputies"
@@ -361,6 +361,10 @@ en:
         all_states: "All states"
         none: "No sitting deputy."
       bills:
+        latest: "Latest bills"
+        see_all:
+          one: "See the party's bill"
+          other: "See all %{count} bills of the party"
         title: "Bills"
         note: "Bills deputies presented while they were in the party. Older mandates may lack that information."
         year: "Year"
@@ -369,6 +373,9 @@ en:
         count:
           one: "1 bill"
           other: "%{count} bills"
+    propositions:
+      title: "Bills of %{party}"
+      description: "Bills presented by deputies of %{party} (%{identifier})."
   logins:
     new:
       title: "Sign in"

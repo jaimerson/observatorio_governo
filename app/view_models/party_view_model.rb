@@ -1,8 +1,10 @@
 # A party's page: its members in office (optionally of one state), figures worked out from our data and the bills its
-# members presented while in it. Spending and bills count by the party on their date (PartyAttribution), not by who is
+# members presented while in it.
+# Spending and bills count by the party on their date (PartyAttribution), not by who is
 # in the party today. Built from the whitelisted params (uf, ano, tipo, pagina).
 class PartyViewModel
   CACHE_FOR = 1.hour
+  LATEST_BILLS = 7
 
   Spending = Data.define(:cents, :deputies, :from) do
     def average_cents = (cents / deputies if deputies.positive?)
@@ -68,6 +70,12 @@ class PartyViewModel
   def year = (Integer(@year_param, 10, exception: false).presence_in(years))
   def type = @type_param.presence_in(types)
 
+  def latest_bills
+    @latest_bills ||= PartyAttribution.party_bills(party).order(presented_on: :desc, id: :desc).limit(LATEST_BILLS).to_a
+  end
+
+  def bills_total = facets.values.sum
+
   def bills
     @bills ||= begin
       scope = PartyAttribution.party_bills(party)
@@ -78,8 +86,8 @@ class PartyViewModel
     end
   end
 
-  # The filters to keep while paging.
-  def query = { uf: state&.abbreviation, ano: year, tipo: type }.compact
+  # The bill filters to keep while paging.
+  def query = { ano: year, tipo: type }.compact
 
   private
 

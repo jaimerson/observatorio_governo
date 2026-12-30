@@ -8,10 +8,9 @@ class SitemapsController < ApplicationController
   content_security_policy false
 
   def show
-    @pages = [ root_path, deputies_path, news_path, terms_path, privacy_path,
-               cookies_policy_path ]
+    @pages = [ root_path, deputies_path, news_path, propositions_path, terms_path, privacy_path, cookies_policy_path ]
     @entries = SitemapEntries.call
-    @pages += [ parties_path, *Party.listed.order(:identifier).map { |party| party_path(party, locale: nil) } ]
+    @pages += [ parties_path, *party_pages ]
     expires_in CACHE_FOR, public: true
     return unless stale?(last_modified: @entries.filter_map(&:lastmod).max || Time.zone.at(0), public: true)
 
@@ -21,6 +20,13 @@ class SitemapsController < ApplicationController
   private
 
   helper_method :alternates, :entry_path
+
+  # Each party's page, and for those with seats (the ones with bills to show) the list of its bills.
+  def party_pages
+    Party.listed.order(:identifier).flat_map do |party|
+      [ party_path(party, locale: nil), (propositions_party_path(party, locale: nil) if party.seated?) ].compact
+    end
+  end
 
   # [[hreflang, url], ...]: Portuguese is the canonical (no parameter), English adds ?locale=en.
   def alternates(path)

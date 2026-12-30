@@ -43,6 +43,7 @@ RSpec.describe "Party pages", type: :request do
 
       get "/sitemap.xml"
       expect(response.body).to include(party_path(past))
+      expect(response.body).not_to include(propositions_party_path(past))
       expect(response.body).not_to include("vazio")
     end
 
@@ -79,6 +80,20 @@ RSpec.describe "Party pages", type: :request do
     expect(response.body).not_to include("Bruno Lima")
   end
 
+  it "filters by state from the pills, the selected one clearing the filter" do
+    member("Ana", state: state)
+    member("Bruno", state: other_state)
+    pill = ->(abbreviation) { response.parsed_body.css("li a").find { |a| a.at_css("abbr")&.text == abbreviation } }
+
+    get party_path(party)
+    expect(pill.("PE")["href"]).to eq(party_path(party, uf: "PE", anchor: "members-heading"))
+
+    get party_path(party, uf: "PE")
+    expect(pill.("PE")["href"]).to eq(party_path(party, anchor: "members-heading"))
+    expect(pill.("PE")["aria-current"]).to eq("true")
+    expect(pill.("SP")["aria-current"]).to be_nil
+  end
+
   it "counts bills and spending by the party the deputy was in on their date" do
     create(:legislature, external_id: 57, starts_on: Date.new(2023, 2, 1), ends_on: Date.new(2027, 1, 31))
     ana = member("Ana", state: state)
@@ -112,28 +127,45 @@ RSpec.describe "Party pages", type: :request do
     expect(response.body).to include("PL 11/2020", "PL 22/2024", "nomes anteriores")
   end
 
-  it "keeps each form's filters when the other is submitted" do
+  it "shows the 7 latest bills, with a link to all of them" do
     ana = member("Ana", state: state)
     joined(ana, from: Date.new(2023, 1, 1))
-    bill(11, Date.new(2024, 5, 1), ana)
+    (1..9).each { |n| bill(n, Date.new(2024, n, 1), ana) }
 
-    get party_path(party, uf: "PE", ano: "2024")
+    get party_path(party)
 
-    expect(response.body).to include('type="hidden" name="ano" value="2024"', 'type="hidden" name="uf" value="PE"')
+    expect(response.body).to include("PL 9/2024", "PL 3/2024", "Ver todos os 9 projetos",
+                                     propositions_party_path(party))
+    expect(response.body).not_to include("PL 2/2024")
+  end
+
+  it "lists all the bills on their own page, filtered by year" do
+    ana = member("Ana", state: state)
+    joined(ana, from: Date.new(2023, 1, 1))
+    bill(11, Date.new(2023, 5, 1), ana)
+    bill(22, Date.new(2024, 5, 1), ana)
+
+    get propositions_party_path(party)
+    expect(response.body).to include("PL 11/2023", "PL 22/2024")
+
+    get propositions_party_path(party, ano: "2024")
+    expect(response.body).not_to include("PL 11/2023")
   end
 
   it "ignores filters that match nothing" do
-    get party_path(party, uf: "ZZ", ano: "abc", tipo: "'--", pagina: "99")
+    get party_path(party, uf: "ZZ")
+    expect(response).to have_http_status(:ok)
 
+    get propositions_party_path(party, ano: "abc", tipo: "'--", pagina: "99")
     expect(response).to have_http_status(:ok)
   end
 
-  it "is in the sitemap" do
-    party
+  it "is in the sitemap, with its bills while it has seats" do
+    party.update!(seated: true)
 
     get sitemap_path
 
-    expect(response.body).to include(party_path(party))
+    expect(response.body).to include(party_path(party), propositions_party_path(party), propositions_path)
   end
 
   it "has no page for an unknown party" do

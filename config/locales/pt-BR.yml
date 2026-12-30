@@ -8,8 +8,8 @@ pt-BR:
         pt-BR: Português (Brasil)
         en: English (US)
     nav:
+      deputies: "Deputados"
       parties: Partidos
-      menu: "Menu"
       sign_in: "Entrar"
       account: "Minha conta"
       account_menu: "Menu da conta de %{name}"
@@ -17,6 +17,7 @@ pt-BR:
       news: Notícias
       propositions: Proposições
     footer:
+      content: "Conteúdo"
       github: Código-fonte no GitHub
       source_html: Dados abertos da %{link} e do %{tse_link}.
       source_link: Câmara dos Deputados
@@ -353,7 +354,6 @@ pt-BR:
           other: "Média de %{value} por deputado (%{count} deputados)"
         spending_note: "Desde %{date}, contando cada gasto para o partido do deputado na data do documento."
         coverage: "Histórico de gastos completo para %{count} de %{total} membros atuais; o total pode estar incompleto."
-        alignment: "Alinhamento nas votações"
         by_state: "Membros por estado"
       members:
         title: "Deputados em exercício"
@@ -361,6 +361,10 @@ pt-BR:
         all_states: "Todos os estados"
         none: "Nenhum deputado em exercício."
       bills:
+        latest: "Projetos mais recentes"
+        see_all:
+          one: "Ver o projeto do partido"
+          other: "Ver todos os %{count} projetos do partido"
         title: "Projetos"
         note: "Projetos apresentados por deputados enquanto estavam no partido. Mandatos antigos podem não ter essa informação."
         year: "Ano"
@@ -369,6 +373,9 @@ pt-BR:
         count:
           one: "1 projeto"
           other: "%{count} projetos"
+    propositions:
+      title: "Projetos do %{party}"
+      description: "Projetos apresentados por deputados do %{party} (%{identifier})."
   logins:
     new:
       title: "Entrar"

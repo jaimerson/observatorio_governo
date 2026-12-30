@@ -1,8 +1,0 @@
-<%# The header's links, shown in a row or inside the mobile menu. %>
-<%= link_to t("app.nav.news"), news_path, class: link_class %>
-<%= link_to t("app.nav.parties"), parties_path, class: link_class %>
-<%= link_to t("app.nav.propositions"), propositions_path, class: link_class %>
-<% if !signed_in && AuthSettings.any? %>
-  <%# No prefetch on hover: fetching that page sets its cookie, which only someone who goes there should get. %>
-  <%= link_to t("app.nav.sign_in"), login_path, class: link_class, data: { turbo_prefetch: false } %>
-<% end %>

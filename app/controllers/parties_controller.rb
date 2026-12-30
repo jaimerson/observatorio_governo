@@ -8,10 +8,22 @@ class PartiesController < ApplicationController
   end
 
   def show
+    build_view_model(params.slice(:uf)) { |successor| party_path(successor) }
+  end
+
+  # All of a party's bills, by year and type.
+  def propositions
+    build_view_model(params.slice(:ano, :tipo, :pagina)) { |successor| propositions_party_path(successor) }
+  end
+
+  private
+
+  # An earlier name of a renamed party has no page of its own: it redirects to the current name's.
+  def build_view_model(filters)
     party = Party.find(params[:id])
     successor = party.successor
-    return redirect_to party_path(successor), status: :moved_permanently if successor
+    return redirect_to yield(successor), status: :moved_permanently if successor
 
-    @view_model = PartyViewModel.new(party, params.slice(:uf, :ano, :tipo, :pagina))
+    @view_model = PartyViewModel.new(party, filters)
   end
 end

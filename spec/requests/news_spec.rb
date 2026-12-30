@@ -66,6 +66,6 @@ RSpec.describe "News", type: :request do
     get "/noticias"
 
     expect(response.body).to include(I18n.t("news.index.none"))
-    expect(page.at_css("header a[href='/noticias']")).to be_present
+    expect(page.at_css("footer a[href='/noticias']")).to be_present
   end
 end
