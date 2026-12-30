@@ -12,7 +12,7 @@ have `headline_only` set and no `description`.
 
 Whenever a feed sends the article's text (`content:encoded`, `atom:content`, or a `description` that is the article),
 it is kept in `full_text` (up to 50,000 characters), to work out later who the article is about (issue #62). It is never
-shown: `NewsIndex` doesn't even select it. The development database dump clears it.
+shown: `NewsIndex` doesn't even select it.
 Article pages are never fetched.
 
 `/noticias` pages by "older than this article" (`?antes=<id>`, `NewsIndex`), so new arrivals don't repeat entries. The

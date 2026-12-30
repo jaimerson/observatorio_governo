@@ -175,5 +175,8 @@ which shortens their output: `bundle exec rspec` becomes `rtk rspec`, and so on.
   failing browser spec first when a UI bug is reported, e.g. hold the mouse down (`page.driver.browser.mouse`)
   rather than only `click`, since real clicks are not instantaneous.
 - Never hit the real API in specs: stub with WebMock or record a VCR cassette (`:vcr`).
+- Sanity-check specs, above all for data migrations, are fine while developing but must be removed before merging.
+  Don't even commit them, unless handing the work over or cutting it off midway to resume later; then flag each one
+  with a comment at the top saying it is to be removed before merging.
 - Inject a double for `Camara::Throttle` when testing the client; the throttle's own
   spec uses the real local Redis with a throwaway key.
