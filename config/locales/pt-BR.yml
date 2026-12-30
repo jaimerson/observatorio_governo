@@ -8,6 +8,7 @@ pt-BR:
         pt-BR: Português (Brasil)
         en: English (US)
     nav:
+      menu: "Menu"
       sign_in: "Entrar"
       account: "Minha conta"
       account_menu: "Menu da conta de %{name}"
