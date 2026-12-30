@@ -169,6 +169,22 @@ jobs:
             echo "::warning::Set the GitHub secrets AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY: without them the database backups do not run (docs/backups.md)"
           fi
 
+      # Google sign-in credentials (GitHub secrets), shipped like the backup ones. An empty file is a normal state:
+      # without them the app offers no sign-in (docs/accounts.md).
+      - name: Write oauth-credentials.env
+        env:
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+        run: |
+          umask 077
+          : > oauth-credentials.env
+          if [ -n "$GOOGLE_CLIENT_ID" ] && [ -n "$GOOGLE_CLIENT_SECRET" ]; then
+            printf '%s=%s\n' GOOGLE_CLIENT_ID "$GOOGLE_CLIENT_ID" \
+              GOOGLE_CLIENT_SECRET "$GOOGLE_CLIENT_SECRET" >> oauth-credentials.env
+          else
+            echo "::warning::GitHub secrets GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET are not both set: this deploy configures no Google sign-in (docs/accounts.md)"
+          fi
+
       - name: Set up SSH
         env:
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
@@ -187,6 +203,6 @@ jobs:
           DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
           DEPLOY_USER: ${{ vars.DEPLOY_USER }}
         run: |
-          tar c k8s script/deploy.sh release.env backup-credentials.env | ssh -i ~/.ssh/id_deploy -o IdentitiesOnly=yes \
+          tar c k8s script/deploy.sh release.env backup-credentials.env oauth-credentials.env | ssh -i ~/.ssh/id_deploy -o IdentitiesOnly=yes \
             "$DEPLOY_USER@$DEPLOY_HOST" \
             "rm -rf ~/release && mkdir ~/release && tar x -C ~/release && ~/release/script/deploy.sh '$IMAGE'"

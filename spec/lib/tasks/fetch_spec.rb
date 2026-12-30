@@ -18,16 +18,18 @@ RSpec.describe "fetch:parties" do
   it "stores every page synchronously, waiting out the throttle, without enqueueing jobs" do
     next_link = [ { "rel" => "next", "href" => "x" } ]
     throttled_once = true
-    allow(client).to receive(:parties) do |page:|
+    allow(client).to receive(:parties) do |page:, since: nil|
+      next { "dados" => [ item(3, "PFL") ], "links" => [] } if since
+
       if page == 1 && throttled_once
         throttled_once = false
         raise Camara::Throttled.new(0.1)
       end
-      page == 1 ? { "dados" => [ item(1, "AAA") ], "links" => next_link } : { "dados" => [ item(2, "BBB") ], "links" => [] }
+      page == 1 ? { "dados" => [ item(1, "AAA") ], "links" => next_link } : { "dados" => [ item(2, "BBB") ], "links" => [ { "rel" => "previous", "href" => "x" } ] }
     end
 
     expect { expect { task.invoke }.to output(/parties: 2/).to_stdout }.not_to have_enqueued_job
 
-    expect(Party.pluck(:identifier)).to contain_exactly("AAA", "BBB")
+    expect(Party.pluck(:identifier, :seated)).to contain_exactly([ "AAA", true ], [ "BBB", true ], [ "PFL", false ])
   end
 end

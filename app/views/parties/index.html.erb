@@ -22,4 +22,21 @@
   <% else %>
     <p class="mt-8 rounded-xl border border-dashed border-slate-300 bg-white p-6 text-slate-600"><%= t(".none") %></p>
   <% end %>
+
+  <% if @view_model.past.any? %>
+    <section aria-labelledby="past-heading" class="mt-10">
+      <h2 id="past-heading" class="text-xl font-semibold text-slate-900"><%= t("parties.unseated") %></h2>
+      <p class="mt-1 text-sm text-slate-600"><%= t(".past_intro") %></p>
+      <ul class="mt-4 grid gap-3 sm:grid-cols-2">
+        <% @view_model.past.each do |party| %>
+          <li>
+            <%= link_to party_path(party), class: "block rounded-xl border border-slate-200 bg-slate-50 p-4 hover:border-emerald-300" do %>
+              <span class="font-semibold text-slate-900"><%= party.identifier %></span>
+              <span class="block text-sm text-slate-600"><%= party.name %></span>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
 </div>

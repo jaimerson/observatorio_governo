@@ -1,0 +1,73 @@
+<% content_for :title, t("legal.terms.title") %>
+<% content_for :description, t("seo.terms") %>
+<% lgpd = Rails.configuration.x.lgpd %>
+<% external = { rel: "noopener", target: "_blank" } %>
+
+<article class="mx-auto w-full max-w-3xl px-4 py-12">
+  <h1 class="text-3xl font-semibold tracking-tight text-slate-900"><%= t("legal.terms.title") %></h1>
+  <p class="mt-2 text-sm text-slate-500"><%= t("legal.updated", date: l(LegalController::TERMS_UPDATED_ON, format: :long)) %></p>
+  <p class="mt-6 text-slate-700"><%= t("legal.terms.intro") %></p>
+
+  <div class="mt-8 space-y-8 text-slate-700 [&_a]:text-emerald-700 [&_a]:underline [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:text-slate-900 [&_p]:mt-2">
+    <section aria-labelledby="who">
+      <h2 id="who"><%= t("legal.terms.who.title") %></h2>
+      <p><%= t("legal.terms.who.body_html", name: lgpd.controller_name, email: mail_to(lgpd.contact_email)) %></p>
+    </section>
+
+    <section aria-labelledby="data">
+      <h2 id="data"><%= t("legal.terms.data.title") %></h2>
+      <p><%= t("legal.terms.data.sources") %></p>
+      <p><%= t("legal.terms.data.accuracy") %></p>
+      <p><%= t("legal.terms.data.corrections") %></p>
+    </section>
+
+    <section aria-labelledby="news">
+      <h2 id="news"><%= t("legal.terms.news.title") %></h2>
+      <p><%= t("legal.terms.news.body") %></p>
+      <p><%= t("legal.terms.news.removal") %></p>
+    </section>
+
+    <section aria-labelledby="accounts">
+      <h2 id="accounts"><%= t("legal.terms.accounts.title") %></h2>
+      <p><%= t("legal.terms.accounts.availability") %></p>
+      <p><%= t("legal.terms.accounts.sign_in") %></p>
+      <p><%= t("legal.terms.accounts.sensitive") %></p>
+      <p><%= t("legal.terms.accounts.private") %></p>
+      <p><%= t("legal.terms.accounts.control") %></p>
+      <p><%= t("legal.terms.accounts.misuse") %></p>
+    </section>
+
+    <section aria-labelledby="ai">
+      <h2 id="ai"><%= t("legal.terms.ai.title") %></h2>
+      <p><%= t("legal.terms.ai.body") %></p>
+    </section>
+
+    <section aria-labelledby="reuse">
+      <h2 id="reuse"><%= t("legal.terms.reuse.title") %></h2>
+      <p><%= t("legal.terms.reuse.code_html", license: link_to(t("legal.terms.reuse.license"), "https://github.com/jaimerson/observatorio_governo/blob/main/LICENSE", external)) %></p>
+      <p><%= t("legal.terms.reuse.others") %></p>
+    </section>
+
+    <section aria-labelledby="use">
+      <h2 id="use"><%= t("legal.terms.use.title") %></h2>
+      <p><%= t("legal.terms.use.body") %></p>
+    </section>
+
+    <section aria-labelledby="warranty">
+      <h2 id="warranty"><%= t("legal.terms.warranty.title") %></h2>
+      <p><%= t("legal.terms.warranty.body") %></p>
+    </section>
+
+    <section aria-labelledby="privacy">
+      <h2 id="privacy"><%= t("legal.terms.privacy.title") %></h2>
+      <p><%= t("legal.terms.privacy.body_html",
+                privacy: link_to(t("legal.privacy.title"), privacy_path),
+                cookies: link_to(t("legal.cookies.title"), cookies_policy_path)) %></p>
+    </section>
+
+    <section aria-labelledby="changes">
+      <h2 id="changes"><%= t("legal.terms.changes.title") %></h2>
+      <p><%= t("legal.terms.changes.body") %></p>
+    </section>
+  </div>
+</article>

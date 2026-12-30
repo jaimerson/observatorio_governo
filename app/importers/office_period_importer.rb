@@ -11,9 +11,11 @@ class OfficePeriodImporter
     periods = periods_from(body.fetch("dados"))
 
     OfficePeriod.transaction do
+      Deputy.where(id: deputy.id).lock.pick(:id) # two jobs may read the same history at once
       deputy.office_periods.delete_all
       periods.each { |started_on, ended_on| deputy.office_periods.create!(started_on: started_on, ended_on: ended_on) }
       PartyMembershipImporter.history(deputy, body)
+      deputy.close_open_office_periods
       deputy.update_columns(history_fetched_at: Time.current)
     end
     periods

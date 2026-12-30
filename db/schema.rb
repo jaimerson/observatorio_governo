@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_26_154355) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_30_035814) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -96,6 +96,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_154355) do
     t.datetime "backfill_requested_at"
     t.datetime "backfill_completed_at"
     t.datetime "listed_at"
+    t.datetime "left_at"
+    t.datetime "final_refreshed_at"
+    t.integer "backfill_failures", default: 0, null: false
     t.index ["birth_state_id"], name: "index_deputies_on_birth_state_id"
     t.index ["cpf"], name: "index_deputies_on_cpf"
     t.index ["external_id"], name: "index_deputies_on_external_id", unique: true
@@ -103,6 +106,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_154355) do
     t.index ["legislature_id"], name: "index_deputies_on_legislature_id"
     t.index ["name"], name: "index_deputies_on_name"
     t.index ["party_id"], name: "index_deputies_on_party_id"
+    t.index ["situation"], name: "index_deputies_on_situation"
     t.index ["state_id"], name: "index_deputies_on_state_id"
   end
 
@@ -131,6 +135,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_154355) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.datetime "failed_at"
+    t.integer "failures", default: 0, null: false
     t.index ["deputy_id", "year", "month"], name: "index_expense_months_on_deputy_id_and_year_and_month", unique: true
     t.index ["deputy_id"], name: "index_expense_months_on_deputy_id"
   end
@@ -171,6 +176,32 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_154355) do
     t.index ["external_id"], name: "index_legislatures_on_external_id", unique: true
   end
 
+  create_table "news_articles", force: :cascade do |t|
+    t.string "source_key", null: false
+    t.string "url", null: false
+    t.string "title", null: false
+    t.text "description"
+    t.datetime "published_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.boolean "headline_only", default: false, null: false
+    t.text "full_text"
+    t.index ["published_at"], name: "index_news_articles_on_published_at"
+    t.index ["source_key", "published_at"], name: "index_news_articles_on_source_key_and_published_at"
+    t.index ["url"], name: "index_news_articles_on_url", unique: true
+  end
+
+  create_table "news_feeds", force: :cascade do |t|
+    t.string "source_key", null: false
+    t.string "etag"
+    t.string "last_modified"
+    t.datetime "requested_at"
+    t.datetime "fetched_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["source_key"], name: "index_news_feeds_on_source_key", unique: true
+  end
+
   create_table "office_periods", force: :cascade do |t|
     t.bigint "deputy_id", null: false
     t.date "started_on", null: false
@@ -188,6 +219,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_154355) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "leader_id"
+    t.boolean "seated", default: false, null: false
     t.integer "electoral_number"
     t.integer "members_count"
     t.integer "sworn_in_count"
@@ -228,6 +260,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_154355) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "full_text_url"
+    t.datetime "authors_fetched_at"
+    t.datetime "authors_requested_at"
     t.index ["external_id"], name: "index_propositions_on_external_id", unique: true
     t.index ["presented_on"], name: "index_propositions_on_presented_on"
     t.index ["status_code"], name: "index_propositions_on_status_code"
@@ -241,6 +275,43 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_154355) do
     t.datetime "updated_at", null: false
     t.index ["abbreviation"], name: "index_states_on_abbreviation", unique: true
     t.index ["external_id"], name: "index_states_on_external_id", unique: true
+  end
+
+  create_table "unknown_deputies", force: :cascade do |t|
+    t.bigint "external_id", null: false
+    t.bigint "legislature_ids", default: [], null: false, array: true
+    t.bigint "proposition_ids", default: [], null: false, array: true
+    t.datetime "requested_at"
+    t.datetime "failed_at"
+    t.datetime "resolved_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.integer "failures", default: 0, null: false
+    t.index ["external_id"], name: "index_unknown_deputies_on_external_id", unique: true
+    t.index ["requested_at"], name: "index_unknown_deputies_on_requested_at", where: "(resolved_at IS NULL)"
+  end
+
+  create_table "user_sessions", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "token_digest", null: false
+    t.string "device_name"
+    t.datetime "expires_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["expires_at"], name: "index_user_sessions_on_expires_at"
+    t.index ["user_id"], name: "index_user_sessions_on_user_id"
+  end
+
+  create_table "users", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "email", null: false
+    t.string "google_uid"
+    t.datetime "follows_consented_at"
+    t.string "follows_consent_version"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["email"], name: "index_users_on_email", unique: true
+    t.index ["google_uid"], name: "index_users_on_google_uid", unique: true
   end
 
   create_table "votes", force: :cascade do |t|
@@ -287,7 +358,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_154355) do
     t.datetime "detail_failed_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "votes_missing", array: true
     t.index ["external_id"], name: "index_votings_on_external_id", unique: true
+    t.index ["id"], name: "index_votings_with_missing_voters", where: "(cardinality(votes_missing) > 0)"
+    t.index ["registered_at"], name: "index_votings_with_voters_unrecorded", where: "((votes_missing IS NULL) AND (votes_total IS NOT NULL))"
     t.index ["voted_on", "id"], name: "index_votings_on_voted_on_and_id"
     t.index ["votes_fetched_at"], name: "index_votings_pending_votes", where: "(votes_fetched_at IS NULL)"
   end
@@ -307,6 +381,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_154355) do
   add_foreign_key "party_memberships", "deputies", on_delete: :cascade
   add_foreign_key "proposition_authorships", "deputies"
   add_foreign_key "proposition_authorships", "propositions"
+  add_foreign_key "user_sessions", "users", on_delete: :cascade
   add_foreign_key "votes", "deputies"
   add_foreign_key "votes", "votings"
   add_foreign_key "voting_propositions", "propositions"

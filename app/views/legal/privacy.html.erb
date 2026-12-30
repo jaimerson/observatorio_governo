@@ -23,6 +23,7 @@
       <p><%= t("legal.privacy.public_data.bills") %></p>
       <p><%= t("legal.privacy.public_data.votes") %></p>
       <p><%= t("legal.privacy.public_data.basis") %></p>
+      <p><%= t("legal.privacy.public_data.news", outlets: NewsSource.enabled.map(&:name).to_sentence) %></p>
       <p><%= t("legal.privacy.public_data.correction") %></p>
     </section>
 
@@ -30,6 +31,14 @@
       <h2 id="visitors"><%= t("legal.privacy.visitors.title") %></h2>
       <p><%= t("legal.privacy.visitors.body") %></p>
       <p><%= t("legal.privacy.#{cookie_consent.analytics_available? ? "cookies_analytics_html" : "cookies_html"}", link: link_to(t("legal.cookies.title"), cookies_policy_path)) %></p>
+    </section>
+
+    <section aria-labelledby="accounts">
+      <h2 id="accounts"><%= t("legal.privacy.accounts.title") %></h2>
+      <p><%= t("legal.privacy.accounts.what") %></p>
+      <p><%= t("legal.privacy.accounts.why") %></p>
+      <p><%= t("legal.privacy.accounts.how") %></p>
+      <p><%= t("legal.privacy.accounts.keep") %></p>
     </section>
 
     <section aria-labelledby="third-parties">
