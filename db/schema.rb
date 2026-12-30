@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_30_002700) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_30_022053) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -277,6 +277,29 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_002700) do
     t.index ["requested_at"], name: "index_unknown_deputies_on_requested_at", where: "(resolved_at IS NULL)"
   end
 
+  create_table "user_sessions", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "token_digest", null: false
+    t.string "device_name"
+    t.datetime "expires_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["expires_at"], name: "index_user_sessions_on_expires_at"
+    t.index ["user_id"], name: "index_user_sessions_on_user_id"
+  end
+
+  create_table "users", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "email", null: false
+    t.string "google_uid"
+    t.datetime "follows_consented_at"
+    t.string "follows_consent_version"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["email"], name: "index_users_on_email", unique: true
+    t.index ["google_uid"], name: "index_users_on_google_uid", unique: true
+  end
+
   create_table "votes", force: :cascade do |t|
     t.bigint "voting_id", null: false
     t.bigint "deputy_id", null: false
@@ -343,6 +366,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_002700) do
   add_foreign_key "parties", "deputies", column: "leader_id", on_delete: :nullify
   add_foreign_key "proposition_authorships", "deputies"
   add_foreign_key "proposition_authorships", "propositions"
+  add_foreign_key "user_sessions", "users", on_delete: :cascade
   add_foreign_key "votes", "deputies"
   add_foreign_key "votes", "votings"
   add_foreign_key "voting_propositions", "propositions"

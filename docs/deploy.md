@@ -23,9 +23,9 @@ cannot be determined, the deploy runs.
 ## Changed a secret or a variable? Run the workflow
 
 Actions tab → **Deploy** → **Run workflow**, branch `main` (other branches are refused). It runs the whole deploy
-with the current GitHub secrets and variables: `site-config` and `backup-credentials` are rewritten and the pods are
-replaced, so they read the new values (and those of Secrets you edited by hand, such as `app`). A secret or variable
-you *removed* leaves the `backup-credentials` Secret as it was.
+with the current GitHub secrets and variables: `site-config`, `backup-credentials` and `oauth-credentials` are
+rewritten and the pods are replaced, so they read the new values (and those of Secrets you edited by hand, such as
+`app`). A secret you *removed* leaves its Kubernetes Secret as it was (delete it with `kubectl` to turn it off).
 
 - **rebuild** unchecked (default): redeploys the image already built for the tip of `main`, without building. If the
   tip only added documentation, that is the last deployed image. If there is no image to reuse, the run fails and
@@ -128,7 +128,8 @@ LETSENCRYPT_EMAIL=you@example.com envsubst < k8s/templates/cluster-issuer.yml | 
 ### The CI deploy user
 
 CI logs in over SSH as a normal user whose kubeconfig can only act inside the
-`observatorio` namespace (RBAC in `k8s/platform/10-rbac.yml`; no access to Secrets except the one it writes, `backup-credentials`).
+`observatorio` namespace (RBAC in `k8s/platform/10-rbac.yml`; no access to Secrets except the ones it writes, `backup-credentials` and `oauth-credentials`).
+On a server set up before a name was added there, apply it again as root: `kubectl apply -f k8s/platform/10-rbac.yml`.
 
 ```sh
 adduser --disabled-password deploy
@@ -188,11 +189,12 @@ in git because the repo is public. The app **refuses to boot** without the two r
 |---|---|
 | `DEPLOY_SSH_KEY` | the **private** key (`deploy_key`) for the `deploy` user |
 | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | for the database backup CronJobs; become the `backup-credentials` Secret on each deploy |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | optional, for Google sign-in ([accounts.md](accounts.md)); become the `oauth-credentials` Secret on each deploy |
 
 `SENTRY_RELEASE` is set by the workflow to the commit SHA. The workflow turns the variables
 into `release.env`, and `script/deploy.sh` loads that as the `site-config` ConfigMap.
 
-**Not in GitHub at all** (created by hand on the cluster, so CI never sees them; the AWS backup credentials above are the exception): the
+**Not in GitHub at all** (created by hand on the cluster, so CI never sees them; the secrets above are the exception): the
 `app` Secret (`RAILS_MASTER_KEY`, `DATABASE_URL`, `SENTRY_DSN`), the `postgres` Secret,
 and the Let's Encrypt email (applied once with the issuer). Changing any of those is a
 `kubectl` command plus `kubectl -n observatorio rollout restart deploy/web deploy/sidekiq` (or a manual run of the workflow,

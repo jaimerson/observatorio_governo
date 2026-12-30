@@ -1,7 +1,7 @@
 <%# Language picker: a <details> dropdown of plain links (works without JavaScript). The server remembers the choice in a cookie, if cookies were accepted. %>
 <% current = locale_options.find { |option| option[:current] } %>
-<details class="relative" data-controller="locale-switcher"
-         data-action="keydown.esc->locale-switcher#close click@window->locale-switcher#closeOutside">
+<details class="relative" data-controller="dropdown"
+         data-action="keydown.esc->dropdown#close click@window->dropdown#closeOutside">
   <summary class="flex cursor-pointer list-none items-center gap-1.5 rounded-md px-2 py-1.5 leading-none hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 [&::-webkit-details-marker]:hidden"
            aria-label="<%= t("app.locale.label") %>: <%= current[:name] %>">
     <%= locale_flag(current) %>
