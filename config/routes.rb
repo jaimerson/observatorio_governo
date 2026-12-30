@@ -22,10 +22,27 @@ Rails.application.routes.draw do
     resources :votings, path: "votacoes", only: :show, controller: "proposition_votings"
   end
 
+  get "noticias", to: "news#index", as: :news
+
   # Policies and cookie consent. Public URLs are in Portuguese.
   get "politica-de-privacidade", to: "legal#privacy", as: :privacy
+  get "termos-de-uso", to: "legal#terms", as: :terms
   get "politica-de-cookies", to: "legal#cookies_policy", as: :cookies_policy
   resource :consent, path: "consentimento", only: :create
+
+  # Accounts.
+  get "entrar", to: "logins#new", as: :login
+  get "conta", to: "accounts#show", as: :account
+  delete "conta", to: "accounts#destroy"
+  post "conta/consentimento", to: "accounts#consent", as: :account_consent
+  delete "conta/dispositivos", to: "accounts#sign_out_other_devices", as: :account_devices
+  delete "conta/dispositivos/:id", to: "accounts#sign_out_device", as: :account_device
+  post "sair", to: "accounts#sign_out_session", as: :account_sign_out
+  get "auth/google_oauth2/callback", to: "google_sessions#create"
+  get "auth/failure", to: "google_sessions#failure"
+
+  # DEVELOPMENT ONLY: sign in as a sample user.
+  post "dev/entrar", to: "dev_sessions#create" if Rails.env.development?
 
   # Discoverability for search engines: both are generated, never static files.
   get "sitemap.xml", to: "sitemaps#show", defaults: { format: :xml }, as: :sitemap

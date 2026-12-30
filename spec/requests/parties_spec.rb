@@ -29,6 +29,42 @@ RSpec.describe "Party pages", type: :request do
     expect(response.body).to include("Partido ABC", "1 deputado em exercício")
   end
 
+  describe "parties of the past" do
+    let!(:past) { create(:party, identifier: "PFL", name: "Partido da Frente Liberal", seated: false) }
+
+    before { joined(create(:deputy, :former), from: Date.new(2003, 2, 1), to: Date.new(2007, 1, 31), of: past) }
+
+    it "lists apart, and in the sitemap, those we have something about" do
+      create(:party, identifier: "VAZIO", name: "Partido Vazio", seated: false)
+
+      get parties_path
+      expect(response.body).to include("Sem bancada na Câmara", "Partido da Frente Liberal")
+      expect(response.body).not_to include("Partido Vazio")
+
+      get "/sitemap.xml"
+      expect(response.body).to include(party_path(past))
+      expect(response.body).not_to include("vazio")
+    end
+
+    it "flags its page, and only such pages" do
+      get party_path(past)
+      expect(response.body).to include("Sem bancada na Câmara")
+
+      get party_path(party)
+      expect(response.body).not_to include("Sem bancada na Câmara")
+    end
+
+    it "sends an earlier name of a renamed party to its current page" do
+      current = create(:party, external_id: 37_906, identifier: "PL")
+      earlier = create(:party, external_id: 36_814, identifier: "PR", seated: false)
+
+      get party_path(earlier)
+
+      expect(response).to redirect_to(party_path(current))
+      expect(Party.listed).not_to include(earlier)
+    end
+  end
+
   it "shows the sitting members, filtered by state, and the leader" do
     ana = member("Ana Souza", state: state)
     member("Bruno Lima", state: other_state)

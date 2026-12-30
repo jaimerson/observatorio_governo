@@ -28,6 +28,8 @@ spec:
             - configMapRef: { name: app-config }
             - configMapRef: { name: site-config }
             - secretRef: { name: app }
+            # Google sign-in; absent until configured. After `app`, so it wins over a value set there by hand.
+            - secretRef: { name: oauth-credentials, optional: true }
           env:
             # database.yml sizes the AR pool from this; it must cover SIDEKIQ_CONCURRENCY (5).
             - { name: RAILS_MAX_THREADS, value: "5" }

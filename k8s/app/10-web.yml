@@ -45,6 +45,8 @@ spec:
             - configMapRef: { name: app-config }
             - configMapRef: { name: site-config }
             - secretRef: { name: app }
+            # Google sign-in; absent until configured. After `app`, so it wins over a value set there by hand.
+            - secretRef: { name: oauth-credentials, optional: true }
           resources:
             requests: { memory: 256Mi, cpu: 100m }
             limits: { memory: 512Mi }

@@ -47,7 +47,8 @@ class DeputyImporter
     office = status["gabinete"] || {}
 
     deputy = Deputy.find_or_initialize_by(external_id: data.fetch("id"))
-    deputy.update!(
+    was_active = deputy.active_when_read?
+    deputy.assign_attributes(
       name: deputy.name.presence || status["nome"] || data["nomeCivil"],
       electoral_name: status["nomeEleitoral"],
       civil_name: data["nomeCivil"],
@@ -69,10 +70,33 @@ class DeputyImporter
       office_email: office["email"],
       email: deputy.email.presence || status["email"],
       photo_url: deputy.photo_url.presence || HttpUrl.sanitize(status["urlFoto"]),
-      details_fetched_at: Time.current
+      uri: deputy.uri.presence || data["uri"],
+      details_fetched_at: Time.current,
+      **seat_from(status, deputy)
     )
+    # Ceasing to be active is what earns a deputy their final refresh (going on leave does not).
+    # Saved with the new situation: a retry would no longer know they had been active.
+    if was_active && deputy.situation && !deputy.active?
+      deputy.assign_attributes(left_at: Time.current, final_refreshed_at: nil)
+    end
+    deputy.save!
+    deputy.close_open_office_periods
     deputy
   end
+
+  # Party, state and legislature from "ultimoStatus" (its uriPartido is null, hence the abbreviation). Someone
+  # who left may have a party we don't keep: better none than an older one. A deputy in office keeps what the list
+  # said when the details can't be matched.
+  def self.seat_from(status, deputy)
+    party = Party.find_by(identifier: status["siglaPartido"]) if status["siglaPartido"].present?
+    party ||= deputy.party if status["siglaPartido"].blank? || status["situacao"] == Deputy::IN_OFFICE
+    {
+      party: party,
+      state: State.find_by(abbreviation: status["siglaUf"]) || deputy.state,
+      legislature: Legislature.find_by(external_id: status["idLegislatura"]) || deputy.legislature
+    }
+  end
+  private_class_method :seat_from
 
   # The CPF as 11 digits ("677.666.924-49" -> "67766692449"), or nil if it isn't one.
   def self.normalize_cpf(value)

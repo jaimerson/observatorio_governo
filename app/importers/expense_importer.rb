@@ -23,7 +23,7 @@ class ExpenseImporter
       total, count = expense_month.expenses.pick(Arel.sql("COALESCE(SUM(document_cents - disallowed_cents), 0)"),
                                                  Arel.sql("COUNT(*)"))
       attributes = { total_cents: total, items_count: count }
-      attributes.merge!(fetched_at: Time.current, failed_at: nil) if last
+      attributes.merge!(fetched_at: Time.current, failed_at: nil, failures: 0) if last
       expense_month.update!(attributes)
       expense_month
     end

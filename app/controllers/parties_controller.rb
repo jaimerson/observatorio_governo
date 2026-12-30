@@ -8,6 +8,10 @@ class PartiesController < ApplicationController
   end
 
   def show
-    @view_model = PartyViewModel.new(Party.find(params[:id]), params.slice(:uf, :ano, :tipo, :pagina))
+    party = Party.find(params[:id])
+    successor = party.successor
+    return redirect_to party_path(successor), status: :moved_permanently if successor
+
+    @view_model = PartyViewModel.new(party, params.slice(:uf, :ano, :tipo, :pagina))
   end
 end

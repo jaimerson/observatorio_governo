@@ -10,7 +10,7 @@ class DeputiesIndex
 
   def page = @search.results
   def states = @states ||= State.alphabetical.to_a
-  def parties = @parties ||= Party.order(:identifier).to_a
+  def parties = @parties ||= Party.with_members.order(:identifier).to_a
 
   private
 

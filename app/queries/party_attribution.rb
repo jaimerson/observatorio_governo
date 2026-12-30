@@ -1,9 +1,11 @@
 # What each party did, counted by the party the deputy was in on the date of each thing, not the one they are in now.
-# Keys are party identifiers as the Câmara writes them; nil is what can't be attributed (the history doesn't cover
+# Keys are the parties' identifiers in `parties`, which tells old namesakes apart ("PL*" is not today's "PL"), or
+# the history's abbreviation for one we don't have; nil is what can't be attributed (the history doesn't cover
 # that date), to be shown as such. Votes carry their own party at the time (Vote#party_code).
 module PartyAttribution
   # A document without a date counts on the first day of its month.
   SPENT_ON = "COALESCE(expenses.issued_on, make_date(expense_months.year, expense_months.month, 1))".freeze
+  PARTY_KEY = Arel.sql("COALESCE(parties.identifier, party_memberships.party_identifier)")
 
   module_function
 
@@ -11,7 +13,7 @@ module PartyAttribution
   def spending_cents
     Expense.joins(:expense_month)
            .joins(join_memberships("expense_months.deputy_id", SPENT_ON))
-           .group("party_memberships.party_identifier")
+           .group(PARTY_KEY)
            .sum("expenses.document_cents - expenses.disallowed_cents")
   end
 
@@ -19,7 +21,7 @@ module PartyAttribution
   def bills_count
     PropositionAuthorship.joins(:proposition).merge(Proposition.projects)
                          .joins(join_memberships("proposition_authorships.deputy_id", "propositions.presented_on"))
-                         .group("party_memberships.party_identifier")
+                         .group(PARTY_KEY)
                          .distinct.count(:proposition_id)
   end
 
@@ -55,7 +57,8 @@ module PartyAttribution
 
   def join_memberships(deputy_column, date_column, kind: "LEFT JOIN")
     "#{kind} party_memberships ON party_memberships.deputy_id = #{deputy_column} " \
-    "AND #{date_column} BETWEEN party_memberships.started_on AND party_memberships.ended_on"
+    "AND #{date_column} BETWEEN party_memberships.started_on AND party_memberships.ended_on " \
+    "LEFT JOIN parties ON parties.external_id = party_memberships.party_external_id"
   end
   private_class_method :join_memberships
 end

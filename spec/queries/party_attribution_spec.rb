@@ -29,6 +29,19 @@ RSpec.describe PartyAttribution do
     expect(described_class.spending_cents).to eq("PHS" => 107, "PL" => 150, nil => 1_000)
   end
 
+  it "keeps apart two parties that used the same abbreviation" do
+    create(:party, external_id: 36_809, identifier: "PP**", seated: false)
+    create(:party, external_id: 37_903, identifier: "PP")
+    { 36_809 => Date.new(2019, 1, 1), 37_903 => Date.new(2021, 1, 1) }.each do |id, from|
+      PartyMembership.create!(deputy: deputy, party_identifier: "PP", party_external_id: id, started_on: from,
+                              ended_on: from.next_year - 1)
+    end
+    spend(2019, 3, [ Date.new(2019, 3, 1), 100 ])
+    spend(2021, 3, [ Date.new(2021, 3, 1), 200 ])
+
+    expect(described_class.spending_cents).to eq("PP**" => 100, "PP" => 200)
+  end
+
   it "counts bills by the party when presented, each once per party" do
     colleague = create(:deputy)
     PartyMembership.create!(deputy: colleague, party_identifier: "PL", started_on: Date.new(2023, 2, 1),
