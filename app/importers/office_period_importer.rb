@@ -12,6 +12,7 @@ class OfficePeriodImporter
     OfficePeriod.transaction do
       deputy.office_periods.delete_all
       periods.each { |started_on, ended_on| deputy.office_periods.create!(started_on: started_on, ended_on: ended_on) }
+      deputy.close_open_office_periods
       deputy.update_columns(history_fetched_at: Time.current)
     end
     periods

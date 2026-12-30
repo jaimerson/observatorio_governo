@@ -18,6 +18,7 @@ RSpec.describe "a long gone deputy's page", type: :request do
   end
 
   it "says there is no data, rather than coming soon, once all there is has been collected" do
+    legislature.update!(members_fetched_at: Time.current)
     deputy.update!(history_fetched_at: Time.current, propositions_fetched_at: Time.current,
                    backfill_completed_at: Time.current)
 
@@ -25,6 +26,15 @@ RSpec.describe "a long gone deputy's page", type: :request do
 
     expect(page.text).to include(I18n.t("deputies.show.no_data"))
     expect(page.text).not_to include(I18n.t("deputies.show.soon"))
+  end
+
+  it "says the data may be incomplete, not that there is none, for what we failed to read" do
+    deputy.update!(backfill_completed_at: Time.current)
+
+    get deputy_path(deputy)
+
+    expect(page.text).to include(I18n.t("deputies.show.incomplete_hint"))
+    expect(page.text).not_to include(I18n.t("deputies.show.no_data"), I18n.t("deputies.show.soon"))
   end
 
   it "shows what was spent even when their history does not say when they served" do

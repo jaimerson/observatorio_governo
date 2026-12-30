@@ -48,7 +48,7 @@ class DeputyImporter
 
     deputy = Deputy.find_or_initialize_by(external_id: data.fetch("id"))
     was_active = deputy.active_when_read?
-    deputy.update!(
+    deputy.assign_attributes(
       name: deputy.name.presence || status["nome"] || data["nomeCivil"],
       electoral_name: status["nomeEleitoral"],
       civil_name: data["nomeCivil"],
@@ -75,7 +75,12 @@ class DeputyImporter
       **seat_from(status, deputy)
     )
     # Ceasing to be active is what earns a deputy their final refresh (going on leave does not).
-    deputy.update!(left_at: Time.current, final_refreshed_at: nil) if was_active && deputy.situation && !deputy.active?
+    # Saved with the new situation: a retry would no longer know they had been active.
+    if was_active && deputy.situation && !deputy.active?
+      deputy.assign_attributes(left_at: Time.current, final_refreshed_at: nil)
+    end
+    deputy.save!
+    deputy.close_open_office_periods
     deputy
   end
 

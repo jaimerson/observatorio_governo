@@ -20,7 +20,8 @@ class ScheduleStatsBackfillJob < ApplicationJob
   # Queues the next batch of up to `limit` deputies still needing their history (nil = all), `spacing` apart.
   def self.queue_deputies(limit: nil, former_limit: limit, spacing: SPACING)
     deputies = claimable(Deputy.active, CLAIM_FOR, limit)
-    deputies = claimable(Deputy.not_active, FORMER_CLAIM_FOR, former_limit) if active_done?
+    # Added to the active ones: those whose months keep failing are still retried.
+    deputies += claimable(Deputy.not_active, FORMER_CLAIM_FOR, former_limit) if active_done?
     Deputy.where(id: deputies).update_all(backfill_requested_at: Time.current)
     deputies.each_with_index { |deputy, i|
       FetchDeputyBackfillJob.set(wait: (i * spacing).seconds).perform_later(deputy.external_id)

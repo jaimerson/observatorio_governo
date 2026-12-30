@@ -12,7 +12,9 @@ class MembershipImporter
 
     rows = deputies.map { |id| { deputy_id: id, legislature_id: legislature.id } }
     inserted = LegislatureMembership.insert_all(rows, unique_by: %i[deputy_id legislature_id], returning: %w[deputy_id])
-    Deputy.where(id: inserted.rows.flatten).update_all(backfill_completed_at: nil) if legislature.ends_on >= ExpensePlan::EARLIEST_DATE
+    if legislature.ends_on >= ExpensePlan::EARLIEST_DATE
+      Deputy.where(id: inserted.rows.flatten).update_all(backfill_completed_at: nil)
+    end
     deputies.size
   end
 

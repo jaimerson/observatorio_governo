@@ -39,11 +39,14 @@ class UnknownDeputy < ApplicationRecord
     def resolve(deputy)
       record = find_by(external_id: deputy.external_id) or return
 
-      memberships = record.legislature_ids.map { |id| { deputy_id: deputy.id, legislature_id: id } }
-      LegislatureMembership.insert_all(memberships, unique_by: %i[deputy_id legislature_id]) if memberships.any?
-      authorships = record.proposition_ids.map { |id| { deputy_id: deputy.id, proposition_id: id } }
-      PropositionAuthorship.insert_all(authorships, unique_by: %i[deputy_id proposition_id]) if authorships.any?
-      record.update!(resolved_at: Time.current, failed_at: nil, legislature_ids: [], proposition_ids: [])
+      # Locked, so that nothing noted while we link is emptied unread.
+      record.with_lock do
+        memberships = record.legislature_ids.map { |id| { deputy_id: deputy.id, legislature_id: id } }
+        LegislatureMembership.insert_all(memberships, unique_by: %i[deputy_id legislature_id]) if memberships.any?
+        authorships = record.proposition_ids.map { |id| { deputy_id: deputy.id, proposition_id: id } }
+        PropositionAuthorship.insert_all(authorships, unique_by: %i[deputy_id proposition_id]) if authorships.any?
+        record.update!(resolved_at: Time.current, failed_at: nil, legislature_ids: [], proposition_ids: [])
+      end
     end
 
     private

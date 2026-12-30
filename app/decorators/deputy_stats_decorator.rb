@@ -15,6 +15,14 @@ class DeputyStatsDecorator
 
   def cards = [ years, spending, proposed, approved ]
 
+  # What an empty card says: :soon while we are still collecting; for a former deputy we are done with, :no_data
+  # when there is nothing to show and :incomplete when we may have missed it.
+  def placeholder_state(key)
+    return :soon unless stats.deputy.former? && stats.deputy.backfill_completed_at
+
+    stats.no_data.include?(key) ? :no_data : :incomplete
+  end
+
   private
 
   attr_reader :stats, :view

@@ -155,6 +155,58 @@ RSpec.describe "Recurring refreshes" do
     expect(StatsChain.pass).to be_empty
   end
 
+  describe "the time in office of someone who left" do
+    def history(*entries)
+      { "dados" => entries.map { |date, status| { "dataHora" => "#{date}T12:00", "situacao" => status } } }
+    end
+
+    it "ends when we saw them leave while their history still says they serve, and so do the months reread" do
+      deputy = left
+      OfficePeriodImporter.history(deputy, history([ "2019-02-01", "Exercício" ], [ "2020-06-30", "Vacância" ],
+                                                   [ "2023-02-01", "Exercício" ]))
+
+      expect(deputy.office_periods.order(:started_on).last.ended_on).to eq(today)
+      expect(StatsChain.final_months(deputy)).to eq([ Date.new(2026, 5, 1), Date.new(2026, 4, 1) ])
+    end
+
+    it "is closed as soon as their details say they left" do
+      deputy = create(:deputy, details_fetched_at: 1.day.ago)
+      period = create(:office_period, deputy: deputy, started_on: Date.new(2023, 2, 1), ended_on: nil)
+      deputy.update!(situation: "Fim de Mandato", left_at: Time.current)
+
+      deputy.close_open_office_periods
+
+      expect(period.reload.ended_on).to eq(today)
+    end
+  end
+
+  it "does not ask again at once for the votes of a voting that just failed" do
+    deputy = create(:deputy)
+    create(:voting, votes_missing: [ deputy.external_id ], votes_failed_at: Time.current)
+
+    expect { RefetchVotesJob.perform_now }.not_to have_enqueued_job
+  end
+
+  it "forgets a month's failures once it is fetched" do
+    deputy = create(:deputy)
+    month = create(:expense_month, deputy: deputy, year: 2026, month: 4, failed_at: 1.day.ago, failures: 2)
+
+    ExpenseImporter.page(deputy, 2026, 4, 1, { "dados" => [], "links" => [] })
+
+    expect(month.reload).to have_attributes(failed_at: nil, failures: 0)
+  end
+
+  it "keeps retrying an active deputy's failing month while former ones are collected" do
+    current = create(:deputy)
+    former = create(:deputy, :former)
+    create(:expense_month, deputy: current, fetched_at: nil, failed_at: 1.day.ago,
+                           failures: ExpenseMonth::GIVE_UP_AFTER)
+
+    ScheduleStatsBackfillJob.perform_now
+
+    expect(enqueued_jobs.map { |job| job["arguments"].first }).to eq([ current.external_id, former.external_id ])
+  end
+
   it "tries again the next day when a month of the final refresh failed" do
     deputy = left(history_fetched_at: Time.current, propositions_fetched_at: Time.current)
     create(:expense_month, deputy: deputy, year: 2026, month: 5, fetched_at: nil, failed_at: Time.current)

@@ -90,6 +90,8 @@ pt-BR:
       legislature: "%{number}ª legislatura (%{starts} a %{ends})"
       no_data: Sem dados
       no_data_hint: A Câmara não publica dados para calcular isto sobre este deputado.
+      incomplete: Incompleto
+      incomplete_hint: Os dados podem estar incompletos.
       details_pending: Os dados completos deste deputado ainda estão sendo carregados.
       updated_at: "Dados atualizados em %{date}"
       source: Fonte

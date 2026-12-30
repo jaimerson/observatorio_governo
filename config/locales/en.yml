@@ -90,6 +90,8 @@ en:
       legislature: "Legislature %{number} (%{starts} to %{ends})"
       no_data: No data
       no_data_hint: The Chamber publishes no data to work this out for this deputy.
+      incomplete: Incomplete
+      incomplete_hint: The data may be incomplete.
       details_pending: This deputy's full details are still being loaded.
       updated_at: "Data updated on %{date}"
       source: Source

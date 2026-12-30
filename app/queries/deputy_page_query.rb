@@ -17,7 +17,8 @@ class DeputyPageQuery
   Declaration = Data.define(:election_year, :assets_total_cents)
   # The figures behind the statistics cards (DeputyStatsDecorator). Each is nil until what it needs is fetched, and
   # says how much of the history is in: the history arrives slowly (see ScheduleStatsBackfillJob).
-  Stats = Data.define(:deputy, :legislature, :service, :spending, :bills)
+  # `no_data`: the cards (:years, :spending) of a former deputy for which all was read and there is nothing.
+  Stats = Data.define(:deputy, :legislature, :service, :spending, :bills, :no_data)
 
   # `days_complete`: the deputy's own history reaches back to his first legislature, so `days` is the whole time in
   # office; otherwise it is only what the history records (a lower bound).
@@ -148,7 +149,11 @@ class DeputyPageQuery
                          JOIN fetched f ON f.year = EXTRACT(year FROM mo.m) AND f.month = EXTRACT(month FROM mo.m)),
           'all_expected', (SELECT count(*) FROM months))
       END AS spending_json,
-      CASE WHEN d.propositions_fetched_at IS NOT NULL THEN (SELECT to_jsonb(bills) FROM bills) END AS bills_json
+      CASE WHEN d.propositions_fetched_at IS NOT NULL THEN (SELECT to_jsonb(bills) FROM bills) END AS bills_json,
+      -- Whether an empty figure means there is nothing to show, not that we failed or have not finished reading.
+      (d.history_fetched_at IS NOT NULL
+        AND NOT EXISTS (SELECT 1 FROM legislatures WHERE members_fetched_at IS NULL)) AS history_known,
+      EXISTS (SELECT 1 FROM expense_months WHERE deputy_id = :id AND failed_at IS NOT NULL) AS months_failed
     FROM deputies d
     WHERE d.id = :id
     SQL
@@ -166,8 +171,9 @@ class DeputyPageQuery
     row = Deputy.find_by_sql([ self.class.sql, binds ]).first or raise ActiveRecord::RecordNotFound.new(nil, "Deputy")
 
     deputy = attach_associations(row)
-    stats = Stats.new(deputy, current_legislature(row), service(row[:service_json]), spending(row[:spending_json]),
-                      bills(row[:bills_json]))
+    service, spending = service(row[:service_json]), spending(row[:spending_json])
+    stats = Stats.new(deputy, current_legislature(row), service, spending, bills(row[:bills_json]),
+                      no_data(row, service, spending))
     votes = row[:votes_json].map { |vote| line(vote) }
     Page.new(deputy: deputy, votes: votes.first(DeputyVotesViewModel::PER_PAGE),
              more_votes: votes.size > DeputyVotesViewModel::PER_PAGE,
@@ -183,6 +189,15 @@ class DeputyPageQuery
     { id: @id, today: @today, earliest: EARLIEST_DATE, votes_limit: DeputyVotesViewModel::PER_PAGE + 1,
       project_types: Proposition::PROJECT_TYPES, approved: Proposition::APPROVED, became_law: Proposition::BECAME_LAW,
       awaiting_senate: Proposition::AWAITING_SENATE }
+  end
+
+  def no_data(deputy, service, spending)
+    return [] unless deputy.former? && deputy.backfill_completed_at && deputy[:history_known]
+
+    keys = []
+    keys << :years unless service
+    keys << :spending unless deputy[:months_failed] || spending&.all_done&.positive?
+    keys
   end
 
   # The deputy's own party, state... come with the row, so showing them runs no query.

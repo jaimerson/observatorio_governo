@@ -40,6 +40,10 @@ class Voting < ApplicationRecord
     SQL
   }
   # Not given up on during the last few hours (see VotingMonth::RETRY_FAILED_AFTER).
-  scope :votes_not_failed_lately, -> { where("votes_failed_at IS NULL OR votes_failed_at < ?", VotingMonth::RETRY_FAILED_AFTER.ago) }
-  scope :detail_not_failed_lately, -> { where("detail_failed_at IS NULL OR detail_failed_at < ?", VotingMonth::RETRY_FAILED_AFTER.ago) }
+  scope :votes_not_failed_lately, lambda {
+    where("votes_failed_at IS NULL OR votes_failed_at < ?", VotingMonth::RETRY_FAILED_AFTER.ago)
+  }
+  scope :detail_not_failed_lately, lambda {
+    where("detail_failed_at IS NULL OR detail_failed_at < ?", VotingMonth::RETRY_FAILED_AFTER.ago)
+  }
 end

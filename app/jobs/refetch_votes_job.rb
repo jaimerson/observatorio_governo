@@ -7,7 +7,8 @@ class RefetchVotesJob < ApplicationJob
   SPACING = 0.2
 
   def perform
-    Voting.ready_to_refetch.newest_first.limit(BATCH).pluck(:external_id).each_with_index do |id, i|
+    votings = Voting.ready_to_refetch.votes_not_failed_lately.newest_first.limit(BATCH)
+    votings.pluck(:external_id).each_with_index do |id, i|
       FetchVotingVotesJob.set(wait: (i * SPACING).seconds).perform_later(id)
     end
   end

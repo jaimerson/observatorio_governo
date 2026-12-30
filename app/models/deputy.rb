@@ -127,6 +127,18 @@ class Deputy < ApplicationRecord
     Arel.sql(sanitize_sql_array([ "(deputies.situation IS NOT DISTINCT FROM ?) DESC", IN_OFFICE ]))
   end
 
+  # Somebody who left has no stretch in office still running, even while their history does not say so yet: it ends
+  # when we saw them leave, or with their last legislature, whichever came first.
+  def close_open_office_periods
+    return if active?
+
+    legislature_end = legislature.ends_on if legislature && legislature.ends_on < Date.current
+    ended = [ left_at&.to_date, legislature_end ].compact.min or return
+    office_periods.where(ended_on: nil).find_each do |period|
+      period.update!(ended_on: [ ended, period.started_on ].max)
+    end
+  end
+
   # --- Presentation / search ------------------------------------------------
 
   def to_param = "#{id}-#{name.parameterize}"

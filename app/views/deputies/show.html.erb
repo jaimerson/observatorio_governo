@@ -110,8 +110,7 @@
         <div class="mt-3 grid gap-4 sm:grid-cols-2">
           <% @stats.cards.each do |card| %>
             <% if card.pending? %>
-              <%= render "deputies/stat_placeholder", key: card.key,
-                    unavailable: @deputy.former? && @deputy.backfill_completed_at.present? %>
+              <%= render "deputies/stat_placeholder", key: card.key, state: @stats.placeholder_state(card.key) %>
             <% else %>
               <%= render "deputies/stat", card: card %>
             <% end %>
