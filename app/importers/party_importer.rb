@@ -1,11 +1,30 @@
 # Turns GET /partidos and GET /partidos/{id} responses into rows.
 class PartyImporter
-  # Upserts one page of GET /partidos (the parsed body). Idempotent. Returns the count.
+  # Upserts one page of the current list, GET /partidos (the parsed body): these are seated. Idempotent.
+  # Returns the count.
   def self.page(body)
+    rows = body.fetch("dados").map { |item| attributes_from_api(item).merge(seated: true) }
+    return 0 if rows.empty?
+
+    Party.upsert_all(rows, unique_by: :external_id)
+    unseat_all_but(rows.pluck(:external_id)) unless paged?(body)
+    rows.size
+  end
+
+  # One page of the list of all time: adds the ones we lack (as not seated), leaving who is seated as it is.
+  def self.past_page(body)
     rows = body.fetch("dados").map { |item| attributes_from_api(item) }
     Party.upsert_all(rows, unique_by: :external_id) if rows.any?
     rows.size
   end
+
+  # Only a list that came whole in one page says who is no longer on it (it has about 20 parties, pages hold 100).
+  def self.paged?(body) = body.fetch("links", []).any? { |link| %w[next previous].include?(link["rel"]) }
+
+  def self.unseat_all_but(external_ids)
+    Party.where(seated: true).where.not(external_id: external_ids).update_all(seated: false, leader_id: nil)
+  end
+  private_class_method :paged?, :unseat_all_but
 
   # Maps one item of the API's "dados" array to our column names.
   def self.attributes_from_api(item)
@@ -20,7 +39,10 @@ class PartyImporter
   # Applies GET /partidos/{id}: today only the leader. Creates a minimal Deputy for
   # the leader if the deputies list hasn't been imported yet (the deputy fetch fills in
   # the rest later), so job ordering doesn't matter.
+  # A party without a seat still names its last leader there: that one is left out.
   def self.detail(party, body)
+    return unless party.seated?
+
     lider = body.dig("dados", "status", "lider")
     party.update!(leader: lider && DeputyImporter.from_party_leader(lider, party: party))
   end
