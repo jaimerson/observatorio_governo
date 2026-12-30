@@ -1,0 +1,15 @@
+<%# The signed-in person's menu, a <details> dropdown (works without JavaScript). %>
+<% item = "block w-full cursor-pointer whitespace-nowrap rounded-md px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-100" %>
+<details class="relative" data-controller="dropdown"
+         data-action="keydown.esc->dropdown#close click@window->dropdown#closeOutside">
+  <summary class="flex size-8 cursor-pointer list-none items-center justify-center rounded-full bg-emerald-700 text-xs font-semibold text-white hover:bg-emerald-800 focus:outline-none focus-visible:ring-4 focus-visible:ring-emerald-200 [&::-webkit-details-marker]:hidden"
+           aria-label="<%= t("app.nav.account_menu", name: current_user.name) %>">
+    <span aria-hidden="true"><%= initials(current_user.name) %></span>
+  </summary>
+  <ul class="absolute right-0 z-30 mt-2 min-w-40 rounded-lg border border-slate-200 bg-white p-1 shadow-lg">
+    <li><%= link_to t("app.nav.account"), account_path, class: item %></li>
+    <li>
+      <%= button_to t("app.nav.sign_out"), account_sign_out_path, class: item %>
+    </li>
+  </ul>
+</details>

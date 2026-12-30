@@ -74,14 +74,16 @@ module Camara
         while (step = StatsChain.next_step(deputy))
           run_stats_step(step, deputy)
         end
+        StatsChain.complete_final_refresh(deputy)
       end
     end
 
     # The next batch of history (see StatsChain::BATCH_MONTHS) of the next `limit` deputies that
     # still need it, what FetchDeputyBackfillJob does a deputy at a time.
     def fetch_stats_history(limit: 5)
-      scope = Deputy.where(backfill_completed_at: nil).order(Arel.sql("backfill_requested_at ASC NULLS FIRST"),
-                                                             :id).limit(limit)
+      pending = Deputy.where(backfill_completed_at: nil)
+                      .order(Arel.sql("backfill_requested_at ASC NULLS FIRST"), :id)
+      scope = [ pending.active, pending.not_active ].flat_map { |group| group.limit(limit).to_a }.first(limit)
       each_with_progress("history batch", scope) do |deputy|
         deputy.update_columns(backfill_requested_at: Time.current)
         scope_of_batch = StatsChain::Scope.new(:history, :auto)
@@ -113,6 +115,17 @@ module Camara
       fetch_votings(months: VotingPlan.next_months(limit))
     end
 
+    # The deputies noted as missing (see UnknownDeputy) that are not fetched yet, up to `limit`; then the votings
+    # that were waiting for them. What FetchUnknownDeputyJob and RefetchVotesJob do.
+    def fetch_unknown_deputies(limit: 20)
+      each_with_progress("unknown deputies", UnknownDeputy.due.order(external_id: :desc).limit(limit)) do |record|
+        deputy = DeputyImporter.detail(patiently { @client.deputy(record.external_id) })
+        UnknownDeputy.resolve(deputy)
+        OfficePeriodImporter.history(deputy, patiently { @client.deputy_history(record.external_id) })
+      end
+      each_with_progress("votes refetched", Voting.ready_to_refetch.newest_first) { |voting| fetch_voting(voting) }
+    end
+
     private
 
     # One voting's votes and, when some are ours, the bills it was about (and the status of new projects).
@@ -123,6 +136,9 @@ module Camara
       VotingImporter.detail(voting, patiently { @client.voting(voting.external_id) }).each do |external_id|
         PropositionImporter.status(Proposition.find_by!(external_id: external_id),
                                    patiently { @client.proposition(external_id) })
+      end
+      voting.propositions.where(authors_fetched_at: nil).find_each do |proposition|
+        PropositionImporter.authors(proposition, patiently { @client.proposition_authors(proposition.external_id) })
       end
     end
 

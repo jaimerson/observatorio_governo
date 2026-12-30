@@ -1,0 +1,12 @@
+<%# Small screens: the header's links collapse into a <details> dropdown (works without JavaScript). %>
+<details class="relative sm:hidden" data-controller="dropdown"
+         data-action="keydown.esc->dropdown#close click@window->dropdown#closeOutside">
+  <summary class="flex size-9 cursor-pointer list-none items-center justify-center rounded-md hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 [&::-webkit-details-marker]:hidden"
+           aria-label="<%= t("app.nav.menu") %>">
+    <%= image_tag "menu.svg", alt: "", width: 20, height: 20 %>
+  </summary>
+  <nav aria-label="<%= t("app.nav.menu") %>"
+       class="absolute right-0 z-30 mt-2 flex min-w-44 flex-col rounded-lg border border-slate-200 bg-white p-1 shadow-lg">
+    <%= render "layouts/nav_links", signed_in: signed_in, link_class: "whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100" %>
+  </nav>
+</details>

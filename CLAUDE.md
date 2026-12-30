@@ -23,6 +23,9 @@ the purpose and the development environment.
    `Camara::CircuitOpen` (handled like `Throttled`) while it backs off exponentially, lets one
    probe through, and alerts Sentry only once failures persist (`CAMARA_ALERT_AFTER`, default 5). The one
    exception is rake tasks, which are not requests: they wrap calls in `Camara::Patiently`.
+   **News feeds** (`docs/news.md`) are fetched only through `News::Client` (per-host throttle and breaker), from
+   jobs and rake tasks; only headline, outlet, date, link and an excerpt of about 300 characters of the feed's summary are ever shown. An article's full
+   text, when the feed carries it, is stored in `news_articles.full_text` and never rendered, indexed or logged.
    **The TSE's election data** (candidates and declared assets, `docs/elections.md`) comes only through `Tse::Client`,
    from jobs and rake tasks like the Câmara's. It is bulk ZIPs, not an API, so there is no throttle: files are imported
    one at a time (`ImportElectionFileJob`). Candidates' CPFs are kept only to tie them to deputies.
@@ -73,11 +76,14 @@ the purpose and the development environment.
    `cookie_consent` and, after accepting, `locale` and Google Analytics' `_ga`/`_ga_<id>` (see `CookieConsent` and
    `docs/analytics.md`). Any new cookie or
    browser storage must be listed on the cookie policy page (`legal.cookies.list`) and gated
-   by consent unless strictly necessary. Don't use the session (it sets a cookie) or add
-   `csrf_meta_tags` back without revisiting this. The Content-Security-Policy
+   by consent unless strictly necessary. Accounts (`docs/accounts.md`) add a `login`
+   cookie, set on signing in. For anonymous visitors, the session is used only on the sign-in and account pages: what
+   they see of a public page must not read or write it (it sets a cookie). Forms for signed-in people may (the
+   header's sign-out), and no page adds `csrf_meta_tags`. The Content-Security-Policy
    (`config/initializers/content_security_policy.rb`) blocks inline scripts and styles and any
    third-party host: no `style=` attributes or inline `<script>` in views (use Tailwind classes and
    Stimulus), and a new external host (images, fonts, APIs) must be added to the policy and the privacy policy.
+   Users' names and e-mail addresses are never logged, sent to Sentry or put in job arguments or URLs.
    Error monitoring (Sentry) is server side only and must not receive personal data (`ErrorReporting.scrub`).
    Public search/suggestion endpoints are rate limited (`rate_limit` in `DeputiesController`).
 9. **Search runs on Elasticsearch (Searchkick), queried only through
@@ -116,9 +122,11 @@ group messages that differ only in numbers or ids, and never put personal data i
   `config/initializers/sidekiq.rb` (sidekiq-cron).
 - The `deputies` table also holds people who are not in office. Search, lists and the sitemap cover everyone, and
   wherever a name is listed it carries `deputies/status_tag`. The list is alphabetical ignoring case and accents; a
-  search ranks by relevance, then in office, then name (`DeputySearch`). What shows who holds
-  seats now (photo cloud, benches) starts from `Deputy.in_office`; recurring jobs cover `Deputy.active` (in office
-  or on temporary leave). See `spec/requests/former_deputies_spec.rb`.
+  search ranks by relevance, then in office, then name (`DeputySearch`). What shows who holds seats now (photo cloud,
+  benches) starts from `Deputy.in_office`. **Recurring refreshes are for `Deputy.active` only** (in office or on
+  temporary leave); someone who stops being active gets one final refresh (`Deputy#final_refresh_due?`,
+  `StatsChain.final_step`). The others (thousands: every legislature) are collected once, a batch per run
+  (`ScheduleCatchUpJob`, `ScheduleStatsBackfillJob`). See `spec/requests/former_deputies_spec.rb`.
 - UI: server-rendered ERB with Tailwind CSS (utility classes in views, no custom CSS
   unless unavoidable); small Stimulus controllers for interactivity; keep it accessible
   (labels, ARIA for the autocomplete combobox, keyboard support).
@@ -130,6 +138,11 @@ group messages that differ only in numbers or ids, and never put personal data i
   breve") with no numbers: never display fake data about real people.
 - Policies, the banner and error pages are translated like everything else
   (`config/locales/site.*.yml`). Who runs the site comes from `LGPD_*` env vars, never hard-coded.
+- **Goal: every env var and secret is managed through GitHub** (Environments' Variables and Secrets), applied by the
+  deploy workflow, none created by hand on the cluster. Moving to a new host (e.g. a managed Kubernetes provider)
+  should need no manual intervention beyond running the setup script and pointing the GitHub deployment at the new
+  host. `docs/deploy.md` is the source of truth for what is a Variable, a Secret, or (for now, being phased out)
+  still manual; check it before assuming a given credential's category.
 - Controllers stay thin: build one **view model** (`app/view_models/`, e.g. `DeputyExpensesViewModel.new(deputy,
   params.slice(:ano, :mes, :pagina))`) from the whitelisted params and assign it to `@view_model`; the view reads
   everything from it (queries, pagination, derived figures) instead of a pile of instance variables and logic in the
@@ -154,6 +167,11 @@ script/load_test.rb      # load test a production-mode server on this machine (d
 bundle exec rails fetch:all   # or fetch:states, :legislatures, :parties, :deputies, ...
 ```
 
+In the devcontainer a Claude Code hook runs many commands through [rtk](https://github.com/rtk-ai/rtk),
+which shortens their output: `bundle exec rspec` becomes `rtk rspec`, and so on. A summary can leave out what you need
+(for a failed example, the "expected / got" lines): run the `rtk recall ID` it prints to see the full output, or
+`rtk bypass COMMAND` for the raw output of a command.
+
 ## Testing
 
 - Examples tagged `:search` run against the real local Elasticsearch (index prefix
@@ -167,5 +185,8 @@ bundle exec rails fetch:all   # or fetch:states, :legislatures, :parties, :deput
   failing browser spec first when a UI bug is reported, e.g. hold the mouse down (`page.driver.browser.mouse`)
   rather than only `click`, since real clicks are not instantaneous.
 - Never hit the real API in specs: stub with WebMock or record a VCR cassette (`:vcr`).
+- Sanity-check specs, above all for data migrations, are fine while developing but must be removed before merging.
+  Don't even commit them, unless handing the work over or cutting it off midway to resume later; then flag each one
+  with a comment at the top saying it is to be removed before merging.
 - Inject a double for `Camara::Throttle` when testing the client; the throttle's own
   spec uses the real local Redis with a throwaway key.

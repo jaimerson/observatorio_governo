@@ -2,6 +2,7 @@ en:
   app:
     skip_to_content: Skip to content
     footer:
+      terms: Terms of use
       privacy: Privacy policy
       cookies: Cookie policy
       cookie_preferences: Cookie preferences
@@ -52,12 +53,19 @@ en:
         votes: "We also store the Chamber's votings and how each deputy voted in roll-call votes (Yes, No, Abstention, etc.), which are public."
         bills: "We also store the bills (propositions) each deputy has authored, with a link to each one's page on the Chamber's website."
         basis: "This data is publicly accessible, and we process it on the basis of the purpose, good faith and public interest that justified its publication (art. 7, §§ 3 and 4, of the LGPD) and Brazil's Access to Information Law (Law No. 12,527/2011)."
+        news: "We also read the RSS feeds of these news outlets: %{outlets}. For each article we keep the headline, the link, the date and the summary or text published in the feed. We show only the headline, the date and, when the feed publishes a summary, a short excerpt of it (about 300 characters), always with a link to the original; the full text, when kept, is only for internal analysis and is not displayed. These are already published news stories, which may mention people; we process them on the basis of the legitimate interest in informing about the public conduct of elected representatives (art. 7, IX, of the LGPD). These stories are kept with no deletion deadline. To ask for a story to be corrected or removed here, write to the contact e-mail below."
         correction: "To correct a piece of information, the source is the Chamber of Deputies: we reflect the correction in the next refresh."
       visitors:
         title: Data about people who visit the site
-        body: "There is no sign-up or login, and we don't ask for your name, email or any other personal data. As on any website, our servers log technical data about each visit: IP address, date and time, the page requested, browser type and, for searches, the term typed. We use these logs only for security, stability and fixing errors, and keep them only as long as those purposes require."
-      cookies_html: "We use at most two cookies, described in the %{link}. The language cookie is only stored if you accept."
-      cookies_analytics_html: "The cookies we use are described in the %{link}. The language cookie and the Google Analytics ones are only stored if you accept."
+        body: "You can use the whole site without an account. As with any website, our servers record technical data about each visit: IP address, date and time, page requested, browser type and, for searches, the term typed. We use these records only for security, stability and fixing errors, and keep them as long as needed for that."
+      cookies_html: "Without signing in we use at most two cookies; signing in adds the login cookies. All are described in the %{link}. The language cookie is only stored if you accept it."
+      cookies_analytics_html: "The cookies we use are described in the %{link}. The language cookie and the Google Analytics ones are only stored if you accept. Signing in to an account adds the login cookies."
+      accounts:
+        title: "Accounts"
+        what: "An account is optional. We store only your full name, your e-mail address, the identifier Google gives your account, for each signed-in device, its browser and system, when you signed in and a one-way hash of a session code of our own (erased when you sign out or, once expired after 30 days, at a later sign-in on the site) and, if you agree, the date and text version of your consent about who you follow. We store no password, photo or Google token."
+        why: "We use these to recognise you and, with your consent, to keep who you follow, which is never shown to other people. The legal basis is providing the service you asked for (LGPD art. 7, V) and, for the list of who you follow, your consent (art. 7, I and art. 11, I), which you can withdraw on the account page."
+        how: "You sign in with your Google account. Google (Google LLC, United States) learns that you signed in to this site and tells us your name, e-mail and identifier, which may involve transferring data abroad (LGPD art. 33)."
+        keep: "We keep the account until you delete it, on the account page; deleting erases the record at once. Database backups may still hold it until they are discarded."
       third_parties:
         title: Third parties
         photos: "Deputies' photos are loaded directly from the Chamber of Deputies' servers (camara.leg.br). When a photo is shown, your browser connects to those servers, which see your IP address, under their own policies."
@@ -77,9 +85,52 @@ en:
       changes:
         title: Changes to this policy
         body: "If this policy changes in a meaningful way, we will update this page and the date at the top."
+    terms:
+      title: Terms of use
+      intro: "These terms say what this site is, what you can expect from it and what is expected of the people who use it. By using the site, you agree to them."
+      who:
+        title: Who runs the site
+        body_html: "This site is run by %{name}. Questions and requests can be sent to %{email}. It is an independent project, with no link to the government, the Chamber of Deputies, the Superior Electoral Court (TSE), parties or candidates, and it is not electoral advertising."
+      data:
+        title: Data about representatives
+        sources: "Information about deputies, spending, votes, bills, candidacies and assets comes from the open data of the Chamber of Deputies and the TSE. Totals, counts and other statistics are our own calculations from that data."
+        accuracy: "The data may be late, incomplete or wrong, at the source or in our copy. Where they differ, the official source prevails. Check it before publishing or making decisions based on what you saw here."
+        corrections: "If you find a mistake, write to the address above. Mistakes in official data have to be fixed by the source; we pick up the correction in a later update."
+      news:
+        title: News
+        body: "News headlines and summaries belong to the outlets that published them, and each one links to the original. Showing a story does not mean we agree with it or have checked it."
+        removal: "Outlets and people named in a story can ask us, at the address above, to correct it or take it down from here."
+      accounts:
+        title: Accounts and who you follow
+        availability: "Signing in and following deputies, parties and states are features in preparation. This section applies once they are available. An account is optional: the rest of the site works without one."
+        sign_in: "You sign in with your Google account. You are responsible for keeping that account secure."
+        sensitive: "We know that who you follow can reveal your political preferences, which Brazil's data protection law (LGPD) treats as sensitive personal data. So we only keep that list if you give specific consent."
+        private: "The list of who you follow is not public. No other user has access to it, and your personal feed is shown only to you. We don't sell it or share it for advertising or campaigns. It is kept in our database, which whoever runs the site can technically access in order to operate the service, and the server's technical logs show that a follow request was made and the page it came from."
+        control: "You can unfollow, withdraw your consent or delete your account at any time. Withdrawing consent or deleting the account erases the list; backup copies may keep it until they are discarded."
+        misuse: "We may suspend or delete accounts used to break these terms or to harm the site or other people."
+      ai:
+        title: Summaries written by artificial intelligence
+        body: "Summaries about deputies, written by artificial intelligence from the data we keep and always labelled as such, are in preparation. Once they are available, bear in mind that they may contain mistakes or omissions, are not the opinion of whoever runs the site, and do not replace the data and the official sources."
+      reuse:
+        title: Reuse
+        code_html: "This project's code may be used under the %{license}, which requires, among other conditions, visible credit to the original project and not deliberately distorting the data for political, personal or financial gain."
+        license: Observatório do Governo license
+        others: "That license does not cover the public data, which follows its sources' rules, or the text and trademarks of news outlets and other third parties, which remain theirs."
+      use:
+        title: Acceptable use
+        body: "You may not attack the site, try to reach what isn't yours (such as another person's account or data), get around request limits, overload the service with automated access, or present information from here in a misleading way."
+      warranty:
+        title: Availability and liability
+        body: "The site is free and provided as is. It may change, fail or go offline without notice, and we don't guarantee that the information is complete or correct. To the extent the law allows, we are not liable for losses caused by decisions based on it or by its being unavailable. Nothing here removes rights the law gives you."
+      privacy:
+        title: Privacy
+        body_html: "How personal data is handled is described in the %{privacy} and the %{cookies}."
+      changes:
+        title: Changes and governing law
+        body: "We may change these terms; if the change matters, we will update this page and the date at the top. Brazilian law applies, and disputes go to the courts it designates."
     cookies:
       title: Cookie policy
-      intro: "Cookies are small files a site stores in your browser. We use as few as possible: nothing is stored before you choose, and nothing other than the cookie that remembers your choice is stored if you decline."
+      intro: "Cookies are small files the site stores in your browser. We use as few as possible: someone just browsing gets no cookie before choosing, and none besides the one holding that choice after declining. Signing in to an account, at your request, stores the cookies needed for it."
       list:
         title: The cookies we use
         name: Cookie
@@ -92,6 +143,14 @@ en:
         locale:
           purpose: Remembers the language you chose (Portuguese or English). Only stored if you accept.
           kind: Optional (preference)
+        login:
+          purpose: "Keeps you signed in. Stored only when you sign in, and removed when you sign out."
+          kind: "Necessary"
+          duration: "30 days"
+        signin:
+          purpose: "Protects the sign-in and account forms and the round trip to Google. Without signing in, it only appears on the sign-in and account pages; once signed in, on any page."
+          kind: "Necessary"
+          duration: "Until you close the browser"
         duration_value: 1 year
         analytics:
           visitor: Google Analytics. A random identifier that tells one browser from another, to count visits. Only stored if you accept.
@@ -119,6 +178,7 @@ en:
         decline: Decline the language cookie
         decline_all: Decline the optional cookies
   seo:
+    terms: "The rules for using the site: where the data comes from, accounts, privacy of who you follow, and reuse."
     no_details: no party
     deputies: List of federal deputies, searchable by name, party and state, built from the Chamber of Deputies' open data.
     deputy: "%{name} (%{details}): public data on the mandate, office contacts and official information from the Chamber of Deputies."
