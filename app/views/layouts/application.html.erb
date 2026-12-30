@@ -23,22 +23,19 @@
     <a href="#main" class="sr-only z-[60] rounded-lg bg-white px-4 py-2 font-medium text-emerald-800 shadow-lg ring-2 ring-emerald-600 focus:not-sr-only focus:fixed focus:left-4 focus:top-4"><%= t("app.skip_to_content") %></a>
     <header class="relative z-40 border-b border-slate-200 bg-white">
       <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-        <%= link_to root_path, class: "flex items-center gap-2 font-semibold tracking-tight text-slate-900" do %>
+        <%= link_to root_path, class: "flex items-center gap-2 text-sm font-semibold tracking-tight text-slate-900 sm:text-base" do %>
           <img src="/icon.svg" alt="" width="24" height="24" class="size-6 rounded-md">
           <%= t("app.name") %>
         <% end %>
-        <div class="flex items-center gap-5">
-          <%= link_to t("app.nav.news"), news_path, class: "text-sm font-medium text-slate-700 hover:text-slate-900" %>
-          <%= link_to t("app.nav.propositions"), propositions_path, class: "text-sm font-medium text-slate-700 hover:text-slate-900" %>
-          <% nav_link = "text-sm font-medium text-slate-700 hover:text-slate-900" %>
+        <div class="flex shrink-0 items-center gap-2 sm:gap-5">
           <%# Error pages (not an ApplicationController) don't know who is signed in, and must not ask the database. %>
-          <% if controller.is_a?(Authentication) && current_user %>
-            <%= render "layouts/account_menu" %>
-          <% elsif AuthSettings.any? %>
-            <%# No prefetch on hover: fetching that page sets its cookie, which only someone who goes there should get. %>
-            <%= link_to t("app.nav.sign_in"), login_path, class: nav_link, data: { turbo_prefetch: false } %>
-          <% end %>
+          <% signed_in = controller.is_a?(Authentication) && current_user %>
+          <div class="hidden items-center gap-5 sm:flex">
+            <%= render "layouts/nav_links", signed_in: signed_in, link_class: "text-sm font-medium text-slate-700 hover:text-slate-900" %>
+          </div>
+          <%= render "layouts/account_menu" if signed_in %>
           <%= render "layouts/locale_switcher" %>
+          <%= render "layouts/mobile_menu", signed_in: signed_in %>
         </div>
       </div>
     </header>
