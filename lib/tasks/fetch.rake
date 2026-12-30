@@ -2,6 +2,18 @@
 # waits out the throttle via Camara::SyncFetch. Production refreshes happen in the
 # daily Sidekiq chain starting at FetchStatesJob instead.
 namespace :fetch do
+  desc "Fetch every enabled news feed (config/news_sources.yml); SOURCE=key for one"
+  task news: :environment do
+    sources = NewsSource.enabled.select { |source| ENV["SOURCE"].blank? || source.key == ENV["SOURCE"] }
+    abort "unknown or disabled news source #{ENV['SOURCE']}" if sources.empty?
+
+    sources.each do |source|
+      puts "#{source.key}: #{NewsFeedFetch.call(source)} articles"
+    rescue News::Error, News::Throttled => e
+      warn "#{source.key}: #{e.message}" # one failing outlet never blocks the others
+    end
+  end
+
   desc "Fetch states (UFs) from the Câmara API"
   task states: :environment do
     Camara::SyncFetch.new.fetch_states
@@ -62,6 +74,11 @@ namespace :fetch do
   desc "Fetch the next MONTHS=n months (default 1) of voting history, newest first"
   task votings_history: :environment do
     Camara::SyncFetch.new.fetch_votings_history(limit: (ENV["MONTHS"] || 1).to_i)
+  end
+
+  desc "Fetch LIMIT=n (default 20) deputies we miss (voters, authors), then the votings waiting for them"
+  task unknown_deputies: :environment do
+    Camara::SyncFetch.new.fetch_unknown_deputies(limit: (ENV["LIMIT"] || 20).to_i)
   end
 
   desc "Import the TSE's candidates and declared assets, every election, one file at a time (FORCE=1: all again)"

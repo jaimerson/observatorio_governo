@@ -30,7 +30,9 @@ class PartyMembershipImporter
   end
 
   def self.stretches_of(entries, period)
-    changes = entries.filter_map { |entry| change(entry, period) }.sort_by(&:first)
+    # Entries of the same instant keep the API's order, so the result does not depend on the sort.
+    changes = entries.filter_map { |entry| change(entry, period) }
+    changes = changes.each_with_index.sort_by { |change, index| [ change.first, index ] }.map(&:first)
     changes.each_with_index.filter_map do |(_, date, identifier, external_id), index|
       following = changes[index + 1]
       started_on = [ date, period.begin ].max

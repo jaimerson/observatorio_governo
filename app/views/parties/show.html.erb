@@ -11,6 +11,9 @@
     <%= render "shared/breadcrumbs", items: [ [ t("breadcrumbs.parties"), parties_path ], [ party.identifier, nil ] ] %>
     <h1 class="text-3xl font-semibold tracking-tight text-slate-900"><%= party.identifier %></h1>
     <p class="text-lg text-slate-600"><%= party.name %></p>
+    <% unless party.seated? %>
+      <p class="mt-2"><span class="inline-block rounded-md bg-amber-50 px-2 py-0.5 text-sm font-medium text-amber-900 ring-1 ring-inset ring-amber-200"><%= t("parties.unseated") %></span></p>
+    <% end %>
     <dl class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
       <% if party.electoral_number %>
         <%= render "deputies/fact", label: t(".electoral_number"), value: party.electoral_number %>

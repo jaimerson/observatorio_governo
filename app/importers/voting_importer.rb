@@ -10,15 +10,19 @@ class VotingImporter
     rows.pluck(:external_id)
   end
 
-  # GET /votacoes/{id}/votos. Keeps the votes of the deputies we have and records how many the API lists
-  # (`votes_total`: ours can be fewer). Returns how many we stored (nominal votings only; the rest have none).
+  # GET /votacoes/{id}/votos. Keeps the votes of the deputies we have, records how many the API lists
+  # (`votes_total`: ours can be fewer) and who is missing, so they can be fetched. Returns how many we stored
+  # (nominal votings only; the rest have none).
   def self.votes(voting, body)
     items = body.fetch("dados")
     api_ids = items.filter_map { |item| item.dig("deputado_", "id") }
     deputy_ids = Deputy.where(external_id: api_ids).pluck(:external_id, :id).to_h
     rows = items.filter_map { |item| vote_attributes(voting, item, deputy_ids) }.uniq { |row| row[:deputy_id] }
     Vote.upsert_all(rows, unique_by: %i[voting_id deputy_id]) if rows.any?
-    voting.update_columns(votes_fetched_at: Time.current, votes_failed_at: nil, votes_total: items.size)
+    missing = api_ids.uniq - deputy_ids.keys
+    voting.update_columns(votes_fetched_at: Time.current, votes_failed_at: nil, votes_total: items.size,
+                          votes_missing: missing)
+    UnknownDeputy.note(missing)
     rows.size
   end
 

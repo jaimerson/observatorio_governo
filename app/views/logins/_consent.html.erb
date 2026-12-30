@@ -1,0 +1,5 @@
+<%# The follows consent box: never ticked for the visitor. Locals: id %>
+<div class="flex items-start gap-2">
+  <%= check_box_tag :follows_consent, "1", false, id: id, class: "mt-1" %>
+  <%= label_tag id, t("accounts.follows_consent"), class: "text-sm text-slate-700" %>
+</div>

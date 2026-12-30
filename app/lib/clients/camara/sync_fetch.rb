@@ -35,6 +35,8 @@ module Camara
 
     def fetch_parties
       each_page("parties", ->(page) { @client.parties(page: page) }, PartyImporter.method(:page))
+      each_page("past parties", ->(page) { @client.parties(page: page, since: Party::EARLIEST_DATE) },
+                PartyImporter.method(:past_page))
     end
 
     def fetch_deputies
@@ -42,7 +44,7 @@ module Camara
     end
 
     def fetch_party_details
-      each_with_progress("party details", Party.order(:id)) do |party|
+      each_with_progress("party details", Party.seated.order(:id)) do |party|
         PartyImporter.detail(party, patiently { @client.party(party.external_id) })
       end
     end
@@ -51,7 +53,7 @@ module Camara
     def fetch_party_members
       numbers = Legislature.where(external_id: FetchPartyMembersJob::EARLIEST.., starts_on: ..Date.current)
                            .order(:external_id).pluck(:external_id)
-      each_with_progress("party members", Party.order(:id)) do |party|
+      each_with_progress("party members", Party.under_current_names.order(:id)) do |party|
         party.all_external_ids.product(numbers).each do |source_id, number|
           page = 1
           loop do
@@ -93,14 +95,16 @@ module Camara
         while (step = StatsChain.next_step(deputy))
           run_stats_step(step, deputy)
         end
+        StatsChain.complete_final_refresh(deputy)
       end
     end
 
     # The next batch of history (see StatsChain::BATCH_MONTHS) of the next `limit` deputies that
     # still need it, what FetchDeputyBackfillJob does a deputy at a time.
     def fetch_stats_history(limit: 5)
-      scope = Deputy.where(backfill_completed_at: nil).order(Arel.sql("backfill_requested_at ASC NULLS FIRST"),
-                                                             :id).limit(limit)
+      pending = Deputy.where(backfill_completed_at: nil)
+                      .order(Arel.sql("backfill_requested_at ASC NULLS FIRST"), :id)
+      scope = [ pending.active, pending.not_active ].flat_map { |group| group.limit(limit).to_a }.first(limit)
       each_with_progress("history batch", scope) do |deputy|
         deputy.update_columns(backfill_requested_at: Time.current)
         scope_of_batch = StatsChain::Scope.new(:history, :auto)
@@ -132,6 +136,17 @@ module Camara
       fetch_votings(months: VotingPlan.next_months(limit))
     end
 
+    # The deputies noted as missing (see UnknownDeputy) that are not fetched yet, up to `limit`; then the votings
+    # that were waiting for them. What FetchUnknownDeputyJob and RefetchVotesJob do.
+    def fetch_unknown_deputies(limit: 20)
+      each_with_progress("unknown deputies", UnknownDeputy.due.order(external_id: :desc).limit(limit)) do |record|
+        deputy = DeputyImporter.detail(patiently { @client.deputy(record.external_id) })
+        UnknownDeputy.resolve(deputy)
+        OfficePeriodImporter.history(deputy, patiently { @client.deputy_history(record.external_id) })
+      end
+      each_with_progress("votes refetched", Voting.ready_to_refetch.newest_first) { |voting| fetch_voting(voting) }
+    end
+
     private
 
     # One voting's votes and, when some are ours, the bills it was about (and the status of new projects).
@@ -142,6 +157,9 @@ module Camara
       VotingImporter.detail(voting, patiently { @client.voting(voting.external_id) }).each do |external_id|
         PropositionImporter.status(Proposition.find_by!(external_id: external_id),
                                    patiently { @client.proposition(external_id) })
+      end
+      voting.propositions.where(authors_fetched_at: nil).find_each do |proposition|
+        PropositionImporter.authors(proposition, patiently { @client.proposition_authors(proposition.external_id) })
       end
     end
 

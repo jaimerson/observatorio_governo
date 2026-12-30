@@ -1,0 +1,9 @@
+<%# DEVELOPMENT ONLY (see DevSessionsController). Locals: users %>
+<section class="rounded-xl border border-dashed border-amber-400 bg-amber-50 p-5">
+  <h2 class="font-semibold text-slate-900"><%= t("logins.new.dev_title") %></h2>
+  <% users.each do |user| %>
+    <%= button_to "#{user.name} (#{user.email})", "/dev/entrar", params: { user_id: user.id },
+          class: "mt-2 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-left text-sm" %>
+  <% end %>
+  <% if users.empty? %><p class="mt-2 text-sm text-slate-700"><%= t("logins.new.dev_seed") %></p><% end %>
+</section>

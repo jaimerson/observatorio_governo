@@ -10,7 +10,7 @@ RSpec.describe "Language switcher", type: :request do
   it "shows the current flag with a caret, and links to each language, replacing the old nav link" do
     get root_path
 
-    expect(response.body).to include('data-controller="locale-switcher"', "▾")
+    expect(response.body).to include('data-controller="dropdown"', "▾")
     expect(response.body).to match(%r{<img[^>]+src="/assets/flags/br-[^"]+\.svg"}) # static files, not emoji (Windows can't render those)
     expect(response.body).to match(%r{<img[^>]+src="/assets/flags/us-[^"]+\.svg"})
     expect(response.body).not_to include("🇧🇷", "🇺🇸")

@@ -2,6 +2,7 @@ pt-BR:
   app:
     skip_to_content: Ir para o conteúdo
     footer:
+      terms: Termos de uso
       privacy: Política de privacidade
       cookies: Política de cookies
       cookie_preferences: Preferências de cookies
@@ -52,12 +53,19 @@ pt-BR:
         votes: "Também guardamos as votações da Câmara e como cada deputado votou nas votações nominais (Sim, Não, Abstenção etc.), que são públicas."
         bills: "Também guardamos as proposições (projetos) de autoria de cada deputado, com o link para a ficha de cada uma no site da Câmara."
         basis: "Esses dados são de acesso público e os tratamos com base na finalidade, na boa-fé e no interesse público que justificaram sua divulgação (art. 7º, §§ 3º e 4º, da LGPD) e na Lei de Acesso à Informação (Lei nº 12.527/2011)."
+        news: "Também lemos os feeds (RSS) destes veículos de imprensa: %{outlets}. De cada notícia guardamos o título, o link, a data e o resumo ou o texto publicado no feed. Mostramos apenas o título, a data e, quando o feed publica um resumo, um trecho curto dele (cerca de 300 caracteres), sempre com o link para o original; o texto completo, quando guardado, serve só para análise interna e não é exibido. São notícias já publicadas, que podem citar pessoas; o tratamento se baseia no legítimo interesse de informar sobre a atuação pública de representantes eleitos (art. 7º, IX, da LGPD). Essas notícias são guardadas sem prazo para exclusão. Para pedir a correção ou retirada de uma notícia daqui, escreva para o e-mail de contato abaixo."
         correction: "Para corrigir uma informação, a fonte é a Câmara dos Deputados: refletimos a correção na atualização seguinte."
       visitors:
         title: Dados de quem visita o site
-        body: "Não há cadastro nem login, e não pedimos nome, e-mail ou qualquer outro dado pessoal. Como em qualquer site, nossos servidores registram dados técnicos de cada acesso: endereço IP, data e hora, página pedida, tipo de navegador e, nas buscas, o termo digitado. Usamos esses registros apenas para segurança, estabilidade e correção de erros, e os mantemos pelo tempo necessário a essas finalidades."
-      cookies_html: "Usamos no máximo dois cookies, descritos na %{link}. O cookie de idioma só é gravado se você aceitar."
-      cookies_analytics_html: "Os cookies que usamos estão descritos na %{link}. O cookie de idioma e os do Google Analytics só são gravados se você aceitar."
+        body: "Você pode usar o site todo sem cadastro. Como em qualquer site, nossos servidores registram dados técnicos de cada acesso: endereço IP, data e hora, página pedida, tipo de navegador e, nas buscas, o termo digitado. Usamos esses registros apenas para segurança, estabilidade e correção de erros, e os mantemos pelo tempo necessário a essas finalidades."
+      cookies_html: "Para quem não entra em uma conta, usamos no máximo dois cookies; quem entra tem também os cookies do login. Todos estão descritos na %{link}. O cookie de idioma só é gravado se você aceitar."
+      cookies_analytics_html: "Os cookies que usamos estão descritos na %{link}. O cookie de idioma e os do Google Analytics só são gravados se você aceitar. Entrar em uma conta acrescenta os cookies do login."
+      accounts:
+        title: "Contas"
+        what: "A conta é opcional. Guardamos só o seu nome completo, o seu e-mail, o identificador que o Google atribui à sua conta, para cada dispositivo conectado, o navegador e o sistema, a data de entrada e um resumo irreversível (hash) de um código de sessão nosso (apagados quando você sai ou, depois de expirarem em 30 dias, numa entrada posterior no site) e, se você concordar, a data e a versão do texto do consentimento sobre quem você segue. Não guardamos senha, foto nem qualquer token do Google."
+        why: "Usamos esses dados para reconhecer você e, com o seu consentimento, guardar quem você segue, que nunca é mostrado a outras pessoas. A base legal é a execução do serviço que você pediu (art. 7º, V, da LGPD) e, para a lista de quem você segue, o seu consentimento (art. 7º, I, e art. 11, I), que você pode retirar na página da conta."
+        how: "A entrada é feita com a sua conta Google. O Google (Google LLC, Estados Unidos) fica sabendo que você entrou neste site e nos informa nome, e-mail e identificador, o que pode envolver transferência internacional de dados (LGPD, art. 33)."
+        keep: "Mantemos a conta até você excluí-la, na própria página da conta; a exclusão apaga o registro na hora. Cópias de segurança do banco podem conservá-lo até serem descartadas."
       third_parties:
         title: Terceiros
         photos: "As fotos dos deputados são carregadas diretamente dos servidores da Câmara dos Deputados (camara.leg.br). Ao exibir uma foto, seu navegador se conecta a esses servidores, que veem seu endereço IP, conforme as políticas deles."
@@ -77,9 +85,52 @@ pt-BR:
       changes:
         title: Mudanças nesta política
         body: "Se esta política mudar de forma relevante, atualizaremos esta página e a data no topo."
+    terms:
+      title: Termos de uso
+      intro: "Estes termos dizem o que este site é, o que você pode esperar dele e o que se espera de quem o usa. Ao usar o site, você concorda com eles."
+      who:
+        title: Quem mantém o site
+        body_html: "Este site é mantido por %{name}. Dúvidas e pedidos podem ser enviados para %{email}. É um projeto independente, sem vínculo com o governo, com a Câmara dos Deputados, com o Tribunal Superior Eleitoral (TSE), com partidos ou com candidatos, e não é propaganda eleitoral."
+      data:
+        title: Dados sobre os representantes
+        sources: "As informações sobre deputados, gastos, votações, proposições, candidaturas e bens vêm dos dados abertos da Câmara dos Deputados e do TSE. Totais, contagens e outras estatísticas são cálculos nossos a partir desses dados."
+        accuracy: "Os dados podem estar atrasados, incompletos ou errados, na origem ou na cópia. Em caso de divergência, vale a fonte oficial. Confira nela antes de publicar ou de tomar decisões com base no que viu aqui."
+        corrections: "Se encontrar um erro, escreva para o e-mail acima. Erros nos dados oficiais precisam ser corrigidos pela fonte; refletimos a correção em uma atualização seguinte."
+      news:
+        title: Notícias
+        body: "Os títulos e resumos de notícias pertencem aos veículos que os publicaram, e cada um tem o link para o original. Mostrar uma notícia não significa que concordamos com ela ou que a verificamos."
+        removal: "Veículos e pessoas citadas podem pedir a correção ou a retirada de uma notícia daqui pelo e-mail acima."
+      accounts:
+        title: Contas e quem você segue
+        availability: "Entrar em uma conta e seguir deputados, partidos e estados são recursos em preparação. Esta seção vale quando eles estiverem disponíveis. A conta é opcional: o restante do site funciona sem ela."
+        sign_in: "A entrada é feita com a sua conta Google. Você é responsável por manter essa conta protegida."
+        sensitive: "Sabemos que quem você segue pode revelar suas preferências políticas, que a LGPD trata como dado pessoal sensível. Por isso, só guardamos essa lista se você consentir de forma específica."
+        private: "A lista de quem você segue não é pública. Nenhum outro usuário tem acesso a ela, e o seu feed pessoal só é mostrado a você. Não a vendemos nem a compartilhamos para publicidade ou campanhas. Ela fica em nossa base de dados, à qual quem mantém o site tem acesso técnico para operar o serviço, e os registros técnicos do servidor mostram que houve um pedido de seguir e a página de onde ele partiu."
+        control: "Você pode deixar de seguir, retirar o consentimento ou excluir a conta a qualquer momento. Retirar o consentimento ou excluir a conta apaga a lista; cópias de segurança podem conservá-la até serem descartadas."
+        misuse: "Podemos suspender ou excluir contas usadas para descumprir estes termos ou prejudicar o site ou outras pessoas."
+      ai:
+        title: Resumos gerados por inteligência artificial
+        body: "Estão em preparação resumos sobre deputados escritos por inteligência artificial a partir dos dados que guardamos, sempre identificados como tais. Quando estiverem disponíveis, leve em conta que podem conter erros ou omissões, não são a opinião de quem mantém o site e não substituem os dados e as fontes oficiais."
+      reuse:
+        title: Reutilização
+        code_html: "O código deste projeto pode ser usado conforme a %{license}, que exige, entre outras condições, dar crédito visível ao projeto original e não distorcer os dados de propósito para ganho político, pessoal ou financeiro."
+        license: licença do Observatório do Governo
+        others: "Essa licença não cobre os dados públicos, que seguem as regras de suas fontes, nem os textos e marcas dos veículos de imprensa e de terceiros, que continuam sendo deles."
+      use:
+        title: Uso aceitável
+        body: "Não é permitido atacar o site, tentar acessar o que não é seu (como a conta ou os dados de outra pessoa), contornar os limites de requisições, sobrecarregar o serviço com acesso automatizado nem apresentar informações daqui de forma enganosa."
+      warranty:
+        title: Disponibilidade e responsabilidade
+        body: "O site é gratuito e oferecido como está. Ele pode mudar, falhar ou sair do ar sem aviso, e não garantimos que as informações estejam completas ou corretas. Na medida permitida pela lei, não respondemos por prejuízos causados por decisões tomadas com base nele ou por sua indisponibilidade. Nada aqui afasta direitos que a lei garante a você."
+      privacy:
+        title: Privacidade
+        body_html: "O tratamento de dados pessoais está descrito na %{privacy} e na %{cookies}."
+      changes:
+        title: Mudanças e lei aplicável
+        body: "Podemos mudar estes termos; se a mudança for relevante, atualizaremos esta página e a data no topo. Aplicam-se as leis brasileiras, e o foro é o definido por elas."
     cookies:
       title: Política de cookies
-      intro: "Cookies são pequenos arquivos que o site grava no seu navegador. Usamos o mínimo possível: nada é gravado antes de você escolher, e nada além do cookie que guarda essa escolha é gravado se você recusar."
+      intro: "Cookies são pequenos arquivos que o site grava no seu navegador. Usamos o mínimo possível: quem só navega não recebe nenhum cookie antes de escolher, e nenhum além do que guarda essa escolha se recusar. Entrar em uma conta, por pedido seu, grava os cookies necessários para isso."
       list:
         title: Cookies que usamos
         name: Cookie
@@ -92,6 +143,14 @@ pt-BR:
         locale:
           purpose: Guarda o idioma que você escolheu (português ou inglês). Só é gravado se você aceitar.
           kind: Opcional (preferência)
+        login:
+          purpose: "Mantém você conectado depois de entrar. Só é gravado quando você entra, e é apagado quando você sai."
+          kind: "Necessário"
+          duration: "30 dias"
+        signin:
+          purpose: "Protege os formulários de login e da conta e a ida e volta ao Google. Sem entrar em uma conta, só aparece nas páginas de login e de conta; depois de entrar, em qualquer página."
+          kind: "Necessário"
+          duration: "Até fechar o navegador"
         duration_value: 1 ano
         analytics:
           visitor: Google Analytics. Identificador aleatório que distingue um navegador de outro, para contar visitas. Só é gravado se você aceitar.
@@ -119,6 +178,7 @@ pt-BR:
         decline: Recusar o cookie de idioma
         decline_all: Recusar os cookies opcionais
   seo:
+    terms: "As regras de uso do site: origem dos dados, contas, privacidade de quem você segue e reutilização."
     no_details: sem partido
     deputies: Lista de deputados federais com busca por nome, partido e estado, a partir dos dados abertos da Câmara dos Deputados.
     deputy: "%{name} (%{details}): dados públicos do mandato, contatos do gabinete e informações oficiais da Câmara dos Deputados."

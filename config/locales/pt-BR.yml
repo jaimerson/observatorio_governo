@@ -10,6 +10,12 @@ pt-BR:
     nav:
       states: "Estados"
       parties: Partidos
+      menu: "Menu"
+      sign_in: "Entrar"
+      account: "Minha conta"
+      account_menu: "Menu da conta de %{name}"
+      sign_out: "Sair"
+      news: Notícias
       propositions: Proposições
     footer:
       github: Código-fonte no GitHub
@@ -89,6 +95,10 @@ pt-BR:
       back: Todos os deputados
       leader_of: Líder do %{party}
       legislature: "%{number}ª legislatura (%{starts} a %{ends})"
+      no_data: Sem dados
+      no_data_hint: A Câmara não publica dados para calcular isto sobre este deputado.
+      incomplete: Incompleto
+      incomplete_hint: Os dados podem estar incompletos.
       details_pending: Os dados completos deste deputado ainda estão sendo carregados.
       updated_at: "Dados atualizados em %{date}"
       source: Fonte
@@ -147,6 +157,7 @@ pt-BR:
           title: Gastos
           hint: Total gasto com a cota parlamentar.
           caption: "Cota parlamentar na %{number}ª legislatura."
+          since: "Cota parlamentar desde %{year}."
           total: "Em todos os mandatos desde 2009: %{amount}."
         proposed:
           title: Projetos propostos
@@ -174,9 +185,18 @@ pt-BR:
   breadcrumbs:
     states: "Estados"
     parties: Partidos
+    news: Notícias
     label: Você está em
     home: Início
     propositions: Proposições
+  news:
+    index:
+      title: "Notícias"
+      intro: "O que a imprensa publicou sobre política, da mais recente para a mais antiga. Leia a íntegra no site de cada um."
+      more: "Notícias mais antigas"
+      loading: "Carregando…"
+      failed: "Não foi possível carregar mais notícias."
+      none: "Ainda não há notícias."
   propositions:
     index:
       title: Proposições votadas
@@ -310,7 +330,9 @@ pt-BR:
     not_found: Página não encontrada
 
   parties:
+    unseated: "Sem bancada na Câmara"
     index:
+      past_intro: "Partidos sem deputados em exercício hoje. Alguns podem continuar existindo fora da Câmara."
       title: "Partidos"
       intro: "Os partidos da Câmara dos Deputados e seus deputados em exercício."
       none: "Nenhum partido carregado ainda."
@@ -389,3 +411,35 @@ pt-BR:
         party: "Partido"
         all_parties: "Todos os partidos"
         none: "Nenhum deputado em exercício."
+  logins:
+    new:
+      title: "Entrar"
+      deleted: "Sua conta foi excluída."
+      errors:
+        google: "Não foi possível entrar com o Google. O e-mail precisa estar verificado."
+      google: "Continuar com o Google"
+      unavailable: "O login ainda não está disponível."
+      dev_title: "Desenvolvimento: entrar como"
+      dev_seed: "Rode bin/rails db:seed para criar os usuários de exemplo."
+  accounts:
+    follows_consent: "Concordo que o site guarde quem eu sigo (deputados, partidos e estados). Só eu vejo essa lista."
+    show:
+      title: "Minha conta"
+      name: "Nome"
+      email: "E-mail"
+      follows: "Quem eu sigo"
+      consented: "Você concordou em %{date}."
+      not_consented: "Você não concordou, então não guardamos quem você segue."
+      withdraw: "Retirar o consentimento e apagar quem eu sigo"
+      consent: "Concordar"
+      sign_out: "Sair"
+      devices: "Dispositivos conectados"
+      this_device: "Este dispositivo"
+      unknown_device: "Dispositivo desconhecido"
+      signed_in_on: "Entrou em %{date}"
+      sign_out_device: "Sair do dispositivo %{device}"
+      sign_out_others: "Sair de todos os outros dispositivos"
+      delete_title: "Excluir conta"
+      delete: "Quero excluir minha conta"
+      delete_warning: "Seu nome, e-mail e tudo ligado à conta serão apagados. Não dá para desfazer."
+      delete_confirm: "Excluir definitivamente"

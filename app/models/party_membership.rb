@@ -5,6 +5,7 @@ class PartyMembership < ApplicationRecord
 
   validates :party_identifier, :started_on, :ended_on, presence: true
 
-  scope :on, ->(date) {
- where("party_memberships.started_on <= :date AND party_memberships.ended_on >= :date", date: date) }
+  scope :on, lambda { |date|
+    where("party_memberships.started_on <= :date AND party_memberships.ended_on >= :date", date: date)
+  }
 end

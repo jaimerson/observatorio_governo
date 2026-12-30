@@ -56,8 +56,10 @@ module Camara
     end
 
     # GET /partidos -> parsed body: {"dados" => [...], "links" => [...]}
-    def parties(page: 1, per_page: 100)
-      get("/partidos", pagina: page, itens: per_page, ordenarPor: "id")
+    # Without `since`, only the parties with deputies now; with it, every one that had any from that date on.
+    def parties(page: 1, per_page: 100, since: nil)
+      dates = since ? { dataInicio: since.iso8601, dataFim: Date.current.iso8601 } : {}
+      get("/partidos", { pagina: page, itens: per_page, ordenarPor: "id", **dates })
     end
 
     # GET /referencias/uf -> all states (not paginated)
@@ -106,6 +108,9 @@ module Camara
 
     # GET /proposicoes/{id}: includes statusProposicao
     def proposition(id) = get("/proposicoes/#{Integer(id)}")
+
+    # GET /proposicoes/{id}/autores (not paginated): everyone who signed it, deputies or not.
+    def proposition_authors(id) = get("/proposicoes/#{Integer(id)}/autores")
 
     # GET /votacoes of a date range (the API refuses more than three months), newest first.
     def votings(from:, to:, page: 1)

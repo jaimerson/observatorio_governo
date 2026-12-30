@@ -13,17 +13,21 @@ module PaginatedFetch
     queue_as :default
   end
 
-  def perform(page = 1)
+  # Keyword options travel to the next pages; `after_last_page` reads them from `options`.
+  def perform(page = 1, **options)
+    @options = options
     body = fetch_page(page)
     import(body)
     if Camara::Client.next_page?(body)
-      self.class.perform_later(page + 1)
+      self.class.perform_later(page + 1, **options)
     else
       after_last_page
     end
   end
 
   private
+
+  attr_reader :options
 
   def after_last_page; end
 end

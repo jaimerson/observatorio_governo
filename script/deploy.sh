@@ -47,6 +47,18 @@ else
 fi
 rm -f backup-credentials.env
 
+# Google sign-in credentials, handled like the backup ones. An empty file is a supported state (no sign-in unless
+# configured), and leaves any earlier Secret as it was. The deploy user may change this Secret only if
+# k8s/platform/10-rbac.yml, which is applied by hand, names it.
+if [ -s oauth-credentials.env ]; then
+  k create secret generic oauth-credentials --from-env-file=oauth-credentials.env --dry-run=client -o yaml \
+    | k apply --server-side --force-conflicts -f - \
+    || echo "WARNING: could not store the Google credentials (is k8s/platform/10-rbac.yml applied?); sign-in is unchanged"
+else
+  echo "WARNING: no Google credentials were given; Google sign-in stays as it was (docs/accounts.md)"
+fi
+rm -f oauth-credentials.env
+
 echo "==> Stopping Elasticsearch for the duration of the deploy"
 k scale statefulset/elasticsearch --replicas=0 || echo "(no Elasticsearch yet)"
 k wait --for=delete pod -l app=elasticsearch --timeout=120s || true
