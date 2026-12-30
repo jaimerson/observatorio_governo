@@ -42,6 +42,7 @@
     <footer class="border-t border-slate-200 bg-white">
       <div class="mx-auto max-w-6xl space-y-3 px-4 py-6 text-sm text-slate-500">
         <nav aria-label="<%= t("app.footer.privacy") %>" class="flex flex-wrap gap-x-5 gap-y-1">
+          <%= link_to t("app.footer.terms"), terms_path, class: "underline hover:text-slate-700" %>
           <%= link_to t("app.footer.privacy"), privacy_path, class: "underline hover:text-slate-700" %>
           <%= link_to t("app.footer.cookies"), cookies_policy_path, class: "underline hover:text-slate-700" %>
           <%= link_to t("app.footer.cookie_preferences"), cookies_policy_path(anchor: "preferencias"), class: "underline hover:text-slate-700" %>

@@ -2,6 +2,7 @@ pt-BR:
   app:
     skip_to_content: Ir para o conteúdo
     footer:
+      terms: Termos de uso
       privacy: Política de privacidade
       cookies: Política de cookies
       cookie_preferences: Preferências de cookies
@@ -78,6 +79,49 @@ pt-BR:
       changes:
         title: Mudanças nesta política
         body: "Se esta política mudar de forma relevante, atualizaremos esta página e a data no topo."
+    terms:
+      title: Termos de uso
+      intro: "Estes termos dizem o que este site é, o que você pode esperar dele e o que se espera de quem o usa. Ao usar o site, você concorda com eles."
+      who:
+        title: Quem mantém o site
+        body_html: "Este site é mantido por %{name}. Dúvidas e pedidos podem ser enviados para %{email}. É um projeto independente, sem vínculo com o governo, com a Câmara dos Deputados, com o Tribunal Superior Eleitoral (TSE), com partidos ou com candidatos, e não é propaganda eleitoral."
+      data:
+        title: Dados sobre os representantes
+        sources: "As informações sobre deputados, gastos, votações, proposições, candidaturas e bens vêm dos dados abertos da Câmara dos Deputados e do TSE. Totais, contagens e outras estatísticas são cálculos nossos a partir desses dados."
+        accuracy: "Os dados podem estar atrasados, incompletos ou errados, na origem ou na cópia. Em caso de divergência, vale a fonte oficial. Confira nela antes de publicar ou de tomar decisões com base no que viu aqui."
+        corrections: "Se encontrar um erro, escreva para o e-mail acima. Erros nos dados oficiais precisam ser corrigidos pela fonte; refletimos a correção em uma atualização seguinte."
+      news:
+        title: Notícias
+        body: "Os títulos e resumos de notícias pertencem aos veículos que os publicaram, e cada um tem o link para o original. Mostrar uma notícia não significa que concordamos com ela ou que a verificamos."
+        removal: "Veículos e pessoas citadas podem pedir a correção ou a retirada de uma notícia daqui pelo e-mail acima."
+      accounts:
+        title: Contas e quem você segue
+        availability: "Entrar em uma conta e seguir deputados, partidos e estados são recursos em preparação. Esta seção vale quando eles estiverem disponíveis. A conta é opcional: o restante do site funciona sem ela."
+        sign_in: "A entrada é feita com a sua conta Google. Você é responsável por manter essa conta protegida."
+        sensitive: "Sabemos que quem você segue pode revelar suas preferências políticas, que a LGPD trata como dado pessoal sensível. Por isso, só guardamos essa lista se você consentir de forma específica."
+        private: "A lista de quem você segue não é pública. Nenhum outro usuário tem acesso a ela, e o seu feed pessoal só é mostrado a você. Não a vendemos nem a compartilhamos para publicidade ou campanhas. Ela fica em nossa base de dados, à qual quem mantém o site tem acesso técnico para operar o serviço, e os registros técnicos do servidor mostram que houve um pedido de seguir e a página de onde ele partiu."
+        control: "Você pode deixar de seguir, retirar o consentimento ou excluir a conta a qualquer momento. Retirar o consentimento ou excluir a conta apaga a lista; cópias de segurança podem conservá-la até serem descartadas."
+        misuse: "Podemos suspender ou excluir contas usadas para descumprir estes termos ou prejudicar o site ou outras pessoas."
+      ai:
+        title: Resumos gerados por inteligência artificial
+        body: "Estão em preparação resumos sobre deputados escritos por inteligência artificial a partir dos dados que guardamos, sempre identificados como tais. Quando estiverem disponíveis, leve em conta que podem conter erros ou omissões, não são a opinião de quem mantém o site e não substituem os dados e as fontes oficiais."
+      reuse:
+        title: Reutilização
+        code_html: "O código deste projeto pode ser usado conforme a %{license}, que exige, entre outras condições, dar crédito visível ao projeto original e não distorcer os dados de propósito para ganho político, pessoal ou financeiro."
+        license: licença do Observatório do Governo
+        others: "Essa licença não cobre os dados públicos, que seguem as regras de suas fontes, nem os textos e marcas dos veículos de imprensa e de terceiros, que continuam sendo deles."
+      use:
+        title: Uso aceitável
+        body: "Não é permitido atacar o site, tentar acessar o que não é seu (como a conta ou os dados de outra pessoa), contornar os limites de requisições, sobrecarregar o serviço com acesso automatizado nem apresentar informações daqui de forma enganosa."
+      warranty:
+        title: Disponibilidade e responsabilidade
+        body: "O site é gratuito e oferecido como está. Ele pode mudar, falhar ou sair do ar sem aviso, e não garantimos que as informações estejam completas ou corretas. Na medida permitida pela lei, não respondemos por prejuízos causados por decisões tomadas com base nele ou por sua indisponibilidade. Nada aqui afasta direitos que a lei garante a você."
+      privacy:
+        title: Privacidade
+        body_html: "O tratamento de dados pessoais está descrito na %{privacy} e na %{cookies}."
+      changes:
+        title: Mudanças e lei aplicável
+        body: "Podemos mudar estes termos; se a mudança for relevante, atualizaremos esta página e a data no topo. Aplicam-se as leis brasileiras, e o foro é o definido por elas."
     cookies:
       title: Política de cookies
       intro: "Cookies são pequenos arquivos que o site grava no seu navegador. Usamos o mínimo possível: nada é gravado antes de você escolher, e nada além do cookie que guarda essa escolha é gravado se você recusar."
@@ -120,6 +164,7 @@ pt-BR:
         decline: Recusar o cookie de idioma
         decline_all: Recusar os cookies opcionais
   seo:
+    terms: "As regras de uso do site: origem dos dados, contas, privacidade de quem você segue e reutilização."
     no_details: sem partido
     deputies: Lista de deputados federais com busca por nome, partido e estado, a partir dos dados abertos da Câmara dos Deputados.
     deputy: "%{name} (%{details}): dados públicos do mandato, contatos do gabinete e informações oficiais da Câmara dos Deputados."

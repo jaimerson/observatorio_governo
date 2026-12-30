@@ -21,13 +21,21 @@ RSpec.describe "News", type: :request do
     expect(page.at_css("main h2 a")["rel"]).to include("noopener")
   end
 
-  it "never shows the text of a headline-only article" do
-    article("Só título", 1.hour.ago, description: "Texto integral da matéria", headline_only: true)
+  it "never shows an article's full text" do
+    article("Só título", 1.hour.ago, full_text: "Texto integral da matéria", headline_only: true)
 
     get "/noticias"
 
     expect(titles).to eq([ "Só título" ])
     expect(response.body).not_to include("Texto integral")
+  end
+
+  it "never shows the description of a headline-only article, even before its text is moved" do
+    article("Só título", 1.hour.ago, description: "Texto ainda não movido", headline_only: true)
+
+    get "/noticias"
+
+    expect(response.body).not_to include("Texto ainda não movido")
   end
 
   it "continues after the last article shown, repeating none when new ones arrive" do

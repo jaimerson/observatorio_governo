@@ -2,6 +2,7 @@
 # sighting stay, a corrected headline replaces the old one.
 module NewsArticleImporter
   MAX_AGE = 30.days # feeds can list very old items; we are not collecting an archive
+  UPDATED = %i[title description headline_only full_text].freeze
 
   module_function
 
@@ -11,8 +12,7 @@ module NewsArticleImporter
                          .first(source.limit).filter_map { |item| row(source, item, now) }
     return 0 if rows.empty?
 
-    NewsArticle.upsert_all(rows.uniq { |row| row[:url] }, unique_by: :url,
-                                                           update_only: %i[title description headline_only]).length
+    NewsArticle.upsert_all(rows.uniq { |row| row[:url] }, unique_by: :url, update_only: UPDATED).length
   end
 
   def row(source, item, now)
@@ -20,7 +20,7 @@ module NewsArticleImporter
     return if published_at < now - MAX_AGE
 
     summary = item.summary if source.summaries
-    { source_key: source.key, url: item.url, title: item.title, description: summary || item.text,
-      headline_only: summary.nil?, published_at: published_at }
+    { source_key: source.key, url: item.url, title: item.title, description: summary, headline_only: summary.nil?,
+      full_text: item.body || (item.description if summary.nil?), published_at: published_at }
   end
 end

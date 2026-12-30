@@ -15,14 +15,14 @@ RSpec.describe NewsArticleImporter do
     expect(NewsArticle.find_by!(url: "https://example.com/politica/sem-data").published_at).to eq(now)
   end
 
-  it "shows the summary, and keeps the text of an article without one out of sight" do
+  it "stores the article's text apart, and no summary for a source that only sends full text" do
     described_class.feed(source, news_fixture("rss.xml"), now: now)
-    with_summary = NewsArticle.find_by!(url: "https://example.com/politica/projeto?id=7")
-    expect(with_summary).to have_attributes(headline_only: false, summary: with_summary.description)
+    article = NewsArticle.find_by!(url: "https://example.com/politica/projeto?id=7")
+    expect(article).to have_attributes(headline_only: false, description: be_present)
 
     described_class.feed(news_source(summaries: false), news_fixture("rss.xml"), now: now)
 
-    expect(with_summary.reload).to have_attributes(headline_only: true, summary: nil, description: be_present)
+    expect(article.reload).to have_attributes(headline_only: true, description: nil, full_text: be_present)
   end
 
   it "takes no more than the source's limit, nothing old, and never a date in the future" do

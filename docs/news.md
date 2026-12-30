@@ -8,8 +8,11 @@ The summary is the feed's own (`description`, `summary`, `subtitle`), as plain t
 characters, with an ellipsis. **When an item only carries the article's text, readers get the headline alone**: the
 full text is never shown or excerpted. That covers items without a summary, sources marked `summaries: false` (Agência
 Senado and Agência Brasil put the whole article in `description`) and any "summary" over 1,000 characters. Those rows
-have `headline_only` set and keep the text (up to 50,000 characters) in `description`, to work out later who the
-article is about (issue #62). Anything that shows an article must use `NewsArticle#summary`, never `description`.
+have `headline_only` set and no `description`.
+
+Whenever a feed sends the article's text (`content:encoded`, `atom:content`, or a `description` that is the article),
+it is kept in `full_text` (up to 50,000 characters), to work out later who the article is about (issue #62). It is never
+shown: `NewsIndex` doesn't even select it.
 Article pages are never fetched.
 
 `/noticias` pages by "older than this article" (`?antes=<id>`, `NewsIndex`), so new arrivals don't repeat entries. The
