@@ -13,7 +13,8 @@ class FetchExpensesJob < ApplicationJob
     deputy = Deputy.find_by(external_id: arguments[0])
     return super unless deputy
 
-    ExpenseMonth.find_or_initialize_by(deputy: deputy, year: year, month: month).update!(failed_at: Time.current)
+    expense_month = ExpenseMonth.find_or_initialize_by(deputy: deputy, year: year, month: month)
+    expense_month.update!(failed_at: Time.current, failures: expense_month.failures + 1)
     IssueReporter.warn("expenses month gave up deputy=#{deputy.external_id} month=#{month}-#{year} " \
                        "error=#{error.class}", fingerprint: "expenses-month-gave-up")
     (chained_deputy ? StatsChain.advance(chained_deputy, scope: chained_scope) : nil)

@@ -12,6 +12,7 @@ pt-BR:
       account: "Minha conta"
       account_menu: "Menu da conta de %{name}"
       sign_out: "Sair"
+      news: Notícias
       propositions: Proposições
     footer:
       github: Código-fonte no GitHub
@@ -91,6 +92,10 @@ pt-BR:
       back: Todos os deputados
       leader_of: Líder do %{party}
       legislature: "%{number}ª legislatura (%{starts} a %{ends})"
+      no_data: Sem dados
+      no_data_hint: A Câmara não publica dados para calcular isto sobre este deputado.
+      incomplete: Incompleto
+      incomplete_hint: Os dados podem estar incompletos.
       details_pending: Os dados completos deste deputado ainda estão sendo carregados.
       updated_at: "Dados atualizados em %{date}"
       source: Fonte
@@ -149,6 +154,7 @@ pt-BR:
           title: Gastos
           hint: Total gasto com a cota parlamentar.
           caption: "Cota parlamentar na %{number}ª legislatura."
+          since: "Cota parlamentar desde %{year}."
           total: "Em todos os mandatos desde 2009: %{amount}."
         proposed:
           title: Projetos propostos
@@ -174,9 +180,18 @@ pt-BR:
         collecting: Estamos reunindo o histórico de votações; votos mais antigos podem ainda não aparecer.
 
   breadcrumbs:
+    news: Notícias
     label: Você está em
     home: Início
     propositions: Proposições
+  news:
+    index:
+      title: "Notícias"
+      intro: "O que a imprensa publicou sobre política, da mais recente para a mais antiga. Leia a íntegra no site de cada um."
+      more: "Notícias mais antigas"
+      loading: "Carregando…"
+      failed: "Não foi possível carregar mais notícias."
+      none: "Ainda não há notícias."
   propositions:
     index:
       title: Proposições votadas

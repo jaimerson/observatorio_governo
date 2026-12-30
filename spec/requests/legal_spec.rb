@@ -53,6 +53,29 @@ RSpec.describe "Policies", type: :request do
     end
   end
 
+  describe "terms of use" do
+    it "says who runs the site and that who somebody follows is private" do
+      get terms_path
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include(lgpd.controller_name, %(href="mailto:#{lgpd.contact_email}"), "Termos de uso",
+                                       "Nenhum outro usuário tem acesso", %(href="#{privacy_path}"))
+    end
+
+    it "follows the locale" do
+      get terms_path(locale: "en")
+
+      expect(CGI.unescapeHTML(response.body)).to include("Terms of use", "No other user has access to it", "Privacy policy")
+      expect(response.body).not_to include("Termos de uso", "Nenhum outro usuário")
+    end
+  end
+
+  it "links the terms from every page's footer" do
+    get root_path
+
+    expect(response.body).to include(%(href="#{terms_path}"))
+  end
+
   it "links both policies and the preferences from every page's footer" do
     get root_path
 
@@ -95,5 +118,13 @@ RSpec.describe "Policies", type: :request do
 
       expect { load initializer }.not_to raise_error
     end
+  end
+end
+
+RSpec.describe "News sources on the privacy policy", type: :request do
+  it "names the enabled outlets" do
+    get privacy_path
+
+    expect(response.body).to include(*NewsSource.enabled.map { |source| ERB::Util.html_escape(source.name) })
   end
 end
