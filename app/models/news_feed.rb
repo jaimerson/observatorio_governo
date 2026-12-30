@@ -2,7 +2,19 @@
 class NewsFeed < ApplicationRecord
   validates :source_key, presence: true
 
-  def self.for(source) = create_or_find_by!(source_key: source.key)
+  # Looks before inserting: the row nearly always exists, and a refused INSERT is not free.
+  def self.for(source) = find_or_create_by!(source_key: source.key)
+
+  # The rows of many sources by key, creating the missing ones, in at most three queries.
+  def self.for_all(sources)
+    keys = sources.map(&:key)
+    feeds = where(source_key: keys).index_by(&:source_key)
+    missing = keys - feeds.keys
+    return feeds if missing.empty?
+
+    insert_all(missing.map { |key| { source_key: key } }, unique_by: :source_key)
+    feeds.merge(where(source_key: missing).index_by(&:source_key))
+  end
 
   # Is it time to ask the outlet again? A queued fetch counts, so a slow queue doesn't pile them up.
   def due?(every, now: Time.current)
