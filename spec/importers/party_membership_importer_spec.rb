@@ -35,6 +35,14 @@ RSpec.describe PartyMembershipImporter do
     expect(PartyMembership.order(:started_on).pluck(:party_external_id)).to eq([ 1, 3, 4 ])
   end
 
+  it "takes the later of two entries of the same instant, in the order the API lists them" do
+    tied = Array.new(20) { |i| entry(57, "2023-02-01T12:00", "P#{i}", i) }
+
+    described_class.history(deputy, "dados" => tied)
+
+    expect(stored.map(&:first)).to eq([ "P19" ])
+  end
+
   it "leaves unknown what only the entries dated outside their legislature would cover" do
     body = { "dados" => [
       entry(56, "2023-02-01T00:00", "PSC", situation: nil), # "party at the start of the legislature", dated later

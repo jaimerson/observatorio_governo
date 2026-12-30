@@ -11,6 +11,16 @@ RSpec.describe "Statistics fetch jobs" do
 
   before { allow(Camara::Client).to receive(:new).and_return(client) }
 
+  it "tries the one-off history refetch again on a later day, a limited number of times" do
+    deputy = create(:deputy)
+
+    expect { FetchDeputyHistoryJob.new(deputy.external_id, tries_left: 2).give_up(Camara::Error.new) }
+      .to have_enqueued_job(FetchDeputyHistoryJob).with(deputy.external_id, tries_left: 1)
+      .at(a_value_within(1.minute).of(1.day.from_now))
+    expect { FetchDeputyHistoryJob.new(deputy.external_id, tries_left: 0).give_up(Camara::Error.new) }
+      .not_to have_enqueued_job
+  end
+
   it "FetchDeputyHistoryJob stores the periods" do
     allow(client).to receive(:deputy_history).with(deputy.external_id)
       .and_return("dados" => [ { "dataHora" => "2023-02-01T12:05", "situacao" => "Exercício" } ])
