@@ -66,5 +66,21 @@ RSpec.describe "news jobs" do
       travel 30.minutes
       expect { described_class.perform_now }.to have_enqueued_job(FetchNewsFeedJob)
     end
+
+    it "takes the same few queries however many sources there are" do
+      allow(NewsSource).to receive(:all).and_return(%w[a b c].map { |key| news_source(key: key) })
+      queries = []
+      record = ->(*, payload) { queries << payload[:sql][/\A\w+/] unless %w[SCHEMA TRANSACTION].include?(payload[:name]) }
+      run = -> { ActiveSupport::Notifications.subscribed(record, "sql.active_record") { described_class.perform_now } }
+
+      run.call # the first time also creates the rows
+      expect(queries).to eq(%w[SELECT INSERT SELECT UPDATE])
+
+      queries.clear
+      travel 30.minutes
+      run.call
+      expect(queries).to eq(%w[SELECT UPDATE])
+      expect(NewsFeed.where(requested_at: Time.current).count).to eq(3)
+    end
   end
 end
