@@ -24,6 +24,7 @@ Rails.application.routes.draw do
 
   # Policies and cookie consent. Public URLs are in Portuguese.
   get "politica-de-privacidade", to: "legal#privacy", as: :privacy
+  get "termos-de-uso", to: "legal#terms", as: :terms
   get "politica-de-cookies", to: "legal#cookies_policy", as: :cookies_policy
   resource :consent, path: "consentimento", only: :create
 
