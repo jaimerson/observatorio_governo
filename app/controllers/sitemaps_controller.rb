@@ -9,13 +9,15 @@ class SitemapsController < ApplicationController
 
   before_action { expires_in CACHE_FOR, public: true }
 
+
   def index
     @files = [ pages_sitemap_path, parties_sitemap_path,
                *(1..SitemapEntries.files).map { |number| deputies_sitemap_path(number) } ]
   end
 
   def pages
-    urlset [ root_path, deputies_path, news_path, propositions_path, terms_path, privacy_path, cookies_policy_path ]
+    urlset [ root_path, deputies_path, news_path, propositions_path, terms_path, privacy_path, cookies_policy_path,
+             states_path, *State.order(:abbreviation).map { |state| state_path(state, locale: nil) } ]
   end
 
   def parties = urlset([ parties_path, *party_pages ])

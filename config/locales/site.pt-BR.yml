@@ -66,6 +66,7 @@ pt-BR:
         why: "Usamos esses dados para reconhecer você e, com o seu consentimento, guardar quem você segue, que nunca é mostrado a outras pessoas. A base legal é a execução do serviço que você pediu (art. 7º, V, da LGPD) e, para a lista de quem você segue, o seu consentimento (art. 7º, I, e art. 11, I), que você pode retirar na página da conta."
         how: "A entrada é feita com a sua conta Google. O Google (Google LLC, Estados Unidos) fica sabendo que você entrou neste site e nos informa nome, e-mail e identificador, o que pode envolver transferência internacional de dados (LGPD, art. 33)."
         keep: "Mantemos a conta até você excluí-la, na própria página da conta; a exclusão apaga o registro na hora. Cópias de segurança do banco podem conservá-lo até serem descartadas."
+        follows: "Se você seguir um deputado, um partido ou um estado, guardamos essa escolha. Como ela pode revelar opiniões políticas, é um dado sensível: só a tratamos com o seu consentimento específico (art. 11, I), nunca a mostramos a outras pessoas e ela é apagada quando você deixa de seguir, retira o consentimento ou exclui a conta."
       third_parties:
         title: Terceiros
         photos: "As fotos dos deputados são carregadas diretamente dos servidores da Câmara dos Deputados (camara.leg.br). Ao exibir uma foto, seu navegador se conecta a esses servidores, que veem seu endereço IP, conforme as políticas deles."
@@ -102,7 +103,7 @@ pt-BR:
         removal: "Veículos e pessoas citadas podem pedir a correção ou a retirada de uma notícia daqui pelo e-mail acima."
       accounts:
         title: Contas e quem você segue
-        availability: "Entrar em uma conta e seguir deputados, partidos e estados são recursos em preparação. Esta seção vale quando eles estiverem disponíveis. A conta é opcional: o restante do site funciona sem ela."
+        availability: "A conta é opcional: o restante do site funciona sem ela."
         sign_in: "A entrada é feita com a sua conta Google. Você é responsável por manter essa conta protegida."
         sensitive: "Sabemos que quem você segue pode revelar suas preferências políticas, que a LGPD trata como dado pessoal sensível. Por isso, só guardamos essa lista se você consentir de forma específica."
         private: "A lista de quem você segue não é pública. Nenhum outro usuário tem acesso a ela, e o seu feed pessoal só é mostrado a você. Não a vendemos nem a compartilhamos para publicidade ou campanhas. Ela fica em nossa base de dados, à qual quem mantém o site tem acesso técnico para operar o serviço, e os registros técnicos do servidor mostram que houve um pedido de seguir e a página de onde ele partiu."
@@ -148,7 +149,7 @@ pt-BR:
           kind: "Necessário"
           duration: "30 dias"
         signin:
-          purpose: "Protege os formulários de login e da conta e a ida e volta ao Google. Sem entrar em uma conta, só aparece nas páginas de login e de conta; depois de entrar, em qualquer página."
+          purpose: "Protege os formulários de login e da conta e a ida e volta ao Google. Sem entrar em uma conta, só aparece nas páginas de login e de conta; depois de entrar, em qualquer página. Também lembra para qual página voltar depois do login."
           kind: "Necessário"
           duration: "Até fechar o navegador"
         duration_value: 1 ano

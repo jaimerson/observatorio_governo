@@ -1,4 +1,7 @@
 <% vm = @view_model %>
+<div class="mx-auto w-full max-w-4xl px-4 pt-4">
+  <%= render "shared/breadcrumbs", items: [ [ t("breadcrumbs.propositions"), propositions_path ], [ [ @proposition.type_code, [ @proposition.number, @proposition.year ].compact.join("/") ].compact_blank.join(" "), proposition_path(@proposition) ], [ t("breadcrumbs.voting"), nil ] ] %>
+</div>
 <%= turbo_frame_tag "voting_#{vm.voting.id}" do %>
   <div class="mt-3 max-h-96 overflow-y-auto" tabindex="0" role="region" aria-label="<%= t("propositions.show.all_votes", count: vm.rows.size) %>">
     <table class="w-full text-left text-sm">

@@ -2,6 +2,7 @@
 <% content_for :description, t("seo.cookies") %>
 
 <article class="mx-auto w-full max-w-3xl px-4 py-12">
+  <%= render "shared/breadcrumbs", items: [ [ t("breadcrumbs.cookies"), nil ] ] %>
   <h1 class="text-3xl font-semibold tracking-tight text-slate-900"><%= t("legal.cookies.title") %></h1>
   <p class="mt-2 text-sm text-slate-500"><%= t("legal.updated", date: l(LegalController::UPDATED_ON, format: :long)) %></p>
   <p class="mt-6 text-slate-700"><%= t("legal.cookies.intro") %></p>

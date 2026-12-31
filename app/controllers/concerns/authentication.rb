@@ -21,13 +21,16 @@ module Authentication
 
   private
 
+  # Returns where to go next: the page of ours the visitor came from to sign in, or the home page (their feed).
   def sign_in(user)
+    back = url_from(session[:return_to])
     UserSession.expired.delete_all
     current_session&.destroy! # signing in again on this device replaces its session
     reset_session # a new session id for a signed-in browser
     @current_session, token = UserSession.start!(user, user_agent: request.user_agent)
     cookies.encrypted[COOKIE] = { value: [ @current_session.id, token ], expires: @current_session.expires_at,
                                   httponly: true, same_site: :lax, secure: Rails.env.production? }
+    back || root_path
   end
 
   # This device only.
@@ -44,6 +47,14 @@ module Authentication
 
   def require_user
     redirect_to login_path, status: :see_other unless current_user
+  end
+
+  # Whether the signed-in person follows this; a page that shows it is theirs alone.
+  def followed?(target)
+    return false unless current_user
+
+    private_page
+    Follow.where(user_id: current_user.id, **Follow.key(target)).exists?
   end
 
   # Pages about one person must not be kept by any cache.

@@ -9,6 +9,7 @@ class PartiesController < ApplicationController
 
   def show
     build_view_model(params.slice(:uf)) { |successor| party_path(successor) }
+    @followed = followed?(@party) if @party
   end
 
   # All of a party's bills, by year and type.

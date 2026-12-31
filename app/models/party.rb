@@ -26,8 +26,12 @@ class Party < ApplicationRecord
   # earlier name of a renamed party is not one: its page is the current name's.
   def self.listed
     with_history = where(external_id: PartyMembership.select(:party_external_id))
-    with_members.or(with_history).where.not(external_id: former_ids.values.flatten)
+    with_bench = where(id: PartyLegislatureMember.select(:party_id))
+    with_members.or(with_history).or(with_bench).merge(under_current_names)
   end
+
+  # Without the records of earlier names of renamed parties: theirs is asked for and shown under the current one.
+  def self.under_current_names = where.not(external_id: former_ids.values.flatten)
 
   # The party this one was renamed to, if it is an earlier name.
   def successor

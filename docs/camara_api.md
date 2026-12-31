@@ -67,3 +67,6 @@ retried with backoff (6 attempts), then the job's `give_up` runs.
 all that ever had any (about 100), renamed ones included. `status.situacao` does not say whether a party exists (Ativo,
 Inativo, Extinto or empty), so we go by the current list (`parties.seated`). A party gone from it still names its last
 leader.
+
+**Bills by id.** `GET /proposicoes?id=a,b,...` returns `dataApresentacao` with the time, but answers 503 to 100 ids
+at once: ask for 50 (`Proposition::IDS_PER_REQUEST`).

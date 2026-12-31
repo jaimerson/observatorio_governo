@@ -39,6 +39,16 @@ class PropositionImporter
     proposition.update_columns(authors_fetched_at: Time.current)
   end
 
+  # One response of GET /proposicoes?id=...: refreshes bills we already have (it never adds any), for the time they
+  # were presented. Returns the count.
+  def self.times(body)
+    rows = body.fetch("dados").map { |item| attributes_from_api(item) }
+    known = Proposition.where(external_id: rows.pluck(:external_id)).pluck(:external_id).to_set
+    rows.select! { |row| known.include?(row[:external_id]) && row[:presented_at] }
+    Proposition.upsert_all(rows, unique_by: :external_id) if rows.any?
+    rows.size
+  end
+
   def self.attributes_from_api(item)
     {
       external_id: item.fetch("id"),
@@ -46,6 +56,7 @@ class PropositionImporter
       number: item["numero"],
       year: item["ano"],
       presented_on: parse_date(item["dataApresentacao"]),
+      presented_at: parse_time(item["dataApresentacao"]),
       summary: item["ementa"]
     }
   end
@@ -55,5 +66,11 @@ class PropositionImporter
   rescue Date::Error
     nil
   end
-  private_class_method :parse_date
+  # "2025-04-25T13:02", in Brasília time. Nil for a value with no time of day.
+  def self.parse_time(value)
+    Time.zone.parse(value.to_s) if value.to_s.match?(/\A\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/)
+  rescue ArgumentError
+    nil
+  end
+  private_class_method :parse_date, :parse_time
 end

@@ -185,6 +185,15 @@ RSpec.describe "Party pages", type: :request do
     expect(response.body).not_to include("PL 11/2023")
   end
 
+  it "shows the size of the bench over the legislatures" do
+    create(:legislature, external_id: 56, starts_on: Date.new(2019, 2, 1), ends_on: Date.new(2023, 1, 31))
+    [ 1, 2 ].each { |id| PartyLegislatureMember.create!(party: party, legislature_number: 56, deputy_external_id: id) }
+
+    get party_path(party)
+
+    expect(response.body).to include("Tamanho da bancada", "56ª", "2019–2023")
+  end
+
   it "ignores filters that match nothing" do
     get party_path(party, uf: "ZZ")
     expect(response).to have_http_status(:ok)

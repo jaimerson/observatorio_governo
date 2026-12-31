@@ -6,7 +6,7 @@ module SeoHelper
   CANONICAL_PARAMS = %w[uf partido pagina].freeze
 
   def seo_tags
-    return if content_for?(:noindex)
+    return tag.meta(name: "robots", content: "noindex") if content_for?(:noindex)
 
     description = content_for(:description).presence || t("app.tagline")
     title = [ content_for(:title), t("app.name") ].compact_blank.join(" · ")

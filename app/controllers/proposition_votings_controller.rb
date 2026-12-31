@@ -4,7 +4,7 @@ class PropositionVotingsController < ApplicationController
              with: -> { head :too_many_requests }
 
   def show
-    proposition = Proposition.find_by!(external_id: params[:proposition_id])
-    @view_model = VotingResults.new(proposition.votings.find_by!(external_id: params[:id]))
+    @proposition = Proposition.find_by!(external_id: params[:proposition_id])
+    @view_model = VotingResults.new(@proposition.votings.find_by!(external_id: params[:id]))
   end
 end
