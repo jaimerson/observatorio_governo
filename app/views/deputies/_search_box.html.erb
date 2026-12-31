@@ -10,7 +10,7 @@
         class: "block w-full rounded-xl border border-slate-300 bg-white py-4 pl-12 pr-32 text-lg shadow-sm placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-4 focus:ring-emerald-100",
         role: "combobox", aria_autocomplete: "list", aria_expanded: "false", aria_controls: "suggestions-list",
         data: { autocomplete_target: "input", action: "input->autocomplete#search keydown->autocomplete#keydown blur->autocomplete#closeSoon" } %>
-  <%= f.submit t("deputies.index.search.button"), name: nil,
+  <%= f.submit t("deputies.index.search.button"), name: nil, data: { action: "mousedown->autocomplete#keepFocus" },
         class: "absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer rounded-lg bg-emerald-700 px-5 py-2.5 font-medium text-white hover:bg-emerald-800 focus:outline-none focus:ring-4 focus:ring-emerald-200" %>
   <div id="suggestions-list" role="listbox" aria-label="<%= t("deputies.suggestions.label") %>" hidden
        data-autocomplete-target="list" data-action="mousedown->autocomplete#keepFocus"

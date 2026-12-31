@@ -1,4 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
+import { SearchSession } from "lib/search_session"
+import { track } from "lib/track"
 
 // Search-as-you-type for the deputies search box. Fetches a server-rendered HTML
 // fragment of suggestions (best matches first) and shows it as an ARIA listbox.
@@ -10,7 +12,18 @@ export default class extends Controller {
 
   activeIndex = -1
 
+  connect() {
+    this.session = new SearchSession()
+    this.submitted = this.submitted.bind(this)
+    this.element.addEventListener("submit", this.submitted)
+  }
+
   disconnect() {
+    this.element.removeEventListener("submit", this.submitted)
+    this.stopSearching()
+  }
+
+  stopSearching() {
     clearTimeout(this.timer)
     this.abortController?.abort()
   }
@@ -18,7 +31,10 @@ export default class extends Controller {
   search() {
     clearTimeout(this.timer)
     const query = this.inputTarget.value.trim()
-    if (query.length < this.minLengthValue) return this.close()
+    if (query.length < this.minLengthValue) {
+      this.report("abandoned")
+      return this.close()
+    }
     this.timer = setTimeout(() => this.fetchSuggestions(query), this.delayValue)
   }
 
@@ -37,6 +53,7 @@ export default class extends Controller {
       this.listTarget.innerHTML = await response.text()
       this.activeIndex = -1
       this.open()
+      if (document.activeElement === this.inputTarget) this.session.shown(this.optionTargets.length)
     } catch (error) {
       if (error.name !== "AbortError") this.close()
     }
@@ -113,8 +130,34 @@ export default class extends Controller {
   }
 
   // Closes when focus leaves the input (Tab, clicking elsewhere). Delayed so keyboard activation of
-  // an option still registers.
-  closeSoon() {
-    setTimeout(() => this.close(), 150)
+  // an option still registers. Leaving the form altogether gives the search up (switching windows does not: the
+  // input stays the active element).
+  closeSoon(event) {
+    const stillInForm = this.element.contains(event.relatedTarget)
+    setTimeout(() => {
+      this.close()
+      if (!stillInForm && document.activeElement !== this.inputTarget) this.report("abandoned")
+    }, 150)
+  }
+
+  // A suggestion was opened (click, or Enter on the highlighted one).
+  choose(event) {
+    this.stopSearching()
+    this.report("selected", {
+      deputy_id: event.params.deputyId,
+      position: this.optionTargets.indexOf(event.currentTarget) + 1
+    })
+  }
+
+  submitted() {
+    this.stopSearching()
+    const query = this.inputTarget.value.trim()
+    this.report("submitted", { typed: query !== "" && query !== this.inputTarget.defaultValue.trim() })
+  }
+
+  // Only how the search ended, never what was typed.
+  report(outcome, details) {
+    const params = this.session.finish(outcome, details)
+    if (params) track("deputy_search", params)
   }
 }
