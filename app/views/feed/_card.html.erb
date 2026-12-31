@@ -1,7 +1,10 @@
 <%# The card every event of the feed uses: who it is about (a tag linking to the profile, with the avatar), the date
     and, in the block, what happened. Locals: entry %>
 <article class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-  <header class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+  <%# The (i) is outside the wrapping row, so it stays in the top right corner however the rest wraps; its tooltip
+      opens leftwards from there. %>
+  <header class="flex items-start gap-2 text-sm">
+    <div class="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">
     <% tag_class = "inline-flex min-w-0 items-center gap-2 rounded-full border border-slate-200 bg-slate-50 py-0.5 pr-3 font-medium text-slate-900 hover:border-emerald-600 hover:bg-emerald-50" %>
     <% if (deputy = entry.deputies.first) %>
       <%= link_to deputy_path(deputy), class: "#{tag_class} pl-0.5", data: { turbo_frame: "_top" } do %>
@@ -23,10 +26,11 @@
     <% else %>
       <time class="ml-auto text-xs text-slate-500" datetime="<%= at.to_date.iso8601 %>"><%= l(at.to_date, format: :long) %></time>
     <% end %>
+    </div>
     <% if entry.reason %>
       <%# The button's negative margin gives a finger a larger target than the circle. %>
       <% tip = "why-#{entry.item.id}" %>
-      <span class="group relative flex" data-controller="tooltip"
+      <span class="group relative flex h-9 shrink-0 items-center" data-controller="tooltip"
             data-action="click@window->tooltip#closeOutside scroll@window->tooltip#close keydown.esc@window->tooltip#close">
         <button type="button" data-tooltip-target="button" data-action="tooltip#toggle" aria-expanded="false"
                 aria-label="<%= t("feed.why.label") %>" aria-describedby="<%= tip %>"
@@ -34,7 +38,7 @@
           <span aria-hidden="true" class="flex size-4 items-center justify-center rounded-full border border-slate-400 font-serif text-[0.65rem] italic text-slate-500">i</span>
         </button>
         <span id="<%= tip %>" role="tooltip" data-tooltip-target="tip"
-              class="invisible absolute right-0 top-6 z-20 w-56 rounded-md bg-slate-900 px-3 py-2 text-xs text-white shadow-lg group-hover:visible data-open:visible"><%= entry.reason %></span>
+              class="invisible absolute right-0 top-8 z-20 w-56 rounded-md bg-slate-900 px-3 py-2 text-xs text-white shadow-lg group-hover:visible data-open:visible"><%= entry.reason %></span>
       </span>
     <% end %>
   </header>
