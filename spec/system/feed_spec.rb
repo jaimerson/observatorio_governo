@@ -97,6 +97,24 @@ RSpec.describe "Why a feed card is there", type: :system do
     button = first("button[aria-label='Por que vejo isto']")
     tip = "[role=tooltip][data-open]"
 
+    # On narrow screens the date wraps: the (i) must stay at the right, and its tooltip on the screen.
+    [ 390, 320 ].each do |width|
+      page.current_window.resize_to(width, 700)
+      boxes = page.evaluate_script(<<~JS)
+        [...document.querySelectorAll("article")].map(card => {
+          const box = element => element.getBoundingClientRect()
+          const [outer, button, tip] = [card, card.querySelector("button"), card.querySelector("[role=tooltip]")].map(box)
+          return [Math.round(outer.right - button.right), Math.round(tip.left), Math.round(button.top - outer.top)]
+        })
+      JS
+      boxes.each do |from_right, tip_left, from_top|
+        expect(from_right).to be_between(0, 16), "(i) not at the right at #{width}px: #{boxes}"
+        expect(tip_left).to be >= 0
+        expect(from_top).to be <= 24
+      end
+    end
+    page.current_window.resize_to(390, 700)
+
     button.click
     expect(page).to have_css(tip, count: 1)
     expect(button["aria-expanded"]).to eq("true")
