@@ -117,6 +117,20 @@ RSpec.describe "Following", type: :request do
     expect(response).to have_http_status(:ok)
   end
 
+  it "keeps the pages about a person, and the sign-in page, out of search engines and the sitemap" do
+    noindex = '<meta name="robots" content="noindex">'
+    get login_path
+    expect(response.body).to include(noindex)
+
+    sign_in_as("ana")
+    [ account_path, following_path, feed_path ].each do |path|
+      get path
+      expect(response.body).to include(noindex), path
+    end
+
+    expect(sitemap_files).not_to match(%r{/(conta|seguindo|seguir|novidades|entrar)})
+  end
+
   it "shows nobody else's follows" do
     sign_in_as("ana", follows_consent: "1")
     follow
