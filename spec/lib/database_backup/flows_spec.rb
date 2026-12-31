@@ -121,7 +121,9 @@ RSpec.describe "database backup flows" do
         File.read(Rails.root.join("script/sample_users.sql"))
       end
 
+      Follow.add(User.first, create(:deputy))
       ActiveRecord::Base.connection.execute(script)
+      expect(Follow.count).to eq(0)
 
       expect(User.order(:email).pluck(:email)).to eq(%w[ana@example.com bruno@example.com carla@example.com])
       expect(User.samples.count).to eq(3)

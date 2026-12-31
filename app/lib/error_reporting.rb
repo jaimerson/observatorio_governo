@@ -1,9 +1,14 @@
 # Keeps personal data out of what we send to Sentry. The SDK already leaves out IPs, cookies and users
 # (send_default_pii is off); this also drops the query string of the request (search terms, filters), the request
-# body, and the values written into SQL: statements are not prepared, so a trace's queries (and a database error's
-# message) would otherwise carry names, e-mail addresses and ids.
+# body, and every value written into SQL, quoted or numeric: statements are not prepared, so a trace's queries (and a
+# database error's message) would otherwise carry names, e-mail addresses and ids, i.e. who follows whom. What is left
+# is the statement's shape, which is what performance work needs. SQL doesn't reach breadcrumbs: no breadcrumb logger
+# is configured (a spec checks it).
 module ErrorReporting
-  SQL_LITERAL = /'(?:[^']|'')*'/
+  # A quoted string, or a number that is not part of a name (t1, int8) or a placeholder ($1).
+  SQL_LITERAL = /'(?:[^']|'')*'|(?<![\w$.])-?\d+(?:\.\d+)?(?:e[+-]?\d+)?(?!\w)/i
+  # Messages about these tables carry the values of a person's rows.
+  ABOUT_PEOPLE = /users|follows|user_id/
   EMAIL = /[^\s"'()<>=,;:]+@[^\s"'()<>=,;:]+/
 
   module_function
@@ -46,7 +51,7 @@ module ErrorReporting
       next unless exception.value
 
       value = exception.value.gsub(EMAIL, "[email]")
-      value = value.gsub(SQL_LITERAL, "?") if value.include?('"users"')
+      value = value.gsub(SQL_LITERAL, "?") if value.match?(ABOUT_PEOPLE)
       exception.value = value
     end
   end

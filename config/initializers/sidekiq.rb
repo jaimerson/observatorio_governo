@@ -41,6 +41,13 @@ Rails.application.config.x.sidekiq_schedule = {
     "queue" => "default",
     "active_job" => true
   },
+  # The time of presentation of bills stored without it.
+  "schedule_proposition_times" => {
+    "cron" => "7-59/10 * * * *",
+    "class" => "SchedulePropositionTimesJob",
+    "queue" => "default",
+    "active_job" => true
+  },
   # Votings with voters we did not have, once those have been fetched.
   "refetch_votes" => {
     "cron" => "*/15 * * * *",
@@ -52,6 +59,20 @@ Rails.application.config.x.sidekiq_schedule = {
   "schedule_news_fetch" => {
     "cron" => "*/5 * * * *",
     "class" => "ScheduleNewsFetchJob",
+    "queue" => "default",
+    "active_job" => true
+  },
+  # The home feed, from our own tables: what changed lately, and once a day the whole window.
+  "refresh_feed" => {
+    "cron" => "3-59/10 * * * *",
+    "class" => "RefreshFeedJob",
+    "queue" => "default",
+    "active_job" => true
+  },
+  "rebuild_feed" => {
+    "cron" => "40 4 * * * America/Sao_Paulo",
+    "class" => "RefreshFeedJob",
+    "args" => [ true ],
     "queue" => "default",
     "active_job" => true
   },

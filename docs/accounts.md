@@ -24,7 +24,7 @@ deleted at the next sign-in by anyone.
 
 ## For features that need a signed-in person
 - `before_action :require_user` sends anyone else to `/entrar`; `current_user` is `nil` for visitors and costs them no
-  query. There is no "return to where I was" yet: whoever adds one must accept local paths only.
+  query. `/entrar?volta=` brings the visitor back after signing in (our own paths only).
 - Before storing anything about who somebody follows, check `current_user.follows_consent?`; if false, ask, and call
   `current_user.give_follows_consent!` on an explicit yes.
 - `User#withdraw_follows_consent!` must delete what was followed, and so must deleting the account; add those tables to
@@ -45,3 +45,18 @@ A server set up before accounts also needs `kubectl apply -f k8s/platform/10-rba
 ## Development
 No Google. `bin/rails db:seed` creates three made-up users (`script/sample_users.sql`, also what the development
 database dump gets), and `/entrar` offers to sign in as any of them.
+
+## Follows
+Deputies, parties and states (`follows`), each with a button on its page; `/seguindo` lists them by category. The first follow asks for consent if it wasn't
+given at sign-up; withdrawing it, or deleting the account, deletes the follows. What is followed travels in the request
+body, filtered from the logs (`alvo*`), never in a URL; the request log still shows that somebody posted to `/seguir`
+and which page they were sent back to. Never show follows to anyone but their owner. After signing in from a Follow
+button the visitor returns to the page (`?volta=`, our own paths only).
+
+## Feed
+Signed in, the home page is a feed of the last 12 months, newest first by when things happened, with the tabs "Todos"
+and "Seguindo" (the default once something is followed). `feed_items` is built from our own tables by
+`RefreshFeedJob` (every 10 minutes, and in full once a day), so new things show up within about 10 minutes. Following
+a party means the events of whoever was in it **when they happened** (`party_memberships`), plus news naming the party;
+following a state means the events of the deputies who sit for it. Pages are keyset ("antes" = time and id of the last
+item); the next one loads when scrolled into view, with a link as fallback.

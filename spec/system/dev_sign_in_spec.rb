@@ -17,17 +17,20 @@ RSpec.describe "Signing in as a sample user in development", type: :system do
     Rails.application.reload_routes!
   end
 
-  it "signs in with one click" do
+  it "signs in with one click, landing on the home page" do
     visit login_path
     click_button "Bruno Exemplo (bruno@example.com)"
 
-    expect(page).to have_css("h1", text: "Minha conta")
+    expect(page).to have_css("h1", text: "Novidades")
+    visit account_path
     expect(page).to have_text("bruno@example.com")
   end
 
   it "lists the device and signs out of it with the trash button" do
     visit login_path
     click_button "Bruno Exemplo (bruno@example.com)"
+    expect(page).to have_css("h1", text: "Novidades")
+    visit account_path
     expect(page).to have_text("Este dispositivo")
 
     find("button[aria-label^='Sair do dispositivo']").click

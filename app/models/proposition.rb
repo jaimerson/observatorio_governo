@@ -11,6 +11,10 @@ class Proposition < ApplicationRecord
   # What counts as "approved": passed by the Câmara (and, for the first, the whole way).
   APPROVED = [ BECAME_LAW, AWAITING_SENATE ].freeze
   STATUS_REFRESH_AFTER = 30.days
+  # How long before asking again for a time the API did not give.
+  TIME_RETRY_AFTER = 7.days
+  # What one request can name: the API answers 503 to 100 ids (75 still worked, 2026-12).
+  IDS_PER_REQUEST = 50
   # Bills older than this are not rechecked once their status is known.
   RECHECK_WINDOW = 5.years
 
@@ -38,6 +42,12 @@ class Proposition < ApplicationRecord
   scope :awaiting_senate, -> { where(status_code: AWAITING_SENATE) }
   scope :approved, -> { where(status_code: APPROVED) }
   scope :presented_between, ->(range) { where(presented_on: range) }
+
+  # Without the time they were presented, and not asked for lately.
+  scope :time_due, lambda {
+    where(presented_at: nil)
+      .where("presented_at_requested_at IS NULL OR presented_at_requested_at < ?", TIME_RETRY_AFTER.ago)
+  }
 
   # Bills whose status is unknown, or that haven't become law and are recent enough to still change.
   # The bill's page on the Câmara's site (its "ficha de tramitação"), built from our id, never from API text.

@@ -7,6 +7,7 @@
     <span aria-hidden="true"><%= initials(current_user.name) %></span>
   </summary>
   <ul class="absolute right-0 z-30 mt-2 min-w-40 rounded-lg border border-slate-200 bg-white p-1 shadow-lg">
+    <li><%= link_to t("app.nav.following"), following_path, class: item %></li>
     <li><%= link_to t("app.nav.account"), account_path, class: item %></li>
     <li>
       <%= button_to t("app.nav.sign_out"), account_sign_out_path, class: item %>

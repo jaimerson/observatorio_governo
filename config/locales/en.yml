@@ -8,7 +8,10 @@ en:
         pt-BR: Português (Brasil)
         en: English (US)
     nav:
+      following: "Following"
+      menu: "Menu"
       deputies: "Deputies"
+      states: "States"
       parties: Parties
       sign_in: "Sign in"
       account: "My account"
@@ -183,6 +186,7 @@ en:
         collecting: We are still collecting the voting history; older votes may not show up yet.
 
   breadcrumbs:
+    states: "States"
     parties: Parties
     news: News
     label: You are here
@@ -356,6 +360,13 @@ en:
         coverage: "Spending history is complete for %{count} of %{total} current members; the total may be short."
         spending_details: "See the breakdown"
         by_state: "Members by state"
+      history:
+        title: "Size of the bench"
+        note: "Deputies who were in the party at some point of each legislature, substitutes included. It is not the number of seats."
+        legislature: "Legislature"
+        years: "Years"
+        members: "Deputies"
+        number: "%{number}"
       members:
         title: "Sitting deputies"
         state: "State"
@@ -389,6 +400,47 @@ en:
       month: "Month"
       kind: "Kind"
       amount: "Amount"
+
+  shared:
+    bills:
+      title: "Bills"
+      year: "Year"
+      type: "Type"
+      all: "All"
+      filter: "Filter"
+      count:
+        one: "1 bill"
+        other: "%{count} bills"
+
+  states:
+    index:
+      title: "States"
+      intro: "The 26 states and the Federal District, with the sitting federal deputies of each."
+      none: "No state loaded yet."
+      deputies:
+        one: "1 sitting deputy"
+        other: "%{count} sitting deputies"
+    show:
+      description: "Federal deputies, spending and bills of the %{state} bench."
+      bench:
+        one: "1 sitting deputy"
+        other: "%{count} sitting deputies"
+      bills_note: "Bills presented by the deputies who sit for the state today."
+      stats:
+        title: "Figures"
+        spending: "Parliamentary quota spending"
+        average:
+          one: "%{value} per deputy on average (1 deputy)"
+          other: "%{value} per deputy on average (%{count} deputies)"
+        spending_note: "Since %{date}, adding up the spending of the deputies who sit for the state today."
+        coverage: "Spending history is complete for %{count} of %{total} current deputies; the total may be short."
+        votes: "How the bench voted"
+        by_party: "Bench by party"
+      members:
+        title: "Sitting deputies"
+        party: "Party"
+        all_parties: "All parties"
+        none: "No sitting deputy."
   logins:
     new:
       title: "Sign in"
@@ -405,6 +457,7 @@ en:
       title: "My account"
       name: "Name"
       email: "E-mail"
+      see_follows: "See what I follow"
       follows: "Who I follow"
       consented: "You agreed on %{date}."
       not_consented: "You have not agreed, so we don't store who you follow."
@@ -421,3 +474,54 @@ en:
       delete: "I want to delete my account"
       delete_warning: "Your name, e-mail and everything tied to the account will be erased. This cannot be undone."
       delete_confirm: "Delete for good"
+
+  follows:
+    index:
+      title: "Following"
+      deputado:
+        title: "Deputies"
+        none: "You follow no deputy."
+        browse: "See deputies"
+      partido:
+        title: "Parties"
+        none: "You follow no party."
+        browse: "See parties"
+      estado:
+        title: "States"
+        none: "You follow no state."
+        browse: "See states"
+    follow: "Follow"
+    unfollow: "Unfollow"
+    consent:
+      title: "Before you follow"
+      why: "To show what you follow, we need to store that list. It can reveal political opinions, so we only keep it with your consent, which you can withdraw on the account page."
+      agree: "Agree and follow"
+
+  feed:
+    title: "What's new"
+    tabs_label: "Feed content"
+    tabs:
+      todos: "All"
+      seguindo: "Following"
+    states_label: "Filter by state"
+    why:
+      label: "Why am I seeing this"
+      follows: "You follow %{names}."
+      news: "All news shows up here: we can't tell yet who it is about."
+    older: "See older items"
+    loaded: "More items loaded."
+    follow_nothing: "Items appear here once you follow a deputy, a party or a state:"
+    deputies: "deputies"
+    empty: "There is nothing to show yet."
+    voted: "Voted"
+    in_a_voting: "in a voting"
+    expense: "Expense"
+    details: "See details"
+    document: "See document"
+    voted_on: "on"
+    presented: "Proposed bill"
+    and_others:
+      one: "and 1 other"
+      other: "and %{count} others"
+    show:
+      title: "What's new"

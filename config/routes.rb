@@ -20,6 +20,7 @@ Rails.application.routes.draw do
     get "proposicoes", on: :member, action: :propositions, as: :propositions
     get "gastos", on: :member, action: :expenses, as: :expenses
   end
+  resources :states, path: "estados", only: %i[index show]
 
   resources :propositions, path: "proposicoes", only: %i[index show] do
     resources :votings, path: "votacoes", only: :show, controller: "proposition_votings"
@@ -41,6 +42,11 @@ Rails.application.routes.draw do
   delete "conta/dispositivos", to: "accounts#sign_out_other_devices", as: :account_devices
   delete "conta/dispositivos/:id", to: "accounts#sign_out_device", as: :account_device
   post "sair", to: "accounts#sign_out_session", as: :account_sign_out
+  # What is followed travels in the body, filtered from the logs, never in the URL.
+  get "novidades", to: "feed#show", as: :feed
+  get "seguindo", to: "follows#index", as: :following
+  post "seguir", to: "follows#create", as: :follow
+  delete "seguir", to: "follows#destroy"
   get "auth/google_oauth2/callback", to: "google_sessions#create"
   get "auth/failure", to: "google_sessions#failure"
 

@@ -7,4 +7,6 @@ class State < ApplicationRecord
   validates :name, presence: true
 
   scope :alphabetical, -> { order(:name) }
+
+  def to_param = abbreviation.downcase
 end

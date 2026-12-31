@@ -1,0 +1,12 @@
+<%# Follow or unfollow. Locals: kind (a Follow::TARGETS key), target, followed. Signed out: to the login and back. %>
+<% style = "rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50" %>
+<% if current_user %>
+  <% if followed %>
+    <%= button_to t("follows.unfollow"), follow_path, method: :delete, params: { alvo: kind, alvo_id: target.id }, class: style %>
+  <% else %>
+    <%= button_to t("follows.follow"), follow_path, params: { alvo: kind, alvo_id: target.id }, class: style %>
+  <% end %>
+<% elsif AuthSettings.any? %>
+  <%# No prefetch: the login page sets a cookie. %>
+  <%= link_to t("follows.follow"), login_path(volta: request.path), class: "inline-block #{style}", data: { turbo_prefetch: false } %>
+<% end %>

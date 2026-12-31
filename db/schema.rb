@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_30_035814) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_31_003742) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -156,6 +156,36 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_035814) do
     t.index ["expense_month_id"], name: "index_expenses_on_expense_month_id"
   end
 
+  create_table "feed_items", force: :cascade do |t|
+    t.string "kind", null: false
+    t.bigint "subject_id", null: false
+    t.datetime "occurred_at", null: false
+    t.bigint "deputy_ids", default: [], null: false, array: true
+    t.bigint "party_ids", default: [], null: false, array: true
+    t.bigint "state_ids", default: [], null: false, array: true
+    t.index ["deputy_ids"], name: "index_feed_items_on_deputy_ids", using: :gin
+    t.index ["kind", "occurred_at", "id"], name: "index_feed_items_on_kind_and_occurred_at_and_id"
+    t.index ["kind", "subject_id"], name: "index_feed_items_on_kind_and_subject_id", unique: true
+    t.index ["occurred_at", "id"], name: "index_feed_items_on_occurred_at_and_id"
+    t.index ["party_ids"], name: "index_feed_items_on_party_ids", using: :gin
+    t.index ["state_ids"], name: "index_feed_items_on_state_ids", using: :gin
+  end
+
+  create_table "follows", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "deputy_id"
+    t.bigint "party_id"
+    t.bigint "state_id"
+    t.datetime "created_at", null: false
+    t.index ["deputy_id"], name: "index_follows_on_deputy_id"
+    t.index ["party_id"], name: "index_follows_on_party_id"
+    t.index ["state_id"], name: "index_follows_on_state_id"
+    t.index ["user_id", "deputy_id"], name: "index_follows_on_user_id_and_deputy_id", unique: true, where: "(deputy_id IS NOT NULL)"
+    t.index ["user_id", "party_id"], name: "index_follows_on_user_id_and_party_id", unique: true, where: "(party_id IS NOT NULL)"
+    t.index ["user_id", "state_id"], name: "index_follows_on_user_id_and_state_id", unique: true, where: "(state_id IS NOT NULL)"
+    t.check_constraint "num_nonnulls(deputy_id, party_id, state_id) = 1", name: "follows_one_target"
+  end
+
   create_table "legislature_memberships", force: :cascade do |t|
     t.bigint "deputy_id", null: false
     t.bigint "legislature_id", null: false
@@ -227,6 +257,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_035814) do
     t.index ["leader_id"], name: "index_parties_on_leader_id"
   end
 
+  create_table "party_legislature_members", force: :cascade do |t|
+    t.bigint "party_id", null: false
+    t.integer "legislature_number", null: false
+    t.integer "deputy_external_id", null: false
+    t.index ["party_id", "legislature_number", "deputy_external_id"], name: "idx_on_party_id_legislature_number_deputy_external__b566fd0ecc", unique: true
+  end
+
+  create_table "party_member_fetches", force: :cascade do |t|
+    t.bigint "party_id", null: false
+    t.integer "source_external_id", null: false
+    t.integer "legislature_number", null: false
+    t.datetime "fetched_at", null: false
+    t.index ["party_id", "source_external_id", "legislature_number"], name: "idx_on_party_id_source_external_id_legislature_numb_cf19ab60ea", unique: true
+  end
+
   create_table "party_memberships", force: :cascade do |t|
     t.bigint "deputy_id", null: false
     t.string "party_identifier", null: false
@@ -262,7 +307,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_035814) do
     t.string "full_text_url"
     t.datetime "authors_fetched_at"
     t.datetime "authors_requested_at"
+    t.datetime "presented_at"
+    t.datetime "presented_at_requested_at"
     t.index ["external_id"], name: "index_propositions_on_external_id", unique: true
+    t.index ["id"], name: "index_propositions_without_presented_at", where: "(presented_at IS NULL)"
     t.index ["presented_on"], name: "index_propositions_on_presented_on"
     t.index ["status_code"], name: "index_propositions_on_status_code"
   end
@@ -374,10 +422,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_035814) do
   add_foreign_key "deputies", "states", on_delete: :nullify
   add_foreign_key "expense_months", "deputies"
   add_foreign_key "expenses", "expense_months"
+  add_foreign_key "follows", "deputies", on_delete: :cascade
+  add_foreign_key "follows", "parties", on_delete: :cascade
+  add_foreign_key "follows", "states", on_delete: :cascade
+  add_foreign_key "follows", "users", on_delete: :cascade
   add_foreign_key "legislature_memberships", "deputies"
   add_foreign_key "legislature_memberships", "legislatures"
   add_foreign_key "office_periods", "deputies"
   add_foreign_key "parties", "deputies", column: "leader_id", on_delete: :nullify
+  add_foreign_key "party_legislature_members", "parties", on_delete: :cascade
+  add_foreign_key "party_member_fetches", "parties", on_delete: :cascade
   add_foreign_key "party_memberships", "deputies", on_delete: :cascade
   add_foreign_key "proposition_authorships", "deputies"
   add_foreign_key "proposition_authorships", "propositions"

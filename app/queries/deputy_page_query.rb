@@ -13,7 +13,7 @@
 #   page.declarations                             # [Declaration] newest election first
 #   page.stats                                    # what DeputyStatsDecorator turns into cards
 class DeputyPageQuery
-  Page = Data.define(:deputy, :votes, :more_votes, :votes_history_complete, :declarations, :stats)
+  Page = Data.define(:deputy, :votes, :more_votes, :votes_history_complete, :declarations, :stats, :followed)
   Declaration = Data.define(:election_year, :assets_total_cents)
   # The figures behind the statistics cards (DeputyStatsDecorator). Each is nil until what it needs is fetched, and
   # says how much of the history is in: the history arrives slowly (see ScheduleStatsBackfillJob).
@@ -153,15 +153,18 @@ class DeputyPageQuery
       -- Whether an empty figure means there is nothing to show, not that we failed or have not finished reading.
       (d.history_fetched_at IS NOT NULL
         AND NOT EXISTS (SELECT 1 FROM legislatures WHERE members_fetched_at IS NULL)) AS history_known,
-      EXISTS (SELECT 1 FROM expense_months WHERE deputy_id = :id AND failed_at IS NOT NULL) AS months_failed
+      EXISTS (SELECT 1 FROM expense_months WHERE deputy_id = :id AND failed_at IS NOT NULL) AS months_failed,
+      EXISTS (SELECT 1 FROM follows f WHERE f.user_id = :user_id AND f.deputy_id = d.id) AS followed
     FROM deputies d
     WHERE d.id = :id
     SQL
   end
 
-  def self.call(id, today: Date.current) = new(id, today).call
+  # `user_id`: who is looking, when signed in, to know whether they follow the deputy.
+  def self.call(id, today: Date.current, user_id: nil) = new(id, today, user_id).call
 
-  def initialize(id, today)
+  def initialize(id, today, user_id = nil)
+    @user_id = user_id
     @id = Integer(id.to_s[/\A\d+/] || -1)
     @today = today
   end
@@ -180,13 +183,14 @@ class DeputyPageQuery
              votes_history_complete: VotingPlan.complete?, # older votings may still be on their way (cached app-wide)
              declarations: row[:declarations_json].map { |d|
  Declaration.new(d["election_year"], d["assets_total_cents"]) },
-             stats: stats)
+             stats: stats, followed: row[:followed])
   end
 
   private
 
   def binds
-    { id: @id, today: @today, earliest: EARLIEST_DATE, votes_limit: DeputyVotesViewModel::PER_PAGE + 1,
+    { id: @id, user_id: @user_id, today: @today, earliest: EARLIEST_DATE,
+      votes_limit: DeputyVotesViewModel::PER_PAGE + 1,
       project_types: Proposition::PROJECT_TYPES, approved: Proposition::APPROVED, became_law: Proposition::BECAME_LAW,
       awaiting_senate: Proposition::AWAITING_SENATE }
   end

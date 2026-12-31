@@ -56,7 +56,7 @@ RSpec.describe "Accounts", type: :request do
       mock_google(email: "Maria@Example.com")
       sign_in_with_google
 
-      expect(response).to redirect_to(account_path)
+      expect(response).to redirect_to(root_path)
       expect(User.sole).to have_attributes(email: "maria@example.com", name: "Maria Teste", google_uid: "g-1",
                                            follows_consented_at: nil)
       expect(set_cookies).to include("login=", "httponly", "samesite=lax", "expires=")

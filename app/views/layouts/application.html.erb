@@ -30,6 +30,7 @@
         <div class="flex shrink-0 items-center gap-2 sm:gap-5">
           <%# Error pages (not an ApplicationController) don't know who is signed in, and must not ask the database. %>
           <% signed_in = controller.is_a?(Authentication) && current_user %>
+          <%= yield :header_menu %>
           <% if signed_in %>
             <%= render "layouts/account_menu" %>
           <% elsif AuthSettings.any? %>
@@ -52,6 +53,7 @@
           <%= link_to t("app.nav.deputies"), deputies_path, class: "underline hover:text-slate-700" %>
           <%= link_to t("app.nav.news"), news_path, class: "underline hover:text-slate-700" %>
           <%= link_to t("app.nav.parties"), parties_path, class: "underline hover:text-slate-700" %>
+          <%= link_to t("app.nav.states"), states_path, class: "underline hover:text-slate-700" %>
           <%= link_to t("app.nav.propositions"), propositions_path, class: "underline hover:text-slate-700" %>
         </nav>
         <div class="min-w-0 space-y-3">

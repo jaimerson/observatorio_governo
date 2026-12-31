@@ -23,6 +23,9 @@ class FetchDeputiesJob < ApplicationJob
     # Who sat in each legislature (for the years in service), alongside the details.
     FetchLegislatureMembersJob.set(wait: (ids.size * step).seconds).perform_later
 
+    # Each party's bench by legislature (past ones only once).
+    FetchPartyMembersJob.enqueue_all
+
     # New deputies arrive with their CPF, which ties them to their candidacies (assets declared to the TSE).
     LinkCandidaciesJob.set(wait: (ids.size * step + 60).seconds).perform_later
 

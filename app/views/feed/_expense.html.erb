@@ -1,0 +1,10 @@
+<%# The supplier's name only: their CNPJ/CPF is never rendered. %>
+<p class="text-sm font-medium text-slate-900"><%= t("feed.expense") %><% if record.kind.present? %>: <%= record.kind.capitalize %><% end %></p>
+<p class="mt-1 text-2xl font-semibold tabular-nums text-slate-900"><%= number_to_currency(record.amount_cents / 100.0, unit: "R$") %></p>
+<% if record.supplier_name.present? %><p class="mt-1 text-sm text-slate-600"><%= record.supplier_name %></p><% end %>
+<p class="mt-2 flex flex-wrap gap-4 text-sm">
+  <% if (deputy = entry.deputies.first) %>
+    <%= link_to t("feed.details"), deputy_expenses_path(deputy, ano: record.expense_month.year, mes: record.expense_month.month), class: "text-emerald-700 hover:underline", data: { turbo_frame: "_top" } %>
+  <% end %>
+  <%= external_link(record.document_url, t("feed.document"), class: "text-emerald-700 hover:underline") %>
+</p>
