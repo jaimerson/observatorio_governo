@@ -4,9 +4,7 @@
 <% month_path = ->(month) { deputy_expenses_path(vm.deputy, ano: month.year, mes: month.month) } %>
 
 <div class="mx-auto w-full max-w-6xl px-4 py-8">
-  <%= link_to deputy_path(vm.deputy), class: "inline-flex items-center gap-1 text-sm font-medium text-slate-600 hover:text-slate-900" do %>
-    <span aria-hidden="true">←</span> <%= vm.deputy.name %>
-  <% end %>
+  <%= render "shared/breadcrumbs", items: [ [ t("breadcrumbs.deputies"), deputies_path ], [ vm.deputy.name, deputy_path(vm.deputy) ], [ t("breadcrumbs.expenses"), nil ] ] %>
 
   <h1 class="mt-4 text-3xl font-semibold tracking-tight text-slate-900"><%= t(".title") %></h1>
   <p class="mt-2 max-w-3xl text-slate-600"><%= t(".intro") %></p>

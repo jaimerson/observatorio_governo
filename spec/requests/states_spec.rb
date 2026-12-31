@@ -69,3 +69,15 @@ RSpec.describe "State pages", type: :request do
     expect(response).to have_http_status(:not_found)
   end
 end
+
+RSpec.describe "The state pill on a deputy's page", type: :request do
+  it "links to the state's page" do
+    state = create(:state, name: "Pernambuco", abbreviation: "PE")
+    deputy = create(:deputy, state: state)
+
+    get deputy_path(deputy)
+
+    link = Nokogiri::HTML(response.body).css("a").find { |a| a.text.strip == "Pernambuco" }
+    expect(link["href"]).to eq(state_path(state))
+  end
+end

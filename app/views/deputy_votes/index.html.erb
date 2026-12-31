@@ -1,4 +1,7 @@
 <% vm = @view_model %>
+<div class="mx-auto w-full max-w-4xl px-4 pt-4">
+  <%= render "shared/breadcrumbs", items: [ [ t("breadcrumbs.deputies"), deputies_path ], [ vm.deputy.name, deputy_path(vm.deputy) ], [ t("breadcrumbs.votes"), nil ] ] %>
+</div>
 <%= turbo_frame_tag "votes_page_#{vm.page}" do %>
   <%= render "deputy_votes/votes", votes: vm.votes, next_page: vm.next_page, deputy: vm.deputy %>
 <% end %>

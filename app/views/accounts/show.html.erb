@@ -6,6 +6,7 @@
 <% button = "rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50" %>
 
 <div class="mx-auto w-full max-w-md space-y-6 px-4 py-10">
+  <%= render "shared/breadcrumbs", items: [ [ t("breadcrumbs.account"), nil ] ] %>
   <h1 class="text-3xl font-semibold tracking-tight text-slate-900"><%= t(".title") %></h1>
 
   <dl class="<%= box %> space-y-2 text-sm">

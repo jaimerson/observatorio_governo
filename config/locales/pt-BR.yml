@@ -95,7 +95,6 @@ pt-BR:
     card:
       leader: Líder
     show:
-      back: Todos os deputados
       leader_of: Líder do %{party}
       legislature: "%{number}ª legislatura (%{starts} a %{ends})"
       no_data: Sem dados
@@ -186,6 +185,20 @@ pt-BR:
         collecting: Estamos reunindo o histórico de votações; votos mais antigos podem ainda não aparecer.
 
   breadcrumbs:
+    deputies: "Deputados"
+    expenses: "Gastos"
+    projects: "Projetos"
+    votes: "Votos"
+    assets: "Bens declarados"
+    voting: "Votação"
+    account: "Minha conta"
+    following: "Seguindo"
+    sign_in: "Entrar"
+    terms: "Termos de uso"
+    privacy: "Política de privacidade"
+    cookies: "Política de cookies"
+    feed: "Novidades"
+    follow: "Seguir"
     states: "Estados"
     parties: Partidos
     news: Notícias

@@ -95,7 +95,6 @@ en:
     card:
       leader: Leader
     show:
-      back: All deputies
       leader_of: Leader of %{party}
       legislature: "Legislature %{number} (%{starts} to %{ends})"
       no_data: No data
@@ -186,6 +185,20 @@ en:
         collecting: We are still collecting the voting history; older votes may not show up yet.
 
   breadcrumbs:
+    deputies: "Deputies"
+    expenses: "Spending"
+    projects: "Bills"
+    votes: "Votes"
+    assets: "Declared assets"
+    voting: "Voting"
+    account: "My account"
+    following: "Following"
+    sign_in: "Sign in"
+    terms: "Terms of use"
+    privacy: "Privacy policy"
+    cookies: "Cookie policy"
+    feed: "What's new"
+    follow: "Follow"
     states: "States"
     parties: Parties
     news: News
