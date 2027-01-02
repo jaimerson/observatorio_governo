@@ -33,6 +33,14 @@ RSpec.describe FeedBuilder do
     expect(FeedItem.first).to have_attributes(deputy_ids: [ deputy.id ], state_ids: [ state.id ])
   end
 
+  it "keeps an expense on its own date in Brasília" do
+    expenses = Array.new(12) { spend(1.week.ago.to_date) }
+
+    described_class.call
+
+    expect(FeedItem.pluck(:occurred_at).map { |at| at.in_time_zone.to_date }).to all(eq(expenses.first.issued_on))
+  end
+
   it "keeps a year, ignores the future, and drops what is gone" do
     spend(14.months.ago.to_date)
     spend(1.week.from_now.to_date)

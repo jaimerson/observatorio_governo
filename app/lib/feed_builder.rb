@@ -48,8 +48,8 @@ class FeedBuilder
   def expenses
     day = "COALESCE(e.issued_on, make_date(m.year, m.month, 1))"
     # Documents only have a date. The made-up time of day (never shown) keeps one deputy's documents of a day from
-    # sitting together in the feed.
-    at = "#{day} + make_interval(secs => mod(e.id * 7919, 43200))"
+    # sitting together in the feed. It starts at 03:00 UTC, midnight in Brasília, so that the date shown is theirs.
+    at = "#{day} + make_interval(secs => 10800 + mod(e.id * 7919, 43200))"
     <<~SQL
       SELECT 'expense', e.id, #{at}, ARRAY[m.deputy_id],
              array_remove(ARRAY[r.party_id], NULL), array_remove(ARRAY[d.state_id], NULL)
