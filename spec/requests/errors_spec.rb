@@ -49,6 +49,19 @@ RSpec.describe "Error pages", type: :request do
     end
   end
 
+  it "renders the HTML page whatever format was asked for, such as a missing stylesheet" do
+    allow(IssueReporter).to receive(:error)
+
+    [ "/nao-existe.css", "/nao-existe.js", "/nao-existe.png", "/nao-existe.json", "/nao-existe.xyz" ].each do |path|
+      get path
+
+      expect(response).to have_http_status(:not_found), path
+      expect(response.media_type).to eq("text/html"), path
+      expect(response.body).to include("Página não encontrada"), path
+    end
+    expect(IssueReporter).not_to have_received(:error)
+  end
+
   it "doesn't leak the exception details" do
     allow_any_instance_of(DeputiesController).to receive(:index).and_raise("secret detail")
 
@@ -79,6 +92,26 @@ RSpec.describe "Error pages", type: :request do
     expect(response).to have_http_status(:internal_server_error)
     expect(response.body).to include("Algo deu errado do nosso lado", "<style>")
     expect(response.body).not_to include("layout is broken too")
+  end
+
+  it "reports which address failed, without what was searched for or anything else about the visitor" do
+    allow(IssueReporter).to receive(:error)
+    allow_any_instance_of(DeputiesController).to receive(:index).and_raise("boom")
+    allow_any_instance_of(CookieConsent).to receive(:undecided?).and_raise("layout is broken too")
+
+    get "/deputados", params: { locale: "en", pagina: "2", q: "maria", uf: "someone@example.com", token: "abc" }
+
+    expect(IssueReporter).to have_received(:error)
+      .with(anything, fingerprint: "error-page", url: "/deputados?locale=en&pagina=2")
+  end
+
+  it "masks e-mail addresses in the reported path" do
+    allow(IssueReporter).to receive(:error)
+    allow_any_instance_of(CookieConsent).to receive(:undecided?).and_raise("layout is broken")
+
+    get "/nao-existe/someone%40example.com"
+
+    expect(IssueReporter).to have_received(:error).with(anything, fingerprint: "error-page", url: "/nao-existe/[email]")
   end
 
   it "has a styled static page for unsupported browsers" do
