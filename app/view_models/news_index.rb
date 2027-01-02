@@ -3,7 +3,7 @@
 class NewsIndex
   PER_PAGE = 30
   # What the page shows. full_text is left in the database: it must never reach a reader.
-  COLUMNS = %i[id source_key url title description headline_only published_at].freeze
+  COLUMNS = %i[id source_key url title description headline_only published_at image_url image_credit].freeze
 
   def initialize(params)
     @after = params[:antes].to_s[/\A\d{1,18}\z/]

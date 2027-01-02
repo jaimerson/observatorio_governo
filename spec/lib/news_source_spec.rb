@@ -3,14 +3,14 @@ require "rails_helper"
 RSpec.describe NewsSource do
   it "has a valid config/news_sources.yml with every outlet of the issue" do
     expect(described_class.all.map(&:key)).to contain_exactly(
-      "agencia-camara", "agencia-brasil", "agencia-senado", "poder360", "congresso-em-foco", "cartacapital", "estadao",
+      "agencia-camara", "agencia-brasil", "agencia-senado", "poder360", "congresso-em-foco", "estadao",
       "folha", "veja", "intercept"
     )
   end
 
   it "covers only the listed sections or categories of a general feed" do
     item = lambda do |path, *categories|
-      NewsFeedParser::Item.new("https://example.com/#{path}/x", "t", nil, nil, nil, nil, categories)
+      NewsFeedParser::Item.new("https://example.com/#{path}/x", "t", nil, nil, nil, nil, categories, nil, nil)
     end
     by_section = news_source(sections: %w[poder-governo])
     by_category = news_source(categories: %w[Poder])

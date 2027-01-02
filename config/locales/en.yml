@@ -213,6 +213,7 @@ en:
       loading: "Loading…"
       failed: "Could not load more news."
       none: "No news yet."
+    image_credit: "Image credit: %{credit}"
   propositions:
     index:
       title: Bills voted on
@@ -517,6 +518,7 @@ en:
       todos: "All"
       seguindo: "Following"
     states_label: "Filter by state"
+    clear_source: "Remove the filter: %{name}"
     why:
       label: "Why am I seeing this"
       follows: "You follow %{names}."

@@ -15,6 +15,7 @@ class FeedViewModel
     @user = user
     @tab_param = params[:aba].to_s
     @state_param = params[:uf].to_s.upcase
+    @source_param = params[:fonte].to_s
     @raw_cursor = params[:antes].to_s
     @cursors = @raw_cursor.split(",").first(TURNS.size).filter_map { |part| parse(part) }.to_h
   end
@@ -27,11 +28,18 @@ class FeedViewModel
   def state
     return @state if defined?(@state)
 
-    @state = (states.find { |state| state.abbreviation == @state_param } if tab == "todos")
+    @state = (states.find { |state| state.abbreviation == @state_param } if tab == "todos" && !source)
+  end
+
+  # The outlet whose news alone is shown, or nil.
+  def source
+    return @source if defined?(@source)
+
+    @source = NewsSource.find(@source_param)
   end
 
   # What the next page has to keep.
-  def query = { aba: tab, uf: state&.abbreviation }.compact
+  def query = { aba: tab, uf: state&.abbreviation, fonte: source&.key }.compact
 
   # Following is the default once something is followed.
   def tab = TABS.include?(@tab_param) ? @tab_param : (follows_anything? ? "seguindo" : "todos")
@@ -75,6 +83,7 @@ class FeedViewModel
     @streams ||= begin
       # News belongs to no state yet, so a state filter leaves it out.
       kinds = state ? TURNS - [ "news" ] : TURNS
+      kinds = [ "news" ] if source
       sql = kinds.map { |kind| "(#{stream(kind).to_sql})" }.join(" UNION ALL ")
       found = FeedItem.find_by_sql(sql).group_by(&:kind)
       TURNS.index_with { |kind| found.fetch(kind, []).sort_by { |item| [ item.occurred_at, item.id ] }.reverse }
@@ -84,6 +93,7 @@ class FeedViewModel
   def stream(kind)
     scope = tab == "seguindo" && kind != "news" ? FeedItem.followed_by(followed) : FeedItem.all
     scope = scope.where(kind: kind)
+    scope = scope.where(subject_id: NewsArticle.where(source_key: source.key).select(:id)) if source
     scope = scope.where("state_ids @> ARRAY[?]::bigint[]", state.id) if state
     scope = scope.where("(occurred_at, id) < (?, ?)", *@cursors[kind]) if @cursors[kind]
     scope.newest_first.limit(PER_PAGE + 1)

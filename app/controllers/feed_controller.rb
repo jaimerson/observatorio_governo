@@ -4,6 +4,6 @@ class FeedController < ApplicationController
   before_action :require_user
 
   def show
-    @view_model = FeedViewModel.new(current_user, params.slice(:aba, :uf, :antes))
+    @view_model = FeedViewModel.new(current_user, params.slice(:aba, :uf, :fonte, :antes))
   end
 end

@@ -8,4 +8,7 @@ class NewsArticle < ApplicationRecord
   def summary = (description unless headline_only?)
 
   def source_name = NewsSource.find(source_key)&.name || source_key
+
+  # The picture to show, checked again here: a source may have stopped allowing pictures since it was stored.
+  def picture_url = (image_url if NewsSource.find(source_key)&.image?(image_url))
 end

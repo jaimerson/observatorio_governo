@@ -48,8 +48,8 @@ class FeedBuilder
   def expenses
     day = "COALESCE(e.issued_on, make_date(m.year, m.month, 1))"
     # Documents only have a date. The made-up time of day (never shown) keeps one deputy's documents of a day from
-    # sitting together in the feed.
-    at = "#{day} + make_interval(secs => mod(e.id * 7919, 43200))"
+    # sitting together in the feed. It starts at 03:00 UTC, midnight in Brasília, so that the date shown is theirs.
+    at = "#{day} + make_interval(secs => 10800 + mod(e.id * 7919, 43200))"
     <<~SQL
       SELECT 'expense', e.id, #{at}, ARRAY[m.deputy_id],
              array_remove(ARRAY[r.party_id], NULL), array_remove(ARRAY[d.state_id], NULL)
@@ -81,7 +81,7 @@ class FeedBuilder
     <<~SQL
       SELECT 'news', n.id, n.published_at, '{}'::bigint[], '{}'::bigint[], '{}'::bigint[]
         FROM news_articles n
-       WHERE n.published_at BETWEEN :from AND :now
+       WHERE n.published_at BETWEEN :from AND :now AND n.source_key IN (:sources)
              #{changed('n.updated_at >= :since')}
     SQL
   end
@@ -116,10 +116,12 @@ class FeedBuilder
       execute("DELETE FROM feed_items f WHERE f.kind = '#{kind}' " \
               "AND NOT EXISTS (SELECT 1 FROM #{table} s WHERE s.id = f.subject_id)")
     end
+    execute("DELETE FROM feed_items f USING news_articles n " \
+            "WHERE f.kind = 'news' AND n.id = f.subject_id AND n.source_key NOT IN (:sources)")
   end
 
   def execute(sql)
-    binds = @binds.merge(types: Proposition::PROJECT_TYPES)
+    binds = @binds.merge(types: Proposition::PROJECT_TYPES, sources: NewsSource.all.map(&:key))
     ActiveRecord::Base.connection.execute(ActiveRecord::Base.sanitize_sql_array([ sql, binds ]))
   end
 end

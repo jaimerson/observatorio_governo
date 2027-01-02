@@ -2,7 +2,8 @@
 
 We read the RSS/Atom feeds listed in `config/news_sources.yml` and keep, for each article, the headline, the link,
 the date and a summary or the article's text, and list them on `/noticias`, newest first. Readers get headline, outlet, date, the
-feed's short summary and a link to the original; never the full text or images.
+feed's short summary and a link to the original; never the full text. Pictures are shown only for the outlets that
+allow it (see Pictures).
 
 The summary is the feed's own (`description`, `summary`, `subtitle`), as plain text cut between words at 300
 characters, with an ellipsis. **When an item only carries the article's text, readers get the headline alone**: the
@@ -17,6 +18,19 @@ Article pages are never fetched.
 
 `/noticias` pages by "older than this article" (`?antes=<id>`, `NewsIndex`), so new arrivals don't repeat entries. The
 link works without JavaScript; `infinite_scroll_controller.js` follows it as the reader approaches the end.
+
+## Pictures
+
+A source with `image_hosts` (Agência Câmara, Agência Brasil, Agência Senado: their terms allow reuse with credit) has
+its articles' picture URL stored (`image_url`, `image_credit`) and shown beside the text. The file is never copied:
+readers load it from the outlet, so each host must be in the Content-Security-Policy (a spec checks).
+
+- Where the picture comes from: `imagem-destaque` (Agência Brasil), Media RSS or an image enclosure, else the first
+  `<img>` of the article's markup (`content:encoded`). Only https URLs on the source's `image_hosts`.
+- Credit: `media:credit`, or the Câmara's `midia-creditos` beside the picture. Otherwise the outlet's name. Agência
+  Brasil has no photo credit field (`dc:creator` is the reporter), so its pictures are credited to the outlet, even
+  when a partner (e.g. a news agency) took them.
+- Agência Senado's feed had no pictures in January 2027.
 
 ## How it runs
 
@@ -62,7 +76,6 @@ means reviewing this list: Agência Senado and others allow only non-commercial 
 | Agência Senado | [Unaltered reproduction with credit, no commercial or political-ideological use](https://www12.senado.leg.br/noticias/politica-de-uso); headlines shown only |
 | Poder360, Estadão | the site refuses the reader used |
 | Congresso em Foco | [Privacy policy only](https://www.congressoemfoco.com.br/termos-de-uso); the feed has a copyright line |
-| CartaCapital | [Privacy and cookies only](https://www.cartacapital.com.br/termos-de-uso-e-privacidade/); all rights reserved |
 | Folha, Veja, Intercept Brasil | allowed (owner) |
 
 Not listed, so that nobody adds them again without permission:
@@ -72,6 +85,7 @@ Not listed, so that nobody adds them again without permission:
 | JOTA, Correio Braziliense, O Globo, Valor, G1, Gazeta do Povo | terms forbid this use |
 | Metrópoles, CNN Brasil, Nexo, Agência Pública | terms forbid this use |
 | BBC News Brasil, UOL | no free use of the feed (owner) |
+| CartaCapital | removed in January 2027: Cloudflare answers our client with a bot challenge (403, `cf-mitigated: challenge`), also on `robots.txt`, which we don't work around |
 
 ## What was checked (December 2026)
 

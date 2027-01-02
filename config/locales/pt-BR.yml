@@ -213,6 +213,7 @@ pt-BR:
       loading: "Carregando…"
       failed: "Não foi possível carregar mais notícias."
       none: "Ainda não há notícias."
+    image_credit: "Crédito da imagem: %{credit}"
   propositions:
     index:
       title: Proposições votadas
@@ -517,6 +518,7 @@ pt-BR:
       todos: "Todos"
       seguindo: "Seguindo"
     states_label: "Filtrar por estado"
+    clear_source: "Remover o filtro: %{name}"
     why:
       label: "Por que vejo isto"
       follows: "Você segue %{names}."

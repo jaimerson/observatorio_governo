@@ -9,21 +9,26 @@
 #   sections for a general feed: keep only articles whose URL path starts with one of these
 #   categories for a general feed: keep only items with one of these <category> values
 #   summaries  false to show headlines only (the feed's "summary" is the article's text)
+#   image_hosts  set only where the outlet lets its pictures be reused (docs/news.md): the article's picture is kept and
+#              shown when it comes from one of these hosts, which must also be in the Content-Security-Policy
 sources:
   - key: agencia-camara
     name: Agência Câmara Notícias
     url: https://www.camara.leg.br/noticias/rss/dinamico/POLITICA
+    image_hosts: [www.camara.leg.br]
     enabled: true
     every: 20 # the feed only holds the newest 10 items
   - key: agencia-brasil
     name: Agência Brasil
     url: https://agenciabrasil.ebc.com.br/rss/politica/feed.xml
+    image_hosts: [imagens.ebc.com.br]
     every: 20 # the feed only holds the newest 10 items
     enabled: true
     summaries: false # its feed carries the whole article
   - key: agencia-senado
     name: Agência Senado
     url: https://www12.senado.leg.br/noticias/feed/todasnoticias/RSS
+    image_hosts: [www12.senado.leg.br]
     enabled: true
     summaries: false # its feed carries the whole article
   - key: poder360
@@ -35,10 +40,6 @@ sources:
   - key: congresso-em-foco
     name: Congresso em Foco
     url: https://www.congressoemfoco.com.br/rss
-    enabled: true
-  - key: cartacapital
-    name: CartaCapital
-    url: https://www.cartacapital.com.br/politica/feed/
     enabled: true
   - key: estadao
     name: Estadão
