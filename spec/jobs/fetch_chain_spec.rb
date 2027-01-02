@@ -169,6 +169,25 @@ RSpec.describe "Câmara fetch chain" do
       expect(Deputy.find_by!(external_id: 1)).to have_attributes(civil_name: "ANA", details_fetched_at: be_present)
     end
 
+    it "queues a check of their photo" do
+      allow(client).to receive(:deputy).and_return(
+        "dados" => { "id" => 1, "ultimoStatus" => { "nome" => "Ana", "urlFoto" => "https://www.camara.leg.br/a.jpg" } }
+      )
+
+      expect { described_class.perform_now(1) }.to have_enqueued_job(CheckDeputyPhotoJob).with(1)
+    end
+
+    it "does not take the API's word that someone from a legislature long over is in office" do
+      create(:legislature, external_id: 51, starts_on: Date.new(1999, 2, 1), ends_on: Date.new(2003, 1, 31))
+      allow(client).to receive(:deputy).and_return(
+        "dados" => { "id" => 1, "ultimoStatus" => { "nome" => "Ana", "situacao" => "Exercício", "idLegislatura" => 51 } }
+      )
+
+      described_class.perform_now(1)
+
+      expect(Deputy.find_by!(external_id: 1)).to have_attributes(situation: "Fim de Mandato", left_at: nil)
+    end
+
     def detail(situation)
       { "dados" => { "id" => 1, "ultimoStatus" => { "nome" => "Ana", "situacao" => situation } } }
     end

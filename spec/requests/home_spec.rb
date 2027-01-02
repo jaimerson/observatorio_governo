@@ -1,6 +1,8 @@
 require "rails_helper"
 
 RSpec.describe "Home", type: :request do
+  let(:legislature) { create(:legislature, starts_on: 1.year.ago.to_date, ends_on: 1.year.from_now.to_date) }
+
   it "shows the hero, the search box and a link to all deputies, without a results grid" do
     create_list(:deputy, 5)
 
@@ -18,7 +20,7 @@ RSpec.describe "Home", type: :request do
   end
 
   it "hands the photo URLs to the cloud controller, which draws them behind the title" do
-    deputies = create_list(:deputy, 50)
+    deputies = create_list(:deputy, 50, legislature: legislature)
 
     get root_path
 
@@ -31,7 +33,7 @@ RSpec.describe "Home", type: :request do
   end
 
   it "shows a different set of photos on each refresh" do
-    create_list(:deputy, 80)
+    create_list(:deputy, 80, legislature: legislature)
 
     sets = 3.times.map do
       get root_path
@@ -50,7 +52,7 @@ RSpec.describe "Home", type: :request do
   end
 
   it "never puts an unsafe photo URL in the page" do
-    create(:deputy, photo_url: "javascript:alert(1)")
+    create(:deputy, legislature: legislature, photo_url: "javascript:alert(1)")
 
     get root_path
 

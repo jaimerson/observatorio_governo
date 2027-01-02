@@ -7,7 +7,8 @@
       <%# Only photo URLs come from the server; photo_cloud_controller.js lays them out, draws and animates them. %>
       <svg class="size-full opacity-70" viewBox="0 0 1200 560"
            preserveAspectRatio="xMidYMid slice" role="presentation" focusable="false"
-           data-controller="photo-cloud" data-photo-cloud-photos-value="<%= @photo_urls.to_json %>"></svg>
+           data-controller="photo-cloud" data-photo-cloud-photos-value="<%= @photo_urls.to_json %>"
+           data-photo-cloud-fallback-value="<%= asset_path("person.svg") %>"></svg>
       <%# Soft white glow in the middle keeps the title and search legible over the photos. %>
       <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.96)_0%,rgba(255,255,255,0.8)_35%,rgba(255,255,255,0)_75%)]"></div>
     </div>

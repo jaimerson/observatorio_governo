@@ -12,6 +12,7 @@ const layoutUrl = pathToFileURL(path.join(root, "app/javascript/lib/cloud_layout
 const stimulusStub = `
   export class Controller {
     get photosValue() { return this.element.photos }
+    get fallbackValue() { return "/assets/person.svg" }
   }`
 register("data:text/javascript," + encodeURIComponent(`
   export async function resolve(specifier, context, next) {
@@ -49,7 +50,9 @@ function fakeNode(tag) {
   return {
     tag, attributes: {}, children: [],
     setAttribute(name, value) { this.attributes[name] = String(value) },
-    append(...nodes) { this.children.push(...nodes) }
+    append(...nodes) { this.children.push(...nodes) },
+    listeners: {},
+    addEventListener(name, fn) { this.listeners[name] = fn }
   }
 }
 
@@ -83,6 +86,16 @@ test("builds a clipped, ringed image per photo from the photo URLs", () => {
     assert.equal(image.attributes["clip-path"], `url(#${group.children[0].attributes.id})`)
     assert.equal(image.attributes.width, String(2 * Number(group.children[2].attributes.r)))
   })
+})
+
+test("draws the person icon in place of a photo that fails to load", () => {
+  const controller = build()
+  controller.connect()
+  const image = controller.element.children[0].children[1]
+
+  image.listeners.error()
+
+  assert.equal(image.attributes.href, "/assets/person.svg")
 })
 
 test("never draws a photo whose URL isn't http(s)", () => {

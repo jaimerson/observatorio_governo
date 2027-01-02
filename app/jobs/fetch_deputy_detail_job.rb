@@ -5,6 +5,6 @@ class FetchDeputyDetailJob < ApplicationJob
   queue_as :default
 
   def perform(external_id)
-    DeputyImporter.detail(camara.deputy(external_id))
+    CheckDeputyPhotoJob.enqueue_for(DeputyImporter.detail(camara.deputy(external_id)))
   end
 end

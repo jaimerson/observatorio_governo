@@ -53,7 +53,7 @@ class DeputyImporter
       electoral_name: status["nomeEleitoral"],
       civil_name: data["nomeCivil"],
       cpf: normalize_cpf(data["cpf"]),
-      situation: status["situacao"],
+      situation: situation_from(status),
       electoral_condition: status["condicaoEleitoral"],
       sex: data["sexo"],
       birth_date: data["dataNascimento"],
@@ -83,6 +83,15 @@ class DeputyImporter
     deputy.close_open_office_periods
     deputy
   end
+
+  # The API still answers "Exercício" for some who sat in legislatures long over: their term ended.
+  def self.situation_from(status)
+    return status["situacao"] unless status["situacao"] == Deputy::IN_OFFICE
+
+    over = Legislature.where(external_id: status["idLegislatura"], ends_on: ...Date.current).exists?
+    over ? Deputy::TERM_ENDED : Deputy::IN_OFFICE
+  end
+  private_class_method :situation_from
 
   # Party, state and legislature from "ultimoStatus" (its uriPartido is null, hence the abbreviation). Someone
   # who left may have a party we don't keep: better none than an older one. A deputy in office keeps what the list

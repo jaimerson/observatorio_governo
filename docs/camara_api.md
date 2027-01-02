@@ -25,6 +25,10 @@ Every call is logged as `camara_api path= outcome= ms=` (`request.camara` instru
 `Throttled` and `CircuitOpen` re-enqueue the job without using up its retries. Other `Camara::Error`s are
 retried with backoff (6 attempts), then the job's `give_up` runs.
 
+**Photos** (`urlFoto`, on www.camara.leg.br, not the API) are missing for many deputies: the address answers 404.
+`CheckDeputyPhotoJob` sends a HEAD after each fetch of a deputy's details and keeps `deputies.photo_available`. It
+shares the throttle but has its own circuit breaker.
+
 ## Limits we measured
 
 - 2 requests/s: no errors. 10 requests/s for about two hours (2,900 calls/min): no 429, latency about 0.4 s.
