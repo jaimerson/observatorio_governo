@@ -86,6 +86,13 @@ RSpec.describe Camara::Client do
       expect(client.voting_votes("1-2")).to eq("dados" => [])
     end
 
+    it "treats a 404 on a party's members as an empty list: the API lists parties it has no record of" do
+      stub_request(:get, "https://api.test/v2/partidos/37999/membros")
+        .with(query: hash_including("idLegislatura" => "56")).to_return(status: 404)
+
+      expect(client.party_members(37999, legislature: 56)).to eq("dados" => [])
+    end
+
     it "refuses an id that is not the API's shape" do
       expect { client.voting("../deputados") }.to raise_error(ArgumentError)
     end

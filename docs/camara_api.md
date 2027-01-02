@@ -43,6 +43,10 @@ retried with backoff (6 attempts), then the job's `give_up` runs.
   "no votes". The bills voted on are in `/votacoes/{id}` (`proposicoesAfetadas`); they go into `propositions`,
   one row per bill (unique `external_id`), linked through `voting_propositions`. Ids look like `2579088-31`.
 
+- Some parties in the all-time list of `/partidos` (e.g. 37999, `PSB*`) answer **404** on `/partidos/{id}` and
+  `/partidos/{id}/membros`; a party that merely had no members answers an empty list. The client treats a 404 on the
+  members as empty, so the list is marked as fetched and not asked for again.
+
 - `/deputados` **without filters is who is in office at the time of the request**. Everyone else we come across
   (voters, authors, members of a legislature) is fetched one by one from `/deputados/{id}`, whose `ultimoStatus`
   has a null `uriPartido` (match `siglaPartido`). `unknown_deputies` remembers them until then.
