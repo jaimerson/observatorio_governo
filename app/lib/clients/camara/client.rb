@@ -74,8 +74,11 @@ module Camara
     def party(id) = get("/partidos/#{Integer(id)}")
 
     # GET /partidos/{id}/membros: the deputies who were in the party during a legislature.
+    # The list of all parties has some the API answers 404 for (37999, "PSB*"): nothing to fetch there.
     def party_members(id, legislature:, page: 1)
       get("/partidos/#{Integer(id)}/membros", idLegislatura: Integer(legislature), pagina: page, itens: 100)
+    rescue NotFound
+      { "dados" => [] }
     end
 
     # GET /deputados -> deputies of the current legislature
