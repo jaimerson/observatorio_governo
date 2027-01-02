@@ -18,6 +18,7 @@ module Camara
     OPEN_TIMEOUT = 5
     READ_TIMEOUT = 15
     DEFAULT_RETRY_AFTER = 30
+    PHOTO_HOST = "www.camara.leg.br".freeze
 
     def self.default_throttle
       @default_throttle ||= Throttle.new(
@@ -45,12 +46,25 @@ module Camara
       )
     end
 
+    # The photos are served by the website, not the API: its trouble must not stop the API's calls, and back.
+    def self.default_photo_breaker
+      @default_photo_breaker ||= CircuitBreaker.new(key: "camara:photos:breaker")
+    end
+
+    # Whether a deputy's photo URL is one we may ask about (the only host the pages load photos from).
+    def self.photo_url?(url)
+      url.to_s.start_with?("https://#{PHOTO_HOST}/") && URI.parse(url).host == PHOTO_HOST
+    rescue URI::InvalidURIError
+      false
+    end
+
     # reserved: a slot was already set aside for this client by an earlier Throttled (see
     # Throttle#reserve), so its first request goes out without asking the throttle again.
     def initialize(throttle: self.class.default_throttle, breaker: self.class.default_breaker, base_url: BASE_URL,
-                   reserved: false)
+                   reserved: false, photo_breaker: self.class.default_photo_breaker)
       @throttle = throttle
       @breaker = breaker
+      @photo_breaker = photo_breaker
       @base_url = base_url
       @reserved = reserved
     end
@@ -137,6 +151,17 @@ module Camara
       { "dados" => [] }
     end
 
+    # HEAD of a photo: true if there is an image there, false if there is not. Anything that says neither
+    # (a redirect, a 403, a 5xx) raises.
+    def photo?(url)
+      raise ArgumentError, "not a Câmara photo: #{url.inspect}" unless self.class.photo_url?(url)
+
+      take_slot
+      @photo_breaker.allow!
+      uri = URI(url)
+      instrumented(uri) { handle_photo(perform(uri, Net::HTTP::Head, breaker: @photo_breaker)) }
+    end
+
     def get(path, params = {})
       take_slot
 
@@ -170,7 +195,7 @@ module Camara
     def instrumented(uri)
       started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
       outcome = "error"
-      yield.tap { outcome = "200" }
+      yield.tap { |result| outcome = result == false ? "404" : "200" } # false: #photo? found none
     rescue Throttled
       outcome = "429"
       raise
@@ -183,13 +208,33 @@ module Camara
                                                                 duration_ms: (elapsed * 1000).round)
     end
 
-    def perform(uri)
-      request = Net::HTTP::Get.new(uri, "Accept" => "application/json", "User-Agent" => "observatorio-governo")
+    def perform(uri, verb = Net::HTTP::Get, breaker: @breaker)
+      accept = verb == Net::HTTP::Head ? "image/*" : "application/json"
+      request = verb.new(uri, "Accept" => accept, "User-Agent" => "observatorio-governo")
       options = { use_ssl: uri.scheme == "https", open_timeout: OPEN_TIMEOUT, read_timeout: READ_TIMEOUT }
       Net::HTTP.start(uri.host, uri.port, **options) { |http| http.request(request) }
     rescue Timeout::Error, SystemCallError, SocketError, IOError, OpenSSL::SSL::SSLError => e
-      @breaker.failure(reason: e.class.name)
+      breaker.failure(reason: e.class.name)
       raise Error, "#{e.class}: #{e.message}"
+    end
+
+    def handle_photo(response)
+      code = response.code.to_i
+      case code
+      when 429
+        retry_after = response["Retry-After"]&.to_f || DEFAULT_RETRY_AFTER
+        @photo_breaker.failure(reason: "HTTP 429", retry_after: retry_after)
+        raise Throttled.new(retry_after)
+      when 500..599
+        @photo_breaker.failure(reason: "HTTP #{code}")
+        raise Error, "HTTP #{code} from #{response.uri}"
+      end
+
+      @photo_breaker.success
+      return response["Content-Type"].to_s.start_with?("image/") if code == 200
+      return false if [ 404, 410 ].include?(code)
+
+      raise Error, "HTTP #{code} from #{response.uri}"
     end
 
     # Reports the outcome to the breaker: 429, 5xx (and network errors, in #perform)

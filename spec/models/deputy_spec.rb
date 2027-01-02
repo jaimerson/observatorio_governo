@@ -28,10 +28,12 @@ RSpec.describe Deputy do
   end
 
   describe ".random_photo_urls" do
+    let!(:legislature) { create(:legislature, starts_on: 1.year.ago.to_date, ends_on: 1.year.from_now.to_date) }
+
     it "returns up to N photo URLs of deputies that have one, in random order" do
-      create_list(:deputy, 5, photo_url: "https://x.test/p.jpg")
-      create(:deputy, photo_url: nil)
-      create(:deputy, photo_url: "")
+      create_list(:deputy, 5, legislature: legislature, photo_url: "https://x.test/p.jpg")
+      create(:deputy, legislature: legislature, photo_url: nil)
+      create(:deputy, legislature: legislature, photo_url: "")
 
       urls = described_class.random_photo_urls(3)
 
@@ -40,10 +42,19 @@ RSpec.describe Deputy do
     end
 
     it "skips anything that isn't http(s), even if it got into the database" do
-      create(:deputy, photo_url: "https://x.test/ok.jpg")
-      create(:deputy).update_columns(photo_url: "javascript:alert(1)")
+      create(:deputy, legislature: legislature, photo_url: "https://x.test/ok.jpg")
+      create(:deputy, legislature: legislature).update_columns(photo_url: "javascript:alert(1)")
 
       expect(described_class.random_photo_urls(10)).to eq([ "https://x.test/ok.jpg" ])
+    end
+
+    it "leaves out old legislatures and photos known to be missing" do
+      old = create(:legislature, starts_on: 9.years.ago.to_date, ends_on: 5.years.ago.to_date)
+      create(:deputy, legislature: old)
+      create(:deputy, legislature: legislature, photo_available: false)
+      shown = create(:deputy, legislature: legislature, photo_available: true)
+
+      expect(described_class.random_photo_urls(10)).to eq([ shown.photo_url ])
     end
   end
 

@@ -12,7 +12,7 @@ import { layoutCircles, isHttpUrl } from "lib/cloud_layout"
 const SVG_NS = "http://www.w3.org/2000/svg"
 
 export default class extends Controller {
-  static values = { photos: Array }
+  static values = { photos: Array, fallback: String }
 
   connect() {
     this.reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)")
@@ -49,12 +49,14 @@ export default class extends Controller {
     const group = this.node("g", { transform: `translate(${x} ${y})` })
     const clip = this.node("clipPath", { id: clipId })
     clip.append(this.node("circle", { r }))
+    const image = this.node("image", {
+      href: url, x: -r, y: -r, width: 2 * r, height: 2 * r, preserveAspectRatio: "xMidYMin slice",
+      "clip-path": `url(#${clipId})`, decoding: "async", referrerpolicy: "no-referrer"
+    })
+    image.addEventListener("error", () => image.setAttribute("href", this.fallbackValue), { once: true })
     group.append(
       clip,
-      this.node("image", {
-        href: url, x: -r, y: -r, width: 2 * r, height: 2 * r, preserveAspectRatio: "xMidYMin slice",
-        "clip-path": `url(#${clipId})`, decoding: "async", referrerpolicy: "no-referrer"
-      }),
+      image,
       this.node("circle", { r, fill: "none", stroke: "white", "stroke-width": 4 })
     )
     return group

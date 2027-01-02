@@ -4,7 +4,9 @@ require "rails_helper"
 # recurring jobs the active ones (in office or on temporary leave). Add new lists here.
 RSpec.describe "deputies who are not in office", type: :request do
   let!(:legislature) { create(:legislature) }
-  let!(:current) { create(:deputy, name: "Ana Zulmira", photo_url: "https://www.camara.leg.br/atual.jpg") }
+  let!(:current) do
+    create(:deputy, name: "Ana Zulmira", legislature: legislature, photo_url: "https://www.camara.leg.br/atual.jpg")
+  end
   let!(:former) { create(:deputy, :former, name: "Ana Antiga", photo_url: "https://www.camara.leg.br/antiga.jpg") }
   let!(:on_leave) do
     create(:deputy, name: "Ana Licenciada", situation: "Licença", legislature: legislature, photo_url: nil)

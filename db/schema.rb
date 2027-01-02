@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2027_01_02_030611) do
+ActiveRecord::Schema[8.1].define(version: 2027_01_02_160428) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -99,6 +99,7 @@ ActiveRecord::Schema[8.1].define(version: 2027_01_02_030611) do
     t.datetime "left_at"
     t.datetime "final_refreshed_at"
     t.integer "backfill_failures", default: 0, null: false
+    t.boolean "photo_available"
     t.index ["birth_state_id"], name: "index_deputies_on_birth_state_id"
     t.index ["cpf"], name: "index_deputies_on_cpf"
     t.index ["external_id"], name: "index_deputies_on_external_id", unique: true

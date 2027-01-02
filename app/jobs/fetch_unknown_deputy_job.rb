@@ -11,6 +11,7 @@ class FetchUnknownDeputyJob < ApplicationJob
   def perform(external_id)
     deputy = Deputy.find_by(external_id: external_id) || DeputyImporter.detail(camara.deputy(external_id))
     UnknownDeputy.resolve(deputy)
+    CheckDeputyPhotoJob.enqueue_for(deputy)
     FetchDeputyHistoryJob.perform_later(external_id) if deputy.history_fetched_at.nil?
   end
 

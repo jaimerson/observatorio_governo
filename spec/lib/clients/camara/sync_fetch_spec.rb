@@ -30,9 +30,11 @@ RSpec.describe Camara::SyncFetch do
       "dados" => { "id" => stale.external_id, "nomeCivil" => "CIVIL", "ultimoStatus" => {} }
     )
 
+    allow(client).to receive(:photo?).with(stale.photo_url).and_return(false)
+
     fetch.fetch_deputy_details
 
-    expect(stale.reload.civil_name).to eq("CIVIL")
+    expect(stale.reload).to have_attributes(civil_name: "CIVIL", photo_available: false)
     expect(out.string).to include("deputy details: 1/1")
   end
 

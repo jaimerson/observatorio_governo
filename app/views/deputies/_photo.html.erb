@@ -1,9 +1,9 @@
-<%# Locals: deputy, size (a Tailwind size class). Falls back to initials. %>
-<% if deputy.photo_url.present? %>
-  <img src="<%= deputy.photo_url %>" alt="" loading="lazy" referrerpolicy="no-referrer"
-       class="<%= size %> shrink-0 rounded-full bg-slate-100 object-cover">
+<%# Locals: deputy, size (a Tailwind size class). Without a photo, or if it fails to load, shows the person icon. %>
+<% classes = "#{size} shrink-0 rounded-full bg-slate-100 object-cover" %>
+<% if deputy.shown_photo_url %>
+  <img src="<%= deputy.photo_url %>" alt="" loading="lazy" referrerpolicy="no-referrer" class="<%= classes %>"
+       data-controller="photo-fallback" data-action="error->photo-fallback#replace"
+       data-photo-fallback-src-value="<%= asset_path("person.svg") %>">
 <% else %>
-  <span class="<%= size %> flex shrink-0 items-center justify-center rounded-full bg-slate-200 text-sm font-semibold text-slate-600" aria-hidden="true">
-    <%= deputy.name.split.first(2).map { |w| w[0] }.join.upcase %>
-  </span>
+  <%= image_tag "person.svg", alt: "", class: classes %>
 <% end %>

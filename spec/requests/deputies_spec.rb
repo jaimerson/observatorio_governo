@@ -39,7 +39,7 @@ RSpec.describe "Deputies", type: :request do
           )
 
           expect_graceful_page(deputy, locale)
-          expect(response.body).to include("LT") # initials stand in for the photo
+          expect(response.parsed_body.css("main img[src*='/assets/person-']")).to be_present # stands in for the photo
         end
 
         it "renders a list-only row with party, state and legislature (#{locale})" do

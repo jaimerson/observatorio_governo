@@ -31,13 +31,14 @@ class Deputy < ApplicationRecord
 
   # The API's "situacao" of a deputy who holds a seat now.
   IN_OFFICE = "Exercício".freeze
+  TERM_ENDED = "Fim de Mandato".freeze
   # Away for a while, keeping the mandate.
   TEMPORARY_LEAVE = [ "Licença", "Afastado", "Suspenso" ].freeze
   # The API's other values (GET /referencias/deputados/codSituacao), as keys of the tag shown next to a name.
   # A value we don't know gets no tag.
   STATUS_TAGS = {
     "Licença" => :on_leave, "Afastado" => :away, "Suspenso" => :suspended, "Suplência" => :substitute,
-    "Convocado" => :called_up, "Fim de Mandato" => :term_ended, "Vacância" => :vacated
+    "Convocado" => :called_up, TERM_ENDED => :term_ended, "Vacância" => :vacated
   }.freeze
   # The list of deputies in office is read daily; one not seen on it for this long has left it.
   LISTED_WITHIN = 12.hours
@@ -57,10 +58,23 @@ class Deputy < ApplicationRecord
   scope :with_open_office_period, -> { where(id: OfficePeriod.where(ended_on: nil).select(:deputy_id)) }
   scope :with_photo, -> { where.not(photo_url: [ nil, "" ]) }
 
-  # Photo URLs of `count` random deputies that have one (the home page backdrop).
+  # Photo URLs of `count` random deputies of the current legislature in office that have one (the home page
+  # backdrop). Some from old legislatures are still "Exercício" in the API, hence the legislature.
   def self.random_photo_urls(count)
-    urls = in_office.with_photo.order(Arel.sql("RANDOM()")).limit(count).pluck(:photo_url)
+    seated = in_office.where(legislature_id: Legislature.current&.id || -1)
+    shown = seated.with_photo.where(photo_available: [ nil, true ])
+    urls = shown.order(Arel.sql("RANDOM()")).limit(count).pluck(:photo_url)
     urls.filter_map { |url| HttpUrl.sanitize(url) }
+  end
+
+  # The photo to show: none if we know there is nothing at its address (nil means not checked yet).
+  def shown_photo_url
+    photo_url.presence unless photo_available == false
+  end
+
+  # Leaves updated_at (the sitemap's lastmod) alone.
+  def record_photo_availability(available)
+    update_columns(photo_available: available)
   end
 
   # Queues an index update for rows written with upsert_all. No-op when Searchkick

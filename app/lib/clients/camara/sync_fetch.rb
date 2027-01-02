@@ -78,7 +78,7 @@ module Camara
     def fetch_deputy_details(force: false)
       scope = force ? Deputy.order(:id) : Deputy.needing_details.order(:id)
       each_with_progress("deputy details", scope) do |deputy|
-        DeputyImporter.detail(patiently { @client.deputy(deputy.external_id) })
+        check_photo(DeputyImporter.detail(patiently { @client.deputy(deputy.external_id) }))
       end
     end
 
@@ -148,6 +148,7 @@ module Camara
     def fetch_unknown_deputies(limit: 20)
       each_with_progress("unknown deputies", UnknownDeputy.due.order(external_id: :desc).limit(limit)) do |record|
         deputy = DeputyImporter.detail(patiently { @client.deputy(record.external_id) })
+        check_photo(deputy)
         UnknownDeputy.resolve(deputy)
         OfficePeriodImporter.history(deputy, patiently { @client.deputy_history(record.external_id) })
       end
@@ -155,6 +156,15 @@ module Camara
     end
 
     private
+
+    # A photo that can't be checked stays unknown; it must not stop the fetch.
+    def check_photo(deputy)
+      return unless Client.photo_url?(deputy.photo_url)
+
+      deputy.record_photo_availability(patiently { @client.photo?(deputy.photo_url) })
+    rescue Error => e
+      @out.puts "photo of deputy #{deputy.external_id}: #{e.message}"
+    end
 
     # One voting's votes and, when some are ours, the bills it was about (and the status of new projects).
     def fetch_voting(voting)
