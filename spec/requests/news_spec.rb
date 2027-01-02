@@ -68,4 +68,21 @@ RSpec.describe "News", type: :request do
     expect(response.body).to include(I18n.t("news.index.none"))
     expect(page.at_css("footer a[href='/noticias']")).to be_present
   end
+
+  it "shows a picture with its credit, only from a host the outlet allows" do
+    { "agencia-camara" => [ "https://www.camara.leg.br/a.jpg", "Fulana / Câmara" ],
+      "agencia-brasil" => [ "https://imagens.ebc.com.br/b.jpg", nil ],
+      "estadao" => [ "https://www.estadao.com.br/c.jpg", nil ] }.each do |key, (url, credit)|
+      NewsArticle.create!(source_key: key, url: "https://example.org/#{key}", title: key, image_url: url,
+                          image_credit: credit, published_at: 1.hour.ago)
+    end
+
+    get news_path
+
+    figures = Nokogiri::HTML(response.body).css("figure")
+    expect(figures.map { |figure| figure.at_css("img")["src"] })
+      .to contain_exactly("https://www.camara.leg.br/a.jpg", "https://imagens.ebc.com.br/b.jpg")
+    expect(figures.map { |figure| figure.at_css("figcaption").text })
+      .to contain_exactly("Crédito da imagem: Fulana / Câmara", "Crédito da imagem: Agência Brasil")
+  end
 end

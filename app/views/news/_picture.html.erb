@@ -1,0 +1,8 @@
+<%# The outlet's picture, floated right so the text goes around it. Locals: article. The outlet's server is not told which
+    page the reader is on. %>
+<% if (url = article.picture_url) %>
+  <figure class="float-right mb-1 ml-3 w-28 sm:w-44">
+    <%= image_tag url, alt: "", loading: "lazy", referrerpolicy: "no-referrer", class: "w-full rounded-lg" %>
+    <figcaption class="mt-1 text-right text-[0.65rem] leading-tight text-slate-500"><%= t("news.image_credit", credit: article.image_credit || article.source_name) %></figcaption>
+  </figure>
+<% end %>

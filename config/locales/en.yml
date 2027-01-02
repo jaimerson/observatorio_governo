@@ -213,6 +213,7 @@ en:
       loading: "Loading…"
       failed: "Could not load more news."
       none: "No news yet."
+    image_credit: "Image credit: %{credit}"
   propositions:
     index:
       title: Bills voted on

@@ -213,6 +213,7 @@ pt-BR:
       loading: "Carregando…"
       failed: "Não foi possível carregar mais notícias."
       none: "Ainda não há notícias."
+    image_credit: "Crédito da imagem: %{credit}"
   propositions:
     index:
       title: Proposições votadas

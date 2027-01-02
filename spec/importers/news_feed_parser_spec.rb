@@ -55,6 +55,27 @@ RSpec.describe NewsFeedParser do
     expect(described_class.parse(feed("<description>Resumo</description>#{media}")).sole.body).to be_nil
   end
 
+  def picture(item) = described_class.parse(feed(item)).sole.to_h.slice(:image_url, :image_credit).values
+
+  it "takes the picture from the item's own element, with its credit when it has one" do
+    media = '<media:content xmlns:media="http://search.yahoo.com/mrss/" url="https://example.com/a.jpg">' \
+            "<media:credit>Fulana/Agência</media:credit></media:content>"
+
+    expect(picture(media)).to eq([ "https://example.com/a.jpg", "Fulana/Agência" ])
+    expect(picture("<imagem-destaque>https://example.com/b.jpg</imagem-destaque>"))
+      .to eq([ "https://example.com/b.jpg", nil ])
+  end
+
+  it "takes the first picture of the article's markup and the credit beside it, never one of the description" do
+    markup = '<div class="image-container"><div class="midia-creditos"><em>Beltrano / Câmara</em></div>' \
+             '<div><img src="https://example.com/c.jpg"></div></div>'
+
+    expect(picture("<content:encoded><![CDATA[#{markup}]]></content:encoded>"))
+      .to eq([ "https://example.com/c.jpg", "Beltrano / Câmara" ])
+    expect(picture('<description><![CDATA[<img src="https://example.com/pixel.gif">]]></description>'))
+      .to eq([ nil, nil ])
+  end
+
   it "drops the trailer WordPress adds" do
     expect(summary("<description>Texto. O post Um título apareceu primeiro em Intercept Brasil.</description>"))
       .to eq("Texto.")

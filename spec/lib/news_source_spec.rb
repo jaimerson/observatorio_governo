@@ -10,7 +10,7 @@ RSpec.describe NewsSource do
 
   it "covers only the listed sections or categories of a general feed" do
     item = lambda do |path, *categories|
-      NewsFeedParser::Item.new("https://example.com/#{path}/x", "t", nil, nil, nil, nil, categories)
+      NewsFeedParser::Item.new("https://example.com/#{path}/x", "t", nil, nil, nil, nil, categories, nil, nil)
     end
     by_section = news_source(sections: %w[poder-governo])
     by_category = news_source(categories: %w[Poder])

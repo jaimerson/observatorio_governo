@@ -53,7 +53,7 @@ en:
         votes: "We also store the Chamber's votings and how each deputy voted in roll-call votes (Yes, No, Abstention, etc.), which are public."
         bills: "We also store the bills (propositions) each deputy has authored, with a link to each one's page on the Chamber's website."
         basis: "This data is publicly accessible, and we process it on the basis of the purpose, good faith and public interest that justified its publication (art. 7, §§ 3 and 4, of the LGPD) and Brazil's Access to Information Law (Law No. 12,527/2011)."
-        news: "We also read the RSS feeds of these news outlets: %{outlets}. For each article we keep the headline, the link, the date and the summary or text published in the feed. We show only the headline, the date and, when the feed publishes a summary, a short excerpt of it (about 300 characters), always with a link to the original; the full text, when kept, is only for internal analysis and is not displayed. These are already published news stories, which may mention people; we process them on the basis of the legitimate interest in informing about the public conduct of elected representatives (art. 7, IX, of the LGPD). These stories are kept with no deletion deadline. To ask for a story to be corrected or removed here, write to the contact e-mail below."
+        news: "We also read the RSS feeds of these news outlets: %{outlets}. For each article we keep the headline, the link, the date and the summary or text published in the feed. We show only the headline, the date and, when the feed publishes a summary, a short excerpt of it (about 300 characters), always with a link to the original; the full text, when kept, is only for internal analysis and is not displayed. For outlets that allow reuse, we also show the article's picture, with its credit; it loads straight from the outlet's server, which receives your IP address and technical data about your browser. These are already published news stories, which may mention people; we process them on the basis of the legitimate interest in informing about the public conduct of elected representatives (art. 7, IX, of the LGPD). These stories are kept with no deletion deadline. To ask for a story to be corrected or removed here, write to the contact e-mail below."
         correction: "To correct a piece of information, the source is the Chamber of Deputies: we reflect the correction in the next refresh."
       visitors:
         title: Data about people who visit the site
@@ -99,7 +99,7 @@ en:
         corrections: "If you find a mistake, write to the address above. Mistakes in official data have to be fixed by the source; we pick up the correction in a later update."
       news:
         title: News
-        body: "News headlines and summaries belong to the outlets that published them, and each one links to the original. Showing a story does not mean we agree with it or have checked it."
+        body: "News headlines, summaries and pictures belong to the outlets (or the credited authors) that published them, and each one links to the original. Showing a story does not mean we agree with it or have checked it."
         removal: "Outlets and people named in a story can ask us, at the address above, to correct it or take it down from here."
       accounts:
         title: Accounts and who you follow
