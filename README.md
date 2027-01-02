@@ -173,6 +173,11 @@ heap; it is installed in `/opt/elasticsearch` by the Dockerfile.
 The database data lives in the container, so rebuilding the container gives
 you a fresh database (rerun `.devcontainer/setup.sh`).
 
+### Signing in locally
+
+Development doesn't use Google: run `bin/rails db:seed` (idempotent), open <http://localhost:3000/entrar> and pick one
+of the three sample users. Signed in, the home page is the feed. More in [docs/accounts.md](docs/accounts.md).
+
 ### Running it with pandora
 
 [pandora](https://github.com/jaimerson/pandora) runs Claude Code in a throwaway
