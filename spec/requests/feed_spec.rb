@@ -113,16 +113,37 @@ RSpec.describe "The feed", type: :request do
     expect(response.body).not_to include("Santos")
   end
 
-  it "shows a time only on what has one" do
+  it "shows no date or time on the cards" do
     expense(followed, "Posto", 2)
-    article("Manchete", 1.day.ago.change(hour: 14, min: 35))
+    article("Manchete", 1.day.ago)
     FeedBuilder.call
     sign_in
 
     get root_path
 
-    expect(response.body).to include("· 14:35")
-    expect(response.body.scan(/· \d\d:\d\d/).size).to eq(1)
+    expect(Nokogiri::HTML(response.body).css("article time")).to be_empty
+  end
+
+  it "narrows to one outlet from its name, keeping the filter across pages" do
+    expense(followed, "Posto", 2)
+    21.times { |n| article("Camara #{n};", n.minutes.ago) }
+    article("Outra", 1.minute.ago).update!(source_key: "agencia-brasil")
+    FeedBuilder.call
+    sign_in
+
+    get root_path
+    expect(response.body).to include("?fonte=agencia-brasil")
+
+    get root_path(fonte: "agencia-camara")
+    expect(response.body.scan(/Camara \d+;/).size).to eq(20)
+    expect(response.body).not_to include("Outra", "Posto")
+
+    get CGI.unescapeHTML(response.body[%r{href="(/novidades[^"]+)"}, 1])
+    expect(response.body.scan(/Camara \d+;/).size).to eq(1)
+    expect(response.body).not_to include("Outra", "Posto")
+
+    get root_path(fonte: "nobody")
+    expect(response.body).to include("Outra", "Posto")
   end
 
   it "shows a news item's headline and excerpt, never its full text" do

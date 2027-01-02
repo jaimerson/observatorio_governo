@@ -3,7 +3,7 @@ class HomeController < ApplicationController
   def show
     if current_user
       private_page
-      @feed = FeedViewModel.new(current_user, params.slice(:aba, :uf))
+      @feed = FeedViewModel.new(current_user, params.slice(:aba, :uf, :fonte))
       return
     end
 

@@ -1,5 +1,5 @@
-<%# The card every event of the feed uses: who it is about (a tag linking to the profile, with the avatar), the date
-    and, in the block, what happened. Locals: entry %>
+<%# The card every event of the feed uses: who it is about (a tag linking to the profile, with the avatar, or to the
+    outlet's news) and, in the block, what happened. Locals: entry %>
 <article class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
   <%# The (i) is outside the wrapping row, so it stays in the top right corner however the rest wraps; its tooltip
       opens leftwards from there. %>
@@ -15,16 +15,9 @@
       <span class="text-slate-500"><%= [ entry.party&.identifier, deputy.state&.abbreviation ].compact.join(" · ") %></span>
       <% if entry.deputies.size > 1 %><span class="text-slate-500"><%= t("feed.and_others", count: entry.deputies.size - 1) %></span><% end %>
     <% elsif entry.item.kind == "news" %>
-      <span class="rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 font-medium text-slate-700"><%= entry.record.source_name %></span>
-    <% end %>
-    <%# Spending comes with a date only; some bills too (no time yet, or midnight, which stands for unknown). %>
-    <% at = entry.item.occurred_at.in_time_zone %>
-    <% bill_time = entry.record.presented_at if entry.item.kind == "bill" %>
-    <% at = bill_time.in_time_zone if bill_time %>
-    <% if entry.item.kind.in?(%w[vote news]) || (bill_time && at != at.beginning_of_day) %>
-      <time class="ml-auto text-xs text-slate-500" datetime="<%= at.iso8601 %>"><%= l(at.to_date, format: :long) %> · <%= at.strftime("%H:%M") %></time>
-    <% else %>
-      <time class="ml-auto text-xs text-slate-500" datetime="<%= at.to_date.iso8601 %>"><%= l(at.to_date, format: :long) %></time>
+      <%# Narrows the feed to this outlet. %>
+      <%= link_to entry.record.source_name, root_path(fonte: entry.record.source_key),
+            class: "#{tag_class} px-3 py-1.5", data: { turbo_frame: "_top" } %>
     <% end %>
     </div>
     <% if entry.reason %>

@@ -518,6 +518,7 @@ en:
       todos: "All"
       seguindo: "Following"
     states_label: "Filter by state"
+    clear_source: "Remove the filter: %{name}"
     why:
       label: "Why am I seeing this"
       follows: "You follow %{names}."
