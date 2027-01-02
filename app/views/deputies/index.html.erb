@@ -38,11 +38,14 @@
       <%= t(".results", count: @index.page.total) %>
       <% if @index.query.present? %><%= t(".results.for_query", query: @index.query) %><% end %>
     </p>
-    <ul class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <%# Only clicks on the results of a typed search are counted. %>
+    <% counted = { controller: "search-results", action: "click->search-results#choose",
+                   search_results_offset_value: (@index.page.page - 1) * @index.page.per_page } if @index.query.present? %>
+    <%= tag.ul class: "grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3", data: counted do %>
       <% @index.page.deputies.each do |deputy| %>
         <li><%= render "deputies/card", deputy: deputy %></li>
       <% end %>
-    </ul>
+    <% end %>
     <%= render "deputies/pagination", page: @index.page, search: @index %>
   <% else %>
     <div class="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
