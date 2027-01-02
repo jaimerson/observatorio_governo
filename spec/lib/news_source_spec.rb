@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe NewsSource do
   it "has a valid config/news_sources.yml with every outlet of the issue" do
     expect(described_class.all.map(&:key)).to contain_exactly(
-      "agencia-camara", "agencia-brasil", "agencia-senado", "poder360", "congresso-em-foco", "cartacapital", "estadao",
+      "agencia-camara", "agencia-brasil", "agencia-senado", "poder360", "congresso-em-foco", "estadao",
       "folha", "veja", "intercept"
     )
   end

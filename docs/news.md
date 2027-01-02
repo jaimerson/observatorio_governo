@@ -62,7 +62,6 @@ means reviewing this list: Agência Senado and others allow only non-commercial 
 | Agência Senado | [Unaltered reproduction with credit, no commercial or political-ideological use](https://www12.senado.leg.br/noticias/politica-de-uso); headlines shown only |
 | Poder360, Estadão | the site refuses the reader used |
 | Congresso em Foco | [Privacy policy only](https://www.congressoemfoco.com.br/termos-de-uso); the feed has a copyright line |
-| CartaCapital | [Privacy and cookies only](https://www.cartacapital.com.br/termos-de-uso-e-privacidade/); all rights reserved |
 | Folha, Veja, Intercept Brasil | allowed (owner) |
 
 Not listed, so that nobody adds them again without permission:
@@ -72,6 +71,7 @@ Not listed, so that nobody adds them again without permission:
 | JOTA, Correio Braziliense, O Globo, Valor, G1, Gazeta do Povo | terms forbid this use |
 | Metrópoles, CNN Brasil, Nexo, Agência Pública | terms forbid this use |
 | BBC News Brasil, UOL | no free use of the feed (owner) |
+| CartaCapital | removed in January 2027: Cloudflare answers our client with a bot challenge (403, `cf-mitigated: challenge`), also on `robots.txt`, which we don't work around |
 
 ## What was checked (December 2026)
 

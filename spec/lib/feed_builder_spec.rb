@@ -63,6 +63,17 @@ RSpec.describe FeedBuilder do
     expect(FeedItem.where(kind: "news")).to be_empty
   end
 
+  it "leaves out the news of an outlet that is no longer listed" do
+    article = NewsArticle.create!(source_key: "agencia-camara", url: "https://example.org/a", title: "T",
+                                  published_at: 1.day.ago)
+    described_class.call
+
+    article.update!(source_key: "gone")
+    described_class.call
+
+    expect(FeedItem.where(kind: "news")).to be_empty
+  end
+
   it "includes votes" do
     voting = create(:voting, voted_on: 1.week.ago.to_date, registered_at: 1.week.ago, votes_fetched_at: Time.current)
     vote = Vote.create!(voting: voting, deputy: deputy, choice: "Sim", registered_at: 1.week.ago)

@@ -36,10 +36,6 @@ sources:
     name: Congresso em Foco
     url: https://www.congressoemfoco.com.br/rss
     enabled: true
-  - key: cartacapital
-    name: CartaCapital
-    url: https://www.cartacapital.com.br/politica/feed/
-    enabled: true
   - key: estadao
     name: Estadão
     url: https://www.estadao.com.br/arc/outboundfeeds/feeds/rss/sections/politica/

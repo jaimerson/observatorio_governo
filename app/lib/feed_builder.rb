@@ -81,7 +81,7 @@ class FeedBuilder
     <<~SQL
       SELECT 'news', n.id, n.published_at, '{}'::bigint[], '{}'::bigint[], '{}'::bigint[]
         FROM news_articles n
-       WHERE n.published_at BETWEEN :from AND :now
+       WHERE n.published_at BETWEEN :from AND :now AND n.source_key IN (:sources)
              #{changed('n.updated_at >= :since')}
     SQL
   end
@@ -116,10 +116,12 @@ class FeedBuilder
       execute("DELETE FROM feed_items f WHERE f.kind = '#{kind}' " \
               "AND NOT EXISTS (SELECT 1 FROM #{table} s WHERE s.id = f.subject_id)")
     end
+    execute("DELETE FROM feed_items f USING news_articles n " \
+            "WHERE f.kind = 'news' AND n.id = f.subject_id AND n.source_key NOT IN (:sources)")
   end
 
   def execute(sql)
-    binds = @binds.merge(types: Proposition::PROJECT_TYPES)
+    binds = @binds.merge(types: Proposition::PROJECT_TYPES, sources: NewsSource.all.map(&:key))
     ActiveRecord::Base.connection.execute(ActiveRecord::Base.sanitize_sql_array([ sql, binds ]))
   end
 end
